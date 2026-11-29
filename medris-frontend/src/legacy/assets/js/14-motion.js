@@ -9386,6 +9386,7 @@ window.lvNoImageHtml = function (seed) {
     if (!host) { host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; hero.insertBefore(host, hero.firstChild); }
     pinTop();   // starts at the very top of the screen, under the status bar and the flat top bar
     [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(pinTop, ms); });
+    host.classList.remove("lvh-loading");
     host.innerHTML = '<div class="lvh-track">' + list.map(slideHtml).join("") + "</div>";
     var track = host.querySelector(".lvh-track"), idx = 0, paused = false;
     var N = list.length;
@@ -9453,7 +9454,7 @@ window.lvNoImageHtml = function (seed) {
     app.querySelectorAll(".lv-act-grid, .lv-band, #lvBand3, #homePromotionalCarousel").forEach(function (n) { n.remove(); });
     var hero = app.querySelector(".levro-home-hero"); if (!hero) return;
     if (document.getElementById("lvHero")) return;
-    var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = ""; hero.insertBefore(host, hero.firstChild);
+    var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = ""; host.classList.add("lvh-loading"); hero.insertBefore(host, hero.firstChild);
     pinTop();
     load().then(function (rows) {
       var h = document.querySelector("#app .levro-home-hero"); if (!h) return;

@@ -9,7 +9,7 @@ function homeStartupShellHtml({ offline = false } = {}) {
   return `<section class="levro-home-startup" aria-label="Levromart marketplace">
     <div class="hero levro-home-hero"></div>
     <h3 class="section-title"><i class="fa-solid fa-fire"></i> Trending products</h3>
-    <p class="muted" role="status">${message}</p>
+    ${offline ? `<p class="muted" role="status">${message}</p>` : ""}<div class="lv-sk-rows" role="status" aria-label="${message}">${[0, 1, 2].map(() => `<div class="lv-sk-row"><i class="lv-sk-ph"></i><span><b></b><b></b><b></b></span></div>`).join("")}</div>
     <h3 class="section-title" id="browseSection"><i class="fa-solid fa-table-cells-large"></i> Browse everything</h3>
     <div class="browse-filter-toolbar"><input type="search" id="searchInput" placeholder="Search marketplace…" oninput="scheduleHomeSearch()" autocomplete="off" aria-label="Search marketplace" /></div>
     <div class="grid" id="productGrid" aria-live="polite"></div>
