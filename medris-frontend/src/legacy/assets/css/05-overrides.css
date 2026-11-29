@@ -9939,3 +9939,19 @@ html:root:root:root body .lvw-card.lvw3.lvw-top::before{content:"";position:abso
 html:root:root:root body .lvw-card.lvw3.lvw-top::after{display:none!important}
 html:root:root:root body .lvw-card.lvw3.lvw-top .lw-last,html:root:root:root body .lvw-card.lvw3.lvw-top .lw-hist{background:transparent!important;border-color:color-mix(in srgb,var(--text,#111) 14%,transparent)!important;color:var(--text,#111)!important}
 html:root:root:root body{overflow-x:clip}
+
+/* the top bar gets a soft backing once you scroll, so page content never shows through the search bar */
+html:root:root:root body.lv-flat.lv-scrolled > header,html:root:root:root body.lv-home-hero.lv-hero-past > header,html:root:root:root body.lv-wallet-top.lv-hero-past > header{background:color-mix(in srgb,var(--bg,#f5f7fa) 88%,transparent)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 color-mix(in srgb,var(--text,#111) 7%,transparent)!important}
+html:root:root:root body.lv-home-hero:not(.lv-hero-past) > header,html:root:root:root body.lv-wallet-top:not(.lv-hero-past) > header{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none!important}
+/* ===== Cart: standard buttons ===== */
+html:root:root:root:root body #app#app .cart-checkout{min-height:3.2rem;border-radius:14px!important;background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;box-shadow:none!important;padding:0 1.1rem!important;font-size:.98rem;font-weight:700;letter-spacing:0;gap:.6rem}
+html:root:root:root:root body #app#app .cart-checkout i{font-size:1.05rem;opacity:.95}
+html:root:root:root:root body #app#app .cart-checkout .cart-checkout-label{font-weight:700}
+html:root:root:root:root body #app#app .cart-checkout b{font-weight:800;white-space:nowrap}
+html:root:root:root:root body #app#app .df-map-btn{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;margin:.6rem 0 .2rem;padding:.8rem 1rem;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--text,#111) 22%,transparent);background:transparent;color:var(--text,#111);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer}
+html:root:root:root:root body #app#app .df-map-btn i{color:#0a9bd0}
+html:root:root:root:root body #app#app .df-map-btn:active{background:color-mix(in srgb,var(--text,#111) 6%,transparent)}
+html:root:root:root:root body #app#app .delivery-method-row label{border:1.5px solid color-mix(in srgb,var(--text,#111) 16%,transparent)!important;background:transparent!important;border-radius:14px!important;box-shadow:none!important}
+html:root:root:root:root body #app#app .delivery-method-row label:has(input:checked){border-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 9%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root body #app#app .delivery-method-row label input[type=radio]:checked{background:linear-gradient(135deg,#05b97f,#2556e8)!important;border-color:transparent!important}
+html:root:root:root:root body #app#app .cart-checkout{margin-top:.8rem}

@@ -9436,7 +9436,7 @@ window.lvNoImageHtml = function (seed) {
           var items = ((r && r.data) || []).filter(function (p) { return Array.isArray(p.photos) && p.photos[0]; });
           if (!items.length) return [];
           var v = items[0].vendor;
-          var out = [0, 1, 2].filter(function (i) { return items[i]; }).map(function (i) { return { kind: "vow", p: items[i], items: items.slice(0, 3) }; });
+          var out = [{ kind: "vow", p: items[0], items: items.slice(0, 3) }];   // one slide for the Vendor of the Week, with three of its products
           vowCache = { at: Date.now(), s: out }; return out;
         });
     }).catch(function () { return []; });
@@ -9462,7 +9462,7 @@ window.lvNoImageHtml = function (seed) {
     });
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { build(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("scroll", function () { document.body.classList.toggle("lv-hero-past", (window.pageYOffset || 0) > 240); }, { passive: true });
+  window.addEventListener("scroll", function () { var y = window.pageYOffset || 0; document.body.classList.toggle("lv-hero-past", y > 240); document.body.classList.toggle("lv-scrolled", y > 8); }, { passive: true });
 })();
 
 /* ===== Campus pill: a small menu drops down under it (All campuses / my campus / choose another) ===== */
