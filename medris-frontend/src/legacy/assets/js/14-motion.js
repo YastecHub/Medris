@@ -9534,7 +9534,8 @@ window.lvNoImageHtml = function (seed) {
   // the top-bar icons take a colour that reads on this shop's banner (dark on a bright banner, white on a dark one)
   var lumFor = null, lumVal = null;
   function adaptBar(cv) {
-    var m = /url\(["']?([^"')]+)["']?\)/.exec(cv.style.backgroundImage || getComputedStyle(cv).backgroundImage || "");
+    var live = cv.querySelector(".sf-bn-s.on");
+    var m = /url\(["']?([^"')]+)["']?\)/.exec((live && live.style.backgroundImage) || cv.style.backgroundImage || getComputedStyle(cv).backgroundImage || "");
     var url = m && m[1];
     if (!url) { document.body.classList.remove("lv-sf-lite"); return; }
     if (lumFor === url) { document.body.classList.toggle("lv-sf-lite", lumVal > 0.62); return; }
@@ -9547,9 +9548,37 @@ window.lvNoImageHtml = function (seed) {
     im.onerror = function () { lumVal = 0.3; };
     im.src = url;
   }
+  // The shop banner is a carousel: its product photos (newest first), the shop's own banner as the first slide when it has one;
+  // with no photos, a soft moving colour with the shop's initials, and a "New on Levromart" tag when it has no listings yet.
+  var bnFor = null, bnTimer = 0;
+  function shopBanner(cv) {
+    var vid = typeof currentViewParams !== "undefined" && currentViewParams && currentViewParams.vendorId; if (!vid || !cv) return;
+    if (cv.getAttribute("data-bn") === String(vid)) return;
+    cv.setAttribute("data-bn", String(vid)); clearInterval(bnTimer);
+    var own = (cv.style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/) || [])[1] || "";
+    var nameEl = document.querySelector("#app .storefront-profile-name"), nm = (nameEl ? nameEl.textContent : "").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).filter(Boolean);
+    var ini = ((nm[0] || "?").charAt(0) + (nm[1] ? nm[1].charAt(0) : "")).toUpperCase();
+    Promise.resolve(sb.from("products").select("photos").eq("vendor_id", vid).eq("status", "active").order("created_at", { ascending: false }).limit(8)).then(function (r) {
+      if (cv.getAttribute("data-bn") !== String(vid)) return;
+      var photos = []; ((r && r.data) || []).forEach(function (p) { if (Array.isArray(p.photos) && p.photos[0] && photos.indexOf(p.photos[0]) < 0) photos.push(p.photos[0]); });
+      var urls = (own ? [own] : []).concat(photos).slice(0, 7);
+      var old = cv.querySelector(".sf-bn"); if (old) old.remove();
+      var box = document.createElement("div"); box.className = "sf-bn";
+      if (urls.length) {
+        box.innerHTML = urls.map(function (u, i) { return '<div class="sf-bn-s' + (i === 0 ? " on" : "") + '" style="background-image:url(\'' + String(u).replace(/'/g, "%27") + '\')"></div>'; }).join("");
+        if (urls.length > 1) {
+          var i = 0, els = box.querySelectorAll(".sf-bn-s");
+          bnTimer = setInterval(function () { if (!document.body.contains(box) || document.hidden) return; els[i].classList.remove("on"); i = (i + 1) % els.length; els[i].classList.add("on"); adaptBar(cv); }, 5000);
+        }
+      } else {
+        box.innerHTML = '<div class="sf-bn-gen"></div><div class="sf-bn-wm">' + ini + "</div>" + (!photos.length && !own && /^0/.test(((document.querySelector("#storefrontStatsLine") || {}).textContent || "").trim()) ? '<div class="sf-bn-new">NEW ON LEVROMART</div>' : "");
+      }
+      cv.insertBefore(box, cv.firstChild); adaptBar(cv);
+    }).catch(function () {});
+  }
   function pin() {
     var c = lead(), b = document.body;
-    var cv = pinCover();
+    var cv = pinCover(); if (cv) shopBanner(cv);
     b.classList.toggle("lv-store-top", !!cv);
     sfHeaderButtons(cv);
     b.classList.toggle("lv-wallet-top", !!c || !!cv);

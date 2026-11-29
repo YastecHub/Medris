@@ -10057,3 +10057,17 @@ html:root:root:root:root:root body #app#app .storefront-profile.sf-snap .storefr
 html:root:root:root body.lv-store-top:not(.lv-hero-past) .lv-sf-hdr .lv-sf-hb{width:2.15rem;height:2.15rem;border-radius:50%;background:rgba(255,255,255,.22)!important;border:1px solid rgba(255,255,255,.4)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin-left:.3rem;filter:none!important;box-shadow:0 1px 4px rgba(0,0,0,.12)!important}
 html:root:root:root body.lv-store-top.lv-sf-lite:not(.lv-hero-past) .lv-sf-hdr .lv-sf-hb{background:rgba(255,255,255,.55)!important;border-color:rgba(0,0,0,.14)!important;color:#10201a!important}
 html:root:root:root body.lv-store-top .lv-sf-hdr .lv-sf-hb svg,html:root:root:root body.lv-store-top .lv-sf-hdr .lv-sf-hb i{width:1.1rem;height:1.1rem;font-size:1rem}
+
+/* ===== Shop banner carousel ===== */
+.sf-bn{position:absolute;inset:0;z-index:0;overflow:hidden}
+.sf-bn-s{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .9s ease}
+.sf-bn-s.on{opacity:1;animation:sfbnZoom 9s ease-out forwards}
+@keyframes sfbnZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+.sf-bn-gen{position:absolute;inset:-20%;background:linear-gradient(135deg,var(--sfc1,#7c3aed),var(--sfc2,#2563eb) 55%,var(--sfc3,#06b6d4));animation:sfbnDrift 14s ease-in-out infinite alternate}
+.sf-bn-gen:after{content:"";position:absolute;inset:0;background:radial-gradient(40% 40% at 30% 30%,rgba(255,255,255,.35),transparent 60%),radial-gradient(35% 35% at 75% 65%,rgba(255,255,255,.25),transparent 60%)}
+@keyframes sfbnDrift{from{transform:translate(-3%,-2%) scale(1.05)}to{transform:translate(3%,2%) scale(1.15)}}
+.sf-bn-wm{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:5.6rem;font-weight:800;letter-spacing:-.04em;color:rgba(255,255,255,.22);pointer-events:none}
+.sf-bn-new{position:absolute;left:.9rem;top:4.2rem;font-size:.68rem;font-weight:800;letter-spacing:.1em;color:rgba(255,255,255,.92);background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:.25rem .65rem}
+.storefront-cover .sf-cover-shade,.storefront-cover .storefront-cover-overlay{z-index:1}
+html:root body #app .storefront-profile .storefront-cover.lv-gen-cover{background:transparent!important}
+@media (prefers-reduced-motion:reduce){.sf-bn-s.on,.sf-bn-gen{animation:none!important}}
