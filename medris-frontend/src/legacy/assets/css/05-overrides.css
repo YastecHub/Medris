@@ -10010,3 +10010,17 @@ html:root:root:root:root:root:root[data-theme="dark"] body #app#app .card-cart-b
 html:root:root:root:root:root:root[data-theme="black"] body #app#app .card-cart-btn,html:root:root:root:root:root:root[data-theme="black"] body #app#app .storefront-products-shell .card-cart-btn{background:#1b1b1b!important}
 html:root:root:root:root body #app .storefront-search-wrap > i{position:static!important;flex:none;margin:0!important;transform:none!important}
 html:root:root:root:root body #app .storefront-search-wrap input{flex:1;min-width:0;padding-left:0!important;text-indent:0!important}
+
+/* ===== Storefront: bell, share and more sit in the top bar; Follow is a teal-to-blue outline ===== */
+html:root:root body.lv-store-top #app .storefront-profile.sf-snap .storefront-cover .lv-cover-actions{display:none!important}
+html:root:root body.lv-store-top > header .header-right > .icon-wrap,html:root:root body.lv-store-top > header #lvHdrLb{display:none!important}
+.lv-sf-hdr{display:none;align-items:center;gap:.1rem}
+html:root:root body.lv-store-top .lv-sf-hdr{display:flex}
+html:root:root body .lv-sf-hdr .lv-sf-hb{width:2.2rem;height:2.2rem;display:grid;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit;padding:0}
+html:root:root body .lv-sf-hdr .lv-sf-hb svg,html:root:root body .lv-sf-hdr .lv-sf-hb i{width:1.3rem;height:1.3rem;font-size:1.15rem;color:inherit!important;filter:none!important}
+html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn{background:linear-gradient(var(--bg,#fff),var(--bg,#fff)) padding-box,linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%) border-box!important;border:2px solid transparent!important;box-shadow:none!important;border-radius:999px!important;color:#0a8fb8!important;-webkit-text-fill-color:#0a8fb8!important}
+html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn *{color:#0a8fb8!important;-webkit-text-fill-color:#0a8fb8!important}
+html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn i,html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn img,html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn svg{display:none!important}
+html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn .follow-btn-label::before{content:"+ ";font-weight:800}
+html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn[aria-pressed="true"] .follow-btn-label::before{content:"\2713 "}
+html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn[aria-pressed="true"],html:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn[aria-pressed="true"] *{color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}

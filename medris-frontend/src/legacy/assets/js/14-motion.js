@@ -9388,17 +9388,20 @@ window.lvNoImageHtml = function (seed) {
     [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(pinTop, ms); });
     host.innerHTML = '<div class="lvh-track">' + list.map(slideHtml).join("") + "</div>";
     var track = host.querySelector(".lvh-track"), idx = 0, paused = false;
-    var go = function (n) { idx = (n + list.length) % list.length; track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" }); };
+    var N = list.length;
+    if (N > 1) { var first = track.querySelector(".lvh-s").cloneNode(true); first.classList.add("lvh-clone"); first.setAttribute("aria-hidden", "true"); track.appendChild(first); }   // after the last slide comes the first one again: the carousel just keeps going round
+    var go = function (n) { track.scrollTo({ left: n * track.clientWidth, behavior: "smooth" }); idx = n % N; };
     var slidesEls = track.querySelectorAll(".lvh-s");
+    var wrapAround = function () { if (N > 1 && Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) >= N) { track.style.scrollSnapType = "none"; track.scrollLeft = 0; requestAnimationFrame(function () { track.style.scrollSnapType = ""; }); } };
     var mark = function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); slidesEls.forEach(function (el, i) { el.classList.toggle("act", i === n); }); };
     adaptTags(host);
-    mark(); track.addEventListener("scroll", function () { clearTimeout(track.__mt); track.__mt = setTimeout(mark, 60); }, { passive: true });
+    mark(); track.addEventListener("scroll", function () { clearTimeout(track.__mt); track.__mt = setTimeout(function () { wrapAround(); mark(); }, 90); }, { passive: true });
     track.addEventListener("scroll", function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (n !== idx && n >= 0 && n < list.length) { idx = n; } }, { passive: true });
     ["touchstart", "pointerdown", "mouseenter"].forEach(function (ev) { host.addEventListener(ev, function () { paused = true; }, { passive: true }); });
     ["touchend", "pointerup", "mouseleave"].forEach(function (ev) { host.addEventListener(ev, function () { setTimeout(function () { paused = false; }, 4000); }, { passive: true }); });
     loadFollowed(host);
     clearInterval(timer);
-    timer = setInterval(function () { if (!document.getElementById("lvHero") || document.hidden) return; if (!paused && window.pageYOffset < 400) go(idx + 1); }, 5500);
+    timer = setInterval(function () { if (!document.getElementById("lvHero") || document.hidden) return; if (!paused && window.pageYOffset < 400) go(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) + 1); }, 5500);
     host.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("button"); if (!b) return;
       if (b.dataset.view) navigate("productDetail", { productId: b.dataset.view });
@@ -9518,10 +9521,20 @@ window.lvNoImageHtml = function (seed) {
     cv.style.setProperty("--sfo", top + "px");
     return cv;
   }
+  // bell, share and "..." of a shop live in the top bar beside the search, where the cart and chat icons usually are
+  function sfHeaderButtons(cv) {
+    var right = document.querySelector("header .header-right"), box = document.getElementById("lvSfHdr");
+    if (!cv || !right) { if (box) box.remove(); return; }
+    var src = [].slice.call(cv.querySelectorAll(".lv-cover-actions .lv-cover-btn"));
+    if (!box) { box = document.createElement("div"); box.id = "lvSfHdr"; box.className = "lv-sf-hdr"; right.insertBefore(box, right.firstChild); }
+    if (box.children.length !== src.length) { box.innerHTML = ""; src.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "icon-btn lv-sf-hb"; b.setAttribute("aria-label", s.getAttribute("aria-label") || ""); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); (cv.querySelectorAll(".lv-cover-actions .lv-cover-btn")[i] || s).click(); }; box.appendChild(b); }); }
+    src.forEach(function (s, i) { var h = box.children[i]; if (h && h.__src !== s.innerHTML) { h.innerHTML = s.innerHTML; h.__src = s.innerHTML; } });
+  }
   function pin() {
     var c = lead(), b = document.body;
     var cv = pinCover();
     b.classList.toggle("lv-store-top", !!cv);
+    sfHeaderButtons(cv);
     b.classList.toggle("lv-wallet-top", !!c || !!cv);
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
     if (!c) return;
