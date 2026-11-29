@@ -10123,4 +10123,41 @@ html:root:root:root:root:root:root body #app#app .ep-page #epSaveBtn,html:root:r
 /* until the photos arrive, the top bar keeps its normal dark-on-light colours */
 html:root:root:root body.lv-home-hero:not(:has(.lvh-track)):not(.lv-hero-past) > header .header-search-row{background:color-mix(in srgb,var(--text,#111) 7%,var(--card,#fff))!important;border-color:color-mix(in srgb,var(--text,#111) 12%,transparent)!important;color:var(--text,#111)!important}
 html:root:root:root body.lv-home-hero:not(:has(.lvh-track)):not(.lv-hero-past) > header .header-search-row *,html:root:root:root body.lv-home-hero:not(:has(.lvh-track)):not(.lv-hero-past) > header .icon-btn,html:root:root:root body.lv-home-hero:not(:has(.lvh-track)):not(.lv-hero-past) > header .icon-btn svg{color:var(--text,#111)!important}
-html:root:root:root body.lv-home-hero .lvh.lvh-loading{background-image:linear-gradient(110deg,color-mix(in srgb,var(--text,#111) 10%,transparent) 30%,color-mix(in srgb,var(--text,#111) 20%,transparent) 50%,color-mix(in srgb,var(--text,#111) 10%,transparent) 70%)!important;background-size:220% 100%!important;background-color:transparent!important}
+html:root:root:root body.lv-home-hero .lvh.lvh-loading{background-image:linear-gradient(110deg,color-mix(in srgb,var(--text,#111) 14%,transparent) 30%,color-mix(in srgb,var(--text,#111) 28%,transparent) 50%,color-mix(in srgb,var(--text,#111) 14%,transparent) 70%)!important;background-size:220% 100%!important;background-color:transparent!important}
+
+/* Bottom bar: the sliding line above the open tab is the same teal-to-blue as everything else; the word under Request reads like the other words */
+html:root:root:root:root:root:root:root:root body #bottomNav .bn-ind,
+html:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottomNav .bn-ind,
+html:root:root:root:root:root:root:root:root[data-theme="black"] body #bottomNav .bn-ind{background:linear-gradient(90deg,#05b97f,#0a9bd0 55%,#2556e8)!important}
+html:root:root:root:root:root:root:root:root:root body #bottomNav .bottom-nav-add.is-request:not(.active)>span:last-child{color:#0b0b0c!important;-webkit-text-fill-color:#0b0b0c!important}
+html:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottomNav .bottom-nav-add.is-request:not(.active)>span:last-child,
+html:root:root:root:root:root:root:root:root:root[data-theme="black"] body #bottomNav .bottom-nav-add.is-request:not(.active)>span:last-child{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* Home never shows the old carousel or old action bars, not even for a moment while the new ones are being drawn */
+html:root #app:has(.levro-home-hero) .lv-act-grid,
+html:root #app:has(.levro-home-hero) .lv-band,
+html:root #app:has(.levro-home-hero) #lvBand3,
+html:root #app:has(.levro-home-hero) #homePromotionalCarousel{display:none!important}
+
+/* Loading carousel: a calm tinted area with a silver streak gliding across it, fading into the page at the bottom */
+html:root:root:root:root body.lv-home-hero .lvh.lvh-loading{
+  background-color:color-mix(in srgb,var(--text,#111) 11%,transparent)!important;
+  background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%)!important;
+  background-size:240% 100%!important;background-repeat:no-repeat!important}
+html:root[data-theme="dark"]:root:root body.lv-home-hero .lvh.lvh-loading,
+html:root[data-theme="black"]:root:root body.lv-home-hero .lvh.lvh-loading{
+  background-color:rgba(255,255,255,.09)!important;
+  background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.26) 50%,transparent 58%)!important}
+
+/* The loading shimmer is not decoration: it runs even in Calm mode (only the phone's own "reduce motion" switch turns it off) */
+html:root:root:root[data-levro-motion] body .lvh.lvh-loading,
+html:root:root:root[data-levro-motion] body .lv-sk-ph,
+html:root:root:root[data-levro-motion] body .lv-sk-row b{animation:lvSkSlide 1.6s linear infinite!important}
+@media (prefers-reduced-motion:reduce){
+  html:root:root:root[data-levro-motion] body .lvh.lvh-loading,
+  html:root:root:root[data-levro-motion] body .lv-sk-ph,
+  html:root:root:root[data-levro-motion] body .lv-sk-row b{animation:none!important}
+}
+@keyframes lvHeroSweep{from{background-position:100% 0}to{background-position:0% 0}}
+html:root:root:root[data-levro-motion] body .lvh.lvh-loading{animation:lvHeroSweep 2s linear infinite!important}
+@media (prefers-reduced-motion:reduce){html:root:root:root[data-levro-motion] body .lvh.lvh-loading{animation:none!important}}

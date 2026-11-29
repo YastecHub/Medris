@@ -9404,7 +9404,15 @@ window.lvNoImageHtml = function (seed) {
     clearInterval(timer);
     timer = setInterval(function () { if (!document.getElementById("lvHero") || document.hidden) return; if (!paused && window.pageYOffset < 400) go(Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) + 1); }, 5500);
     host.addEventListener("click", function (e) {
-      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      var b = e.target.closest && e.target.closest("button");
+      if (!b) {   // tapping the picture itself goes straight to what the slide shows
+        var sl = e.target.closest && e.target.closest(".lvh-s"); if (!sl) return;
+        var q = sl.querySelector("[data-shop]"), pk = sl.querySelector("[data-pkg]"), pr = sl.querySelector("[data-view]") || sl.querySelector("[data-add]");
+        if (q) navigate("storefront", { vendorId: q.dataset.shop });
+        else if (pk) navigate("packageDetail", { packageId: pk.dataset.pkg });
+        else if (pr) navigate("productDetail", { productId: pr.dataset.view || pr.dataset.add });
+        return;
+      }
       if (b.dataset.view) navigate("productDetail", { productId: b.dataset.view });
       else if (b.dataset.shop) navigate("storefront", { vendorId: b.dataset.shop });
       else if (b.dataset.pkg) navigate("packageDetail", { packageId: b.dataset.pkg });
@@ -9445,6 +9453,9 @@ window.lvNoImageHtml = function (seed) {
         });
     }).catch(function () { return []; });
   }
+  var lastList = null;
+  // the old promotional carousel is never drawn any more: the page leaves a soft loading spot where the new one will be
+  window.renderHomepageCarouselHtml = function () { return '<section id="lvHero" class="lvh lvh-loading"></section>'; };
   function build() {
     var on = onHome(), b = document.body;
     b.classList.toggle("lv-home-hero", on);
@@ -9453,15 +9464,21 @@ window.lvNoImageHtml = function (seed) {
     var app = document.getElementById("app");
     app.querySelectorAll(".lv-act-grid, .lv-band, #lvBand3, #homePromotionalCarousel").forEach(function (n) { n.remove(); });
     var hero = app.querySelector(".levro-home-hero"); if (!hero) return;
-    if (document.getElementById("lvHero")) return;
-    var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = ""; host.classList.add("lvh-loading"); hero.insertBefore(host, hero.firstChild);
+    var have = document.getElementById("lvHero");
+    if (have && (have.querySelector(".lvh-track") || have.getAttribute("data-ld") === "1")) return;
+    var host = have;
+    if (!host) { host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; hero.insertBefore(host, hero.firstChild); }
+    host.setAttribute("data-ld", "1");
+    if (lastList && Date.now() - lastList.at < 600000) { host.removeAttribute("data-ld"); mount(hero, lastList.list); return; }   // seen a moment ago: no loading look at all
+    host.innerHTML = ""; host.classList.add("lvh-loading");
     pinTop();
     load().then(function (rows) {
       var h = document.querySelector("#app .levro-home-hero"); if (!h) return;
       if (!rows.length) { var sk = document.getElementById("lvHero"); if (sk) sk.style.display = "none"; return; }
       vow().then(function (v3) {
         var hh = document.querySelector("#app .levro-home-hero"); if (!hh) return;
-        mount(hh, v3.concat(slides(rows)));
+        var lst = v3.concat(slides(rows)); lastList = { list: lst, at: Date.now() };
+        mount(hh, lst);
       });
     });
   }
