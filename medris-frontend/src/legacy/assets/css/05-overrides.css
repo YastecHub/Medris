@@ -10301,3 +10301,8 @@ html:root:root:root body #app#app .cart-page .cart-title-ico,html:root:root:root
 html:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-pic,html:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-ico{border-color:#0a9bd0!important;color:#0a9bd0!important}
 html:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-go,html:root:root:root body #app#app .cart-page .cart-vendor-head [class*="view"],html:root:root:root body #app#app .cart-page .cart-vendor-head>span:last-child{color:#0a9bd0!important;-webkit-text-fill-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 12%,transparent)!important}
 html:root:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-ico,html:root:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-pic{background:color-mix(in srgb,#0a9bd0 16%,transparent)!important;border:2px solid #0a9bd0!important;color:#0a8fb8!important}
+
+/* Shop and account banners without a photo: just a soft colour and the initials; no circles and no "New on Levromart" badge */
+html:root:root:root body #app .sf-bn-new{display:none!important}
+html:root:root:root body #app .storefront-cover::before,html:root:root:root body #app .storefront-cover::after,html:root:root:root body #app .lv-profile-cover::before,html:root:root:root body #app .lv-profile-cover::after,html:root:root:root body #app .vendor-profile-header-cover::before,html:root:root:root body #app .vendor-profile-header-cover::after{display:none!important}
+html:root:root:root body #app .lv-profile-cover-glow{display:none!important}
