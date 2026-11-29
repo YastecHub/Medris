@@ -9450,7 +9450,7 @@ window.lvNoImageHtml = function (seed) {
     app.querySelectorAll(".lv-act-grid, .lv-band, #lvBand3, #homePromotionalCarousel").forEach(function (n) { n.remove(); });
     var hero = app.querySelector(".levro-home-hero"); if (!hero) return;
     if (document.getElementById("lvHero")) return;
-    var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = '<div class="lvh-skel"></div>'; hero.insertBefore(host, hero.firstChild);
+    var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = ""; hero.insertBefore(host, hero.firstChild);
     pinTop();
     load().then(function (rows) {
       var h = document.querySelector("#app .levro-home-hero"); if (!h) return;
@@ -9504,9 +9504,25 @@ window.lvNoImageHtml = function (seed) {
     var r = c.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0) - (parseFloat(c.style.marginTop) || 0);
     return top < 140 ? c : null;   // only when the card is the first thing on the page
   }
+  // a shop's banner also runs from the very top of the screen, with the top bar floating on it
+  function pinCover() {
+    var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover"); if (!cv) return null;
+    var base = 172;
+    cv.style.setProperty("margin-top", "0px", "important"); cv.style.setProperty("margin-left", "0px", "important"); cv.style.setProperty("height", base + "px", "important");
+    var r = cv.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
+    if (top > 140) { cv.style.removeProperty("margin-top"); cv.style.removeProperty("margin-left"); cv.style.removeProperty("height"); cv.style.removeProperty("width"); return null; }
+    cv.style.setProperty("margin-top", (-top) + "px", "important");
+    cv.style.setProperty("margin-left", (-r.left) + "px", "important");
+    cv.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
+    cv.style.setProperty("height", (base + top) + "px", "important");
+    cv.style.setProperty("--sfo", top + "px");
+    return cv;
+  }
   function pin() {
     var c = lead(), b = document.body;
-    b.classList.toggle("lv-wallet-top", !!c);
+    var cv = pinCover();
+    b.classList.toggle("lv-store-top", !!cv);
+    b.classList.toggle("lv-wallet-top", !!c || !!cv);
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
     if (!c) return;
     c.classList.add("lvw-top"); c.style.marginTop = "0px"; c.style.setProperty("margin-left", "0px", "important");

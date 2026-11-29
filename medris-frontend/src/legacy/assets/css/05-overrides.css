@@ -9992,3 +9992,21 @@ html:root:root:root:root body #app#app .order-list-card .order-card-media img{wi
 html:root:root:root:root body #app#app #orderListWrap{display:block}
 html:root:root:root:root:root:root body #app#app .order-status-pills-rail{display:flex!important;grid-auto-flow:row;grid-auto-columns:auto;gap:1.2rem!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap;padding-right:1rem!important}
 html:root:root:root:root:root:root body #app#app .order-status-pill{flex:none!important;min-width:auto!important;width:auto!important;display:inline-flex!important;justify-content:flex-start;gap:.4rem;padding:.45rem .1rem .7rem!important}
+
+/* ===== Storefront: the banner runs from the top of the screen, the top bar lies on it ===== */
+html:root:root body #app .storefront-profile.sf-snap .storefront-cover .lv-cover-actions{transform:translateY(var(--sfo,0px))}
+html:root:root body.lv-store-top #app .storefront-profile.sf-snap .storefront-cover{border-radius:0!important}
+/* Products & services: a slim search pill */
+html:root:root:root body #app .storefront-search-wrap{height:2.4rem!important;min-height:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--text,#111) 7%,transparent)!important;border:0!important;box-shadow:none!important;padding:0 .9rem!important;display:flex;align-items:center;gap:.55rem}
+html:root:root:root body #app .storefront-search-wrap input{height:100%!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;font-size:.9rem!important}
+html:root:root:root body #app .storefront-search-wrap i{font-size:.85rem;opacity:.6}
+/* Carousel: no loading box. It fades in over the page, nothing flashes green first. */
+.lvh-skel{display:none!important}
+html:root:root body.lv-home-hero .lvh{background:transparent!important}
+.lvh-track{animation:lvhIn .5s ease-out both}
+@keyframes lvhIn{from{opacity:0}to{opacity:1}}
+/* cart buttons never show a white disc in dark or black mode */
+html:root:root:root:root:root:root[data-theme="dark"] body #app#app .card-cart-btn,html:root:root:root:root:root:root[data-theme="black"] body #app#app .card-cart-btn,html:root:root:root:root:root:root[data-theme="dark"] body #app#app .storefront-products-shell .card-cart-btn,html:root:root:root:root:root:root[data-theme="black"] body #app#app .storefront-products-shell .card-cart-btn{background:#232b27!important;box-shadow:none!important;border:0!important}
+html:root:root:root:root:root:root[data-theme="black"] body #app#app .card-cart-btn,html:root:root:root:root:root:root[data-theme="black"] body #app#app .storefront-products-shell .card-cart-btn{background:#1b1b1b!important}
+html:root:root:root:root body #app .storefront-search-wrap > i{position:static!important;flex:none;margin:0!important;transform:none!important}
+html:root:root:root:root body #app .storefront-search-wrap input{flex:1;min-width:0;padding-left:0!important;text-indent:0!important}
