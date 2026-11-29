@@ -8951,7 +8951,7 @@ window.lvNoImageHtml = function (seed) {
 (function () {
   "use strict";
   var KEY = "lv-whatsnew-seen", VER = "2026-11", tries = 0;
-  function seen() { try { return localStorage.getItem(KEY) === VER; } catch (_) { return true; } }
+  function seen() { return true; }   // the "What's new" tour is switched off
   function mark() { try { localStorage.setItem(KEY, VER); } catch (_) {} }
   var VENDORS_TAB = "#bottomNav .bottom-nav-item[onclick*=\"'vendors'\"]";
   function panelOpen() { var p = document.getElementById("profilePanel"); if (!p) return false; var r = p.getBoundingClientRect(); return r.width > 0 && r.right > 30 && r.left < innerWidth - 30; }

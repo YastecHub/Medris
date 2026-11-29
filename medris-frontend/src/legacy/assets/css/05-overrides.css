@@ -10098,3 +10098,12 @@ html:root:root body #app .lvw-card.lvw3 .lw-acts,html:root:root body #app .lvw-c
 html:root:root:root body #app .buyer-profile-card.lv-profile-hero .lvme-pic{border-color:var(--bg,#f5f7fa)!important;background:var(--bg,#f5f7fa)!important}
 html:root:root:root body #app .buyer-profile-card.lv-profile-hero .lvme-pic-wrap{display:block!important}
 html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme-pic-wrap{margin-top:-4.6rem!important}
+
+/* ===== My details: everything lies flat on the page, no cards; no refund-account row ===== */
+html:root:root:root body #app .ep-page .lvrw-edit{display:none!important}
+html:root:root:root body #app .ep-page .ep-card,html:root:root:root body #app .ep-page .ep-section.ep-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 .2rem!important;margin:.4rem 0 1rem!important}
+html:root:root:root body #app .ep-page .ep-card input,html:root:root:root body #app .ep-page .ep-card textarea{background:color-mix(in srgb,var(--text,#111) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent)!important;border-radius:14px!important;box-shadow:none!important}
+html:root:root:root body #app .ep-page #epSaveBtn{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;border:0!important;border-radius:14px!important;box-shadow:none!important;color:#fff!important;min-height:3rem}
+
+html:root:root:root:root body #app .lvrw-edit,html:root:root:root:root body .lvrw-edit{display:none!important}
+html:root:root:root:root:root:root body #app#app .ep-page #epSaveBtn,html:root:root:root:root:root:root body #app#app .ep-page button#epSaveBtn.btn{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;background-image:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important}
