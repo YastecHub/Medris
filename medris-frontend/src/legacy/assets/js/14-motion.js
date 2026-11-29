@@ -9509,8 +9509,8 @@ window.lvNoImageHtml = function (seed) {
   }
   // a shop's banner also runs from the very top of the screen, with the top bar floating on it
   function pinCover() {
-    var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover"); if (!cv) return null;
-    var base = 230;
+    var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover") || document.querySelector("#app .lv-profile-hero .lv-profile-cover"); if (!cv) return null;
+    var base = cv.classList.contains("lv-profile-cover") ? 190 : 230;
     cv.style.setProperty("margin-top", "0px", "important"); cv.style.setProperty("margin-left", "0px", "important"); cv.style.setProperty("height", base + "px", "important");
     var r = cv.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
     if (top > 140) { cv.style.removeProperty("margin-top"); cv.style.removeProperty("margin-left"); cv.style.removeProperty("height"); cv.style.removeProperty("width"); return null; }
