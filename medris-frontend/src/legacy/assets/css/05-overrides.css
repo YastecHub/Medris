@@ -9902,3 +9902,33 @@ html:root:root:root body.lv-home-hero .lvh-tag .lvh-sh{width:1.55rem;height:1.25
 /* the photo runs under the phone's status bar: the header floats on it and nothing paints a bar above it */
 html:root:root body.lv-home-hero{background-color:var(--bg,#f5f7fa)}
 html:root:root body.lv-home-hero > header{top:0!important}
+
+/* ===== The old Home (action buttons, promo bands, old carousel) never shows ===== */
+html:root:root body #app .lv-act-grid,html:root:root body #app .lv-band,html:root:root body #app #lvBand3,html:root:root body #app #homePromotionalCarousel,html:root:root body #app .home-promotional-carousel,html:root:root body #app .home-quick-actions,html:root:root body #app .levro-home-hero > .home-promotional-carousel{display:none!important}
+/* smaller photo blocks, like the apps in a store */
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card,html:root:root:root:root body #app#app #productGrid .product-card-wrap .card{grid-template-columns:4rem minmax(0,1fr)!important;padding:.55rem 0!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-img,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-img{width:4rem!important;height:4rem!important;border-radius:14px!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-img img,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-img img{border-radius:14px}
+/* snappy column-to-column swipe */
+html:root:root:root:root body #app#app .hscroll.trending-scroll,html:root:root:root:root body #app#app #productGrid{scroll-snap-type:x mandatory!important;overscroll-behavior-x:contain;scroll-behavior:auto!important}
+html:root:root:root:root body #app#app .trending-scroll > .product-card-wrap,html:root:root:root:root body #app#app #productGrid > .product-card-wrap{scroll-snap-align:start!important;scroll-snap-stop:always}
+/* Browse everything: columns of 4 you swipe sideways */
+html:root:root:root:root body #app#app #productGrid{display:grid!important;grid-auto-flow:column!important;grid-template-rows:repeat(4,auto)!important;grid-template-columns:none!important;grid-auto-columns:calc(100% - 2.6rem)!important;gap:.1rem 1rem!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 1rem .4rem!important;margin:0 -1rem!important;height:auto!important}
+html:root:root:root:root body #app#app #productGrid::-webkit-scrollbar{display:none}
+html:root:root:root:root body #app#app #productGrid > .product-card-wrap{width:auto!important;min-width:0!important;max-width:none!important}
+html:root:root:root:root body #app#app #productGrid > .browse-sentinel{grid-column:auto!important;grid-row:1!important;width:1px!important;height:1px!important}
+
+/* ===== Wallet: full-width purple that fades into the page; the top bar floats on it ===== */
+html:root:root body .lvw-card.lvw3.lvw-top{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;margin-right:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding:calc(3.6rem + env(safe-area-inset-top,0px)) 1.1rem 3.4rem!important;background:linear-gradient(180deg,#4c1d95 0%,#6d28d9 38%,#7c3aed 66%,color-mix(in srgb,#7c3aed 55%,var(--bg,#f5f7fa)) 86%,var(--bg,#f5f7fa) 100%)!important;position:relative}
+html:root:root body.lv-wallet-top > header{position:fixed!important;left:0;right:0;top:0;z-index:60;background:transparent!important;border-bottom:0!important;box-shadow:none!important}
+html:root:root body.lv-wallet-top:not(.lv-hero-past) > header .header-search-row{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html:root:root body.lv-wallet-top:not(.lv-hero-past) > header .header-search-row *,html:root:root body.lv-wallet-top:not(.lv-hero-past) > header .icon-btn,html:root:root body.lv-wallet-top:not(.lv-hero-past) > header .icon-btn svg{color:#fff!important}
+html:root:root:root:root:root body #app#app #productGrid > .product-card-wrap,html:root:root:root:root:root body #app#app #productGrid > .product-card-wrap.levro-square-product,html:root:root:root:root:root body #app#app .trending-scroll > .product-card-wrap{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .card,html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card{height:auto!important;min-height:0!important;grid-template-rows:auto auto auto auto!important;aspect-ratio:auto!important}
+html:root:root:root:root:root body #app#app #productGrid{grid-template-rows:repeat(4,max-content)!important;grid-auto-rows:max-content!important;align-content:start!important;align-items:start!important}
+html:root:root:root:root:root body #app#app #productGrid > .product-card-wrap,html:root:root:root:root:root body #app#app .trending-scroll > .product-card-wrap{content-visibility:visible!important;contain-intrinsic-size:auto!important;contain:none!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card-cart-btn,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .card-cart-btn{width:2.1rem!important;height:2.1rem!important;margin:0 0 0 .6rem!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card-cart-btn .lvi,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .card-cart-btn .lvi{width:1.2rem!important;height:1.2rem!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .card{padding:.4rem 0!important;row-gap:0!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-card-meta{margin-top:.1rem!important}
+html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-total-line,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-card-total-line{margin-top:0!important}

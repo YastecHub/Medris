@@ -73,7 +73,7 @@ function paintBrowseGrid(grid, list) {
     sentinel.insertAdjacentHTML("beforebegin", next.map(productCardHtml).join(""));
     if (shown >= list.length) { io.disconnect(); sentinel.remove(); return; }
     io.unobserve(sentinel); io.observe(sentinel);   // still on screen? load the next page too
-  }, { rootMargin: "700px 0px" });
+  }, { rootMargin: "700px 900px" });
   browseGridObserver = io;
   io.observe(sentinel);
 }
@@ -99,7 +99,7 @@ function paintBrowsePaged(grid, firstRows, loadMore, hasMore, generation) {
     if (next.length) sentinel.insertAdjacentHTML("beforebegin", next.map(productCardHtml).join(""));
     if (!hasMore()) { io.disconnect(); sentinel.remove(); return; }
     io.unobserve(sentinel); io.observe(sentinel);
-  }, { rootMargin: "700px 0px" });
+  }, { rootMargin: "700px 900px" });
   browseGridObserver = io;
   io.observe(sentinel);
 }

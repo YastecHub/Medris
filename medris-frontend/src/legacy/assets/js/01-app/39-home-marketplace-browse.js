@@ -7,8 +7,7 @@ let sectors = [];
 function homeStartupShellHtml({ offline = false } = {}) {
   const message = offline ? "You are offline. Cached listings will appear when available." : "Loading the latest marketplace listings…";
   return `<section class="levro-home-startup" aria-label="Levromart marketplace">
-    <div class="hero levro-home-hero">${typeof renderHomepageCarouselHtml === "function" ? renderHomepageCarouselHtml(INITIAL_HOME_CAROUSEL_SLIDES) : ""}</div>
-    ${typeof homeQuickActionsHtml === "function" ? homeQuickActionsHtml() : ""}
+    <div class="hero levro-home-hero"></div>
     <h3 class="section-title"><i class="fa-solid fa-fire"></i> Trending products</h3>
     <p class="muted" role="status">${message}</p>
     <h3 class="section-title" id="browseSection"><i class="fa-solid fa-table-cells-large"></i> Browse everything</h3>

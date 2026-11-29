@@ -9493,3 +9493,28 @@ window.lvNoImageHtml = function (seed) {
     });
   }, true);
 })();
+
+/* ===== The wallet card runs full width from the very top of the screen and fades into the page, with the search bar sitting on it ===== */
+(function () {
+  "use strict";
+  var raf = 0;
+  function lead() {
+    var app = document.getElementById("app"); if (!app) return null;
+    var c = app.querySelector(".lvw-card.lvw3"); if (!c) return null;
+    var r = c.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0) - (parseFloat(c.style.marginTop) || 0);
+    return top < 140 ? c : null;   // only when the card is the first thing on the page
+  }
+  function pin() {
+    var c = lead(), b = document.body;
+    b.classList.toggle("lv-wallet-top", !!c);
+    document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
+    if (!c) return;
+    c.classList.add("lvw-top"); c.style.marginTop = "0px";
+    var top = c.getBoundingClientRect().top + (window.pageYOffset || 0);
+    c.style.marginTop = (-top) + "px";
+  }
+  function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { pin(); } catch (_) {} }); }
+  new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+  try { new ResizeObserver(sched).observe(document.body); } catch (_) {}
+  window.addEventListener("resize", sched, { passive: true });
+})();
