@@ -9509,9 +9509,11 @@ window.lvNoImageHtml = function (seed) {
     b.classList.toggle("lv-wallet-top", !!c);
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
     if (!c) return;
-    c.classList.add("lvw-top"); c.style.marginTop = "0px";
-    var top = c.getBoundingClientRect().top + (window.pageYOffset || 0);
+    c.classList.add("lvw-top"); c.style.marginTop = "0px"; c.style.setProperty("margin-left", "0px", "important");
+    var r = c.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
     c.style.marginTop = (-top) + "px";
+    c.style.setProperty("margin-left", (-r.left) + "px", "important");   // flush with the left edge of the screen, whatever the page padding is
+    c.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
   }
   function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { pin(); } catch (_) {} }); }
   new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });

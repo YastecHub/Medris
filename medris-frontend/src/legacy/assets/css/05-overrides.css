@@ -9932,3 +9932,10 @@ html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap 
 html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .card{padding:.4rem 0!important;row-gap:0!important}
 html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-card-meta{margin-top:.1rem!important}
 html:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-total-line,html:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-card-total-line{margin-top:0!important}
+
+/* ===== Wallet blend v2: the purple dissolves smoothly into the page (a mask, not a hard gradient edge) ===== */
+html:root:root:root body .lvw-card.lvw3.lvw-top{background:transparent!important;padding-bottom:5.2rem!important;overflow:visible!important;isolation:isolate}
+html:root:root:root body .lvw-card.lvw3.lvw-top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 80% at 15% 0%,#8b5cf6 0%,transparent 60%),linear-gradient(180deg,#4c1d95 0%,#6d28d9 45%,#7c3aed 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 48%,rgba(0,0,0,.82) 62%,rgba(0,0,0,.5) 76%,rgba(0,0,0,.18) 90%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 48%,rgba(0,0,0,.82) 62%,rgba(0,0,0,.5) 76%,rgba(0,0,0,.18) 90%,transparent 100%)}
+html:root:root:root body .lvw-card.lvw3.lvw-top::after{display:none!important}
+html:root:root:root body .lvw-card.lvw3.lvw-top .lw-last,html:root:root:root body .lvw-card.lvw3.lvw-top .lw-hist{background:transparent!important;border-color:color-mix(in srgb,var(--text,#111) 14%,transparent)!important;color:var(--text,#111)!important}
+html:root:root:root body{overflow-x:clip}
