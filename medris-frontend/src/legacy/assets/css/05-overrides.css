@@ -9890,3 +9890,11 @@ html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow.followi
 html:root:root body.lv-home-hero .lvh-s:after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.08) 18%,color-mix(in srgb,var(--bg,#f5f7fa) 45%,transparent) 32%,color-mix(in srgb,var(--bg,#f5f7fa) 86%,transparent) 55%,var(--bg,#f5f7fa) 92%)}
 html:root:root body.lv-home-hero .lvh-c{bottom:1.6rem}
 html:root:root body.lv-home-hero .lvh-tag{text-shadow:none}
+
+/* Home: a little more air between the buttons, the campus row and Trending products */
+html:root:root:root body.lv-home-hero #app#app .levro-home-hero > #lvCampusBar{margin:.2rem 0 .9rem!important}
+html:root:root:root body.lv-home-hero #app#app .levro-home-hero + .section-title,html:root:root:root body.lv-home-hero #app#app .levro-home-hero ~ h3.section-title:first-of-type{margin-top:.5rem!important}
+html:root:root body.lv-home-hero .lvh-c{bottom:2.1rem}
+/* label colour follows the photo behind it; the three shields sit on its left */
+html:root:root:root body.lv-home-hero .lvh-tag{color:var(--lvh-tc,#1c2b52)!important;display:flex;align-items:center;gap:.4rem;font-size:.72rem}
+html:root:root:root body.lv-home-hero .lvh-tag .lvh-sh{width:1.55rem;height:1.25rem;object-fit:contain;flex:none}

@@ -9319,7 +9319,7 @@ window.lvNoImageHtml = function (seed) {
     var BG = '<div class="lvh-bg" style="background-image:url(' + img + ')"></div>';
     if (s.kind === "vow") {
       var th = (s.items || []).slice(0, 3).map(function (x) { return '<button type="button" class="lvh-th" data-view="' + E(x.id) + '" aria-label="' + E(x.name) + '"><img src="' + E(x.photos[0]) + '" alt="" draggable="false"></button>'; }).join("");
-      return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag">&#9733; VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div><div class="lvh-ths">' + th + '</div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
+      return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag"><img class="lvh-sh" src="/icons/leaderboard-shields.svg" alt="" draggable="false">VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div><div class="lvh-ths">' + th + '</div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
     }
     if (s.kind === "package") {
       return '<div class="lvh-s" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag">PACKAGE</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + '</p><div class="lvh-price">' + money(p.price) + '</div><div class="lvh-btns"><button type="button" class="lvh-b1" data-pkg="' + E(p.id) + '">View package</button></div></div></div>';
@@ -9330,6 +9330,27 @@ window.lvNoImageHtml = function (seed) {
     return '<div class="lvh-s" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag">' + E(s.tag) + '</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + (Number(v.avg_rating) > 0 ? " · " + Number(v.avg_rating).toFixed(1) + " ★" : "") + '</p><div class="lvh-price">' + money(s.price) + (s.was ? ' <s>' + money(s.was) + "</s>" : "") + '</div><div class="lvh-btns">' + (p.is_service ? "" : '<button type="button" class="lvh-b1 lvh-add" data-add="' + E(p.id) + '" data-v="' + E(v.id) + '"><svg class="lvh-ci" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.3a2 2 0 0 0 2 1.7h8a2 2 0 0 0 2-1.5L21 8H6"/><path d="M13 9v4M11 11h4"/></svg> Add to cart</button>') + '<button type="button" class="lvh-b2" data-view="' + E(p.id) + '">View</button></div></div></div>';
   }
 
+  // The small label above the title takes a colour that reads on whatever photo is behind it (dark on bright, light on dark)
+  function adaptTags(host) {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark" || document.documentElement.getAttribute("data-theme") === "black";
+    var pageLum = dark ? 0.1 : 0.96;
+    host.querySelectorAll(".lvh-s").forEach(function (s) {
+      var bg = s.querySelector(".lvh-bg"), m = bg && /url\(["']?([^"')]+)["']?\)/.exec(bg.style.backgroundImage || ""); if (!m) return;
+      var set = function (lum) { s.style.setProperty("--lvh-tc", lum > 0.5 ? "#1c2b52" : "#ffd36b"); };
+      set(pageLum);
+      var im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = function () {
+        try {
+          var c = document.createElement("canvas"); c.width = 24; c.height = 24; var x = c.getContext("2d"); x.drawImage(im, 0, 0, 24, 24);
+          var d = x.getImageData(0, 8, 24, 10).data, sum = 0, n = 0;
+          for (var i = 0; i < d.length; i += 4) { sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n++; }
+          set(0.4 * (sum / Math.max(1, n)) + 0.6 * pageLum);   // the photo fades into the page colour under the text
+        } catch (_) {}
+      };
+      im.src = m[1];
+    });
+  }
+  try { new MutationObserver(function () { var h = document.getElementById("lvHero"); if (h) adaptTags(h); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (_) {}
   var followed = null;
   function paintFollow(btn, on) { btn.textContent = on ? "\u2713 Following" : "+ Follow"; btn.classList.toggle("on", !!on); }
   function follow(btn) {
@@ -9362,6 +9383,7 @@ window.lvNoImageHtml = function (seed) {
     var go = function (n) { idx = (n + list.length) % list.length; track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" }); };
     var slidesEls = track.querySelectorAll(".lvh-s");
     var mark = function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); slidesEls.forEach(function (el, i) { el.classList.toggle("act", i === n); }); };
+    adaptTags(host);
     mark(); track.addEventListener("scroll", function () { clearTimeout(track.__mt); track.__mt = setTimeout(mark, 60); }, { passive: true });
     track.addEventListener("scroll", function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (n !== idx && n >= 0 && n < list.length) { idx = n; } }, { passive: true });
     ["touchstart", "pointerdown", "mouseenter"].forEach(function (ev) { host.addEventListener(ev, function () { paused = true; }, { passive: true }); });
