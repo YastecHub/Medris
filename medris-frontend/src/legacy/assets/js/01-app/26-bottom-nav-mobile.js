@@ -178,7 +178,7 @@ function updateCartFab() {
 
   const showCart = !!session && profile?.role !== "admin";
   const headerWrap = byId("headerCartWrap");
-  if (headerWrap) headerWrap.classList.toggle("hidden", !showCart);
+  if (headerWrap) headerWrap.classList.toggle("hidden", !(showCart && buyerCartCount > 0));   // no cart icon until something is in the cart
   const headerBadge = byId("headerCartBadge");
   if (headerBadge) {
     headerBadge.textContent = buyerCartCount > 9 ? "9+" : buyerCartCount;

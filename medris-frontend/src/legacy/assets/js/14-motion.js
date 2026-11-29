@@ -9289,7 +9289,12 @@ window.lvNoImageHtml = function (seed) {
       .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(90))
       .then(function (r) {
         var rows = ((r && r.data) || []).filter(function (p) { return p.vendor && Array.isArray(p.photos) && p.photos[0] && Number(p.discount_price || p.sale_price) > 0; });
-        cache = { at: Date.now(), rows: rows }; return rows;
+        return Promise.resolve(sb.from("vendor_packages").select("id,name,price,photos,vendor:vendors!inner(id,business_name,logo_url,city,avg_rating,verification_status,is_active)")
+          .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(30))
+          .then(function (pr) {
+            var pk = ((pr && pr.data) || []).filter(function (p) { return p.vendor && Array.isArray(p.photos) && p.photos[0] && Number(p.price) > 0; }).map(function (p) { p.__package = true; return p; });
+            cache = { at: Date.now(), rows: rows, pkgs: pk }; return rows;
+          }).catch(function () { cache = { at: Date.now(), rows: rows, pkgs: [] }; return rows; });
       }).catch(function () { return []; }).then(function (x) { loading = null; return x; });
     return loading;
   }
@@ -9297,23 +9302,23 @@ window.lvNoImageHtml = function (seed) {
   function slides(rows) {
     seed = Math.floor(Date.now() / 3600000) * 2654435761 | 0;
     rows = rows.slice().sort(function (a, b) { return String(a.id) < String(b.id) ? -1 : 1; });   // same starting order for everyone, then the hour's shuffle
-    var out = [], prods = shuffle(rows).slice(0, 12), seenV = {};
+    var out = [], prods = shuffle(rows).slice(0, 12), seenV = {}, pkgs = shuffle((cache && cache.pkgs) || []).slice(0, 2);
     var tags = ["TRENDING NOW", "POPULAR NEAR YOU", "NEW ON LEVROMART", "PICKED FOR YOU", "DON'T MISS"];
-    prods.slice(0, 5).forEach(function (p, i) {
+    prods.slice(0, pkgs.length ? 4 : 5).forEach(function (p, i) {
       var price = Number(p.discount_price || p.sale_price), was = p.discount_price && p.sale_price > p.discount_price ? Number(p.sale_price) : 0;
       out.push({ kind: "product", p: p, tag: was ? "ON OFFER" : tags[i % tags.length], price: price, was: was });
       seenV[p.vendor.id] = 1;
     });
     shuffle(rows).filter(function (p) { return !seenV[p.vendor.id] && (seenV[p.vendor.id] = 1); }).slice(0, 2).forEach(function (p) { out.push({ kind: "shop", p: p }); });
-    out.push({ kind: "promo" });
+    pkgs.forEach(function (p) { out.push({ kind: "package", p: p }); });
     return shuffle(out);
   }
 
   function slideHtml(s, i) {
-    if (s.kind === "promo") {
-      return '<div class="lvh-s lvh-promo" data-i="' + i + '"><div class="lvh-c"><div class="lvh-tag">VENDOR OF THE WEEK</div><h2>Be seen by more customers</h2><p>Top the weekly leaderboard and win a free week of promotion.</p><div class="lvh-btns"><button type="button" class="lvh-b1" data-go="leaderboard">See leaderboard</button></div></div></div>';
-    }
     var p = s.p, v = p.vendor, img = E(p.photos[0]);
+    if (s.kind === "package") {
+      return '<div class="lvh-s" data-i="' + i + '" style="background-image:url(' + img + ')"><div class="lvh-c"><div class="lvh-tag">PACKAGE</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + '</p><div class="lvh-price">' + money(p.price) + '</div><div class="lvh-btns"><button type="button" class="lvh-b1" data-pkg="' + E(p.id) + '">View package</button></div></div></div>';
+    }
     if (s.kind === "shop") {
       return '<div class="lvh-s" data-i="' + i + '" style="background-image:url(' + img + ')"><div class="lvh-c"><div class="lvh-tag">SHOP SPOTLIGHT</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + E(v.city || "Nigeria") + (Number(v.avg_rating) > 0 ? " · " + Number(v.avg_rating).toFixed(1) + " ★" : "") + '</p></span></div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
     }
@@ -9360,7 +9365,7 @@ window.lvNoImageHtml = function (seed) {
       var b = e.target.closest && e.target.closest("button"); if (!b) return;
       if (b.dataset.view) navigate("productDetail", { productId: b.dataset.view });
       else if (b.dataset.shop) navigate("storefront", { vendorId: b.dataset.shop });
-      else if (b.dataset.go) navigate(b.dataset.go);
+      else if (b.dataset.pkg) navigate("packageDetail", { packageId: b.dataset.pkg });
       else if (b.dataset.add) { try { quickAddToCart(e, b.dataset.add, b, b.dataset.v || ""); } catch (_) { navigate("productDetail", { productId: b.dataset.add }); } }
       else if (b.dataset.follow) { follow(b); }
     });
@@ -9392,10 +9397,39 @@ window.lvNoImageHtml = function (seed) {
     var top = host.getBoundingClientRect().top + (window.pageYOffset || 0); host.style.marginTop = (-top) + "px";
     load().then(function (rows) {
       var h = document.querySelector("#app .levro-home-hero"); if (!h) return;
-      var list = rows.length ? slides(rows) : [{ kind: "promo" }];
-      mount(h, list);
+      if (!rows.length) { var sk = document.getElementById("lvHero"); if (sk) sk.style.display = "none"; return; }
+      mount(h, slides(rows));
     });
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { build(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("scroll", function () { document.body.classList.toggle("lv-hero-past", (window.pageYOffset || 0) > 240); }, { passive: true });
+})();
+
+/* ===== Campus pill: a small menu drops down under it (All campuses / my campus / choose another) ===== */
+(function () {
+  "use strict";
+  function close() { var m = document.getElementById("lvCampMenu"); if (m) m.remove(); document.querySelectorAll("#lvCampusBar .lvcb-main.open").forEach(function (b) { b.classList.remove("open"); }); }
+  function item(id, label, sub, on) { return '<button type="button" class="lvcm-i' + (on ? " on" : "") + '" data-c="' + String(id).replace(/"/g, "&quot;") + '"><span class="lvcm-t"><b>' + label + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</span>" + (on ? '<span class="lvcm-ck">✓</span>' : "") + "</button>"; }
+  document.addEventListener("click", function (e) {
+    var bar = document.getElementById("lvCampusBar");
+    var open = document.getElementById("lvCampMenu");
+    if (open && !e.target.closest("#lvCampMenu") && !e.target.closest("#lvCampusBar .lvcb-main")) { close(); return; }
+    var main = e.target.closest && e.target.closest("#lvCampusBar .lvcb-main"); if (!main || !bar) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (open) { close(); return; }
+    var cur = window.lvViewCampus ? window.lvViewCampus() : "all", mine = window.lvMyCampusId ? window.lvMyCampusId() : null;
+    var name = function (id) { var r = window.lvCampusById && window.lvCampusById(id); return r ? String(r.name).replace(/&/g, "&amp;").replace(/</g, "&lt;") : "Campus"; };
+    var html = item("all", "All campuses", "Every school on Levromart", cur === "all");
+    if (mine && mine !== "none") html += item(mine, name(mine), "My campus", cur === mine);
+    if (cur !== "all" && cur !== mine) html += item(cur, name(cur), "Viewing now", true);
+    html += '<button type="button" class="lvcm-i lvcm-more" data-more="1"><span class="lvcm-t"><b>Choose another campus…</b></span></button>';
+    var menu = document.createElement("div"); menu.id = "lvCampMenu"; menu.className = "lvcm"; menu.setAttribute("role", "menu"); menu.innerHTML = html;
+    bar.appendChild(menu); main.classList.add("open");
+    menu.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b) return; ev.stopPropagation();
+      close();
+      if (b.dataset.more) { (window.lvCampuses ? window.lvCampuses() : Promise.resolve()).then(function () { window.lvOpenCampusPicker({ title: "Browse a campus", current: cur, allowAll: true, onPick: function (r) { window.lvSetViewCampus && window.lvSetViewCampus(r.all ? "all" : r.id); } }); }); return; }
+      if (window.lvSetViewCampus) window.lvSetViewCampus(b.dataset.c);
+    });
+  }, true);
 })();

@@ -9753,3 +9753,26 @@ html:root body #lvHdrLb .lvcb-badge{border-color:#f97316!important}
 .lvh-b2.on{background:rgba(255,255,255,.22);border-color:#fff}
 
 .lvh-add{display:inline-flex;align-items:center;gap:.45rem}.lvh-add .lvh-ci{flex:none}
+
+/* ===== Campus bar: a sliding Mine / All switch and a pill that drops a menu. Neutral in light, dark and black. ===== */
+html:root{--lvsw-track:#dde2df;--lvsw-thumb:#fff;--lvsw-on:#10201a;--lvsw-off:#6a766f;--lvsw-shadow:0 2px 6px rgba(15,29,23,.22);--lvpill-bg:#fff;--lvpill-bd:#d9e1dc;--lvmenu-bg:#fff;--lvmenu-on:#eef1ef}
+html:root[data-theme="dark"]{--lvsw-track:rgba(255,255,255,.1);--lvsw-thumb:#3c4541;--lvsw-on:#fff;--lvsw-off:#9aa5a0;--lvsw-shadow:0 2px 6px rgba(0,0,0,.45);--lvpill-bg:#1d2421;--lvpill-bd:#2d3733;--lvmenu-bg:#1d2421;--lvmenu-on:#2a332f}
+html:root[data-theme="black"]{--lvsw-track:#1a1a1a;--lvsw-thumb:#2f2f2f;--lvsw-on:#fff;--lvsw-off:#8d8d8d;--lvsw-shadow:0 2px 6px rgba(0,0,0,.6);--lvpill-bg:#111;--lvpill-bd:#2a2a2a;--lvmenu-bg:#111;--lvmenu-on:#222}
+html:root:root:root body #lvCampusBar{display:flex!important;align-items:center;justify-content:space-between;gap:.6rem;position:relative}
+html:root:root:root body #lvCampusBar .lvcb-main{flex:0 1 auto!important;display:inline-flex;align-items:center;gap:.5rem;background:var(--lvpill-bg)!important;border:1px solid var(--lvpill-bd)!important;border-radius:999px!important;padding:.35rem .8rem .35rem .45rem!important;min-width:0;max-width:62%}
+html:root:root:root body #lvCampusBar .lvcb-main .t{min-width:0;overflow:hidden}html:root:root:root body #lvCampusBar .lvcb-main .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem;color:var(--text,#10201a)}
+html:root:root:root body #lvCampusBar .lvcb-main .chev{color:var(--text-muted,#6a766f);transition:transform .2s}html:root:root:root body #lvCampusBar .lvcb-main.open .chev{transform:rotate(180deg)}
+html:root:root:root body #lvCampusBar .seg{position:relative;flex:0 0 auto;display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;width:8.4rem;height:2.4rem;padding:3px!important;border-radius:999px!important;background:var(--lvsw-track)!important}
+html:root:root:root body #lvCampusBar .seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--lvsw-thumb);box-shadow:var(--lvsw-shadow);transition:transform .26s cubic-bezier(.3,.9,.3,1)}
+html:root:root:root body #lvCampusBar .seg:has(button.on[data-m="all"])::before{transform:translateX(100%)}
+html:root:root:root body #lvCampusBar .seg:not(:has(button.on))::before{transform:translateX(100%)}
+html:root:root:root body #lvCampusBar .seg button{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:0!important;border-radius:999px!important;padding:0!important;min-width:0!important;font-size:.82rem!important;font-weight:800;color:var(--lvsw-off)!important;display:grid;place-items:center;transition:color .2s}
+html:root:root:root body #lvCampusBar .seg button.on{color:var(--lvsw-on)!important}
+/* the menu */
+.lvcm{position:absolute;left:0;top:calc(100% + .35rem);z-index:70;min-width:15rem;max-width:calc(100vw - 2rem);background:var(--lvmenu-bg);border:1px solid var(--lvpill-bd);border-radius:20px;box-shadow:0 16px 34px rgba(0,0,0,.2);padding:.4rem;animation:lvcmIn .16s ease-out}
+@keyframes lvcmIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.lvcm-i{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:transparent;border:0;border-radius:14px;padding:.65rem .75rem;color:var(--text,#10201a);font:inherit;cursor:pointer}
+.lvcm-i:active,.lvcm-i.on{background:var(--lvmenu-on)}
+.lvcm-t{display:grid;min-width:0}.lvcm-t b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvcm-t small{font-size:.74rem;color:var(--text-muted,#6a766f)}
+.lvcm-ck{margin-left:auto;font-weight:800}
+.lvcm-more{border-top:1px solid var(--lvpill-bd);border-radius:0 0 14px 14px;margin-top:.2rem}
