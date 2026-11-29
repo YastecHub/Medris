@@ -9268,3 +9268,106 @@ window.lvNoImageHtml = function (seed) {
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { apply(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ===== Home, store-style: a full-top carousel that keeps changing (products, shops, announcements), the campus row under it,
+   the leaderboard shields in the top bar. The four action buttons and the two promo bands are gone. ===== */
+(function () {
+  "use strict";
+  var raf = 0, timer = 0, cache = null, loading = null;
+  var E = function (s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function onHome() { return !!document.querySelector("#app .levro-home-hero"); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function money(n) { return typeof naira === "function" ? naira(n) : "₦" + Number(n || 0).toLocaleString("en-NG"); }
+
+  function load() {
+    if (cache && Date.now() - cache.at < 10 * 60000) return Promise.resolve(cache.rows);
+    if (loading) return loading;
+    loading = Promise.resolve(sb.from("products").select("id,name,sale_price,discount_price,photos,is_service,delivery_fee_mode,vendor:vendors!inner(id,business_name,logo_url,city,avg_rating,review_count,verification_status,is_active)")
+      .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(90))
+      .then(function (r) {
+        var rows = ((r && r.data) || []).filter(function (p) { return p.vendor && Array.isArray(p.photos) && p.photos[0] && Number(p.discount_price || p.sale_price) > 0; });
+        cache = { at: Date.now(), rows: rows }; return rows;
+      }).catch(function () { return []; }).then(function (x) { loading = null; return x; });
+    return loading;
+  }
+
+  function slides(rows) {
+    var out = [], prods = shuffle(rows).slice(0, 12), seenV = {};
+    var tags = ["TRENDING NOW", "POPULAR NEAR YOU", "NEW ON LEVROMART", "PICKED FOR YOU", "DON'T MISS"];
+    prods.slice(0, 5).forEach(function (p, i) {
+      var price = Number(p.discount_price || p.sale_price), was = p.discount_price && p.sale_price > p.discount_price ? Number(p.sale_price) : 0;
+      out.push({ kind: "product", p: p, tag: was ? "ON OFFER" : tags[i % tags.length], price: price, was: was });
+      seenV[p.vendor.id] = 1;
+    });
+    shuffle(rows).filter(function (p) { return !seenV[p.vendor.id] && (seenV[p.vendor.id] = 1); }).slice(0, 2).forEach(function (p) { out.push({ kind: "shop", p: p }); });
+    out.push({ kind: "promo" });
+    return shuffle(out);
+  }
+
+  function slideHtml(s, i) {
+    if (s.kind === "promo") {
+      return '<div class="lvh-s lvh-promo" data-i="' + i + '"><div class="lvh-c"><div class="lvh-tag">VENDOR OF THE WEEK</div><h2>Be seen by more customers</h2><p>Top the weekly leaderboard and win a free week of promotion.</p><div class="lvh-btns"><button type="button" class="lvh-b1" data-go="leaderboard">See leaderboard</button></div></div></div>';
+    }
+    var p = s.p, v = p.vendor, img = E(p.photos[0]);
+    if (s.kind === "shop") {
+      return '<div class="lvh-s" data-i="' + i + '" style="background-image:url(' + img + ')"><div class="lvh-c"><div class="lvh-tag">SHOP SPOTLIGHT</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + E(v.city || "Nigeria") + (Number(v.avg_rating) > 0 ? " · " + Number(v.avg_rating).toFixed(1) + " ★" : "") + '</p></span></div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
+    }
+    return '<div class="lvh-s" data-i="' + i + '" style="background-image:url(' + img + ')"><div class="lvh-c"><div class="lvh-tag">' + E(s.tag) + '</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + (Number(v.avg_rating) > 0 ? " · " + Number(v.avg_rating).toFixed(1) + " ★" : "") + '</p><div class="lvh-price">' + money(s.price) + (s.was ? ' <s>' + money(s.was) + "</s>" : "") + '</div><div class="lvh-btns">' + (p.is_service ? "" : '<button type="button" class="lvh-b1 lvh-add" data-add="' + E(p.id) + '" data-v="' + E(v.id) + '">+ Add to cart</button>') + '<button type="button" class="lvh-b2" data-view="' + E(p.id) + '">View</button></div></div></div>';
+  }
+
+  function mount(hero, list) {
+    var host = document.getElementById("lvHero");
+    if (!host) { host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; hero.insertBefore(host, hero.firstChild); }
+    var top = host.getBoundingClientRect().top + (window.pageYOffset || 0) - (parseFloat(host.style.marginTop) || 0);
+    host.style.marginTop = (-top) + "px";   // starts at the very top of the screen, under the flat top bar
+    host.innerHTML = '<div class="lvh-track">' + list.map(slideHtml).join("") + '</div><div class="lvh-dots">' + list.map(function (_, i) { return '<i class="' + (i === 0 ? "on" : "") + '"></i>'; }).join("") + "</div>";
+    var track = host.querySelector(".lvh-track"), dots = host.querySelectorAll(".lvh-dots i"), idx = 0, paused = false;
+    var go = function (n) { idx = (n + list.length) % list.length; track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" }); };
+    track.addEventListener("scroll", function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (n !== idx && n >= 0 && n < list.length) { idx = n; } dots.forEach(function (d, i) { d.className = i === idx ? "on" : ""; }); }, { passive: true });
+    ["touchstart", "pointerdown", "mouseenter"].forEach(function (ev) { host.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+    ["touchend", "pointerup", "mouseleave"].forEach(function (ev) { host.addEventListener(ev, function () { setTimeout(function () { paused = false; }, 4000); }, { passive: true }); });
+    clearInterval(timer);
+    timer = setInterval(function () { if (!document.getElementById("lvHero") || document.hidden) return; if (!paused && window.pageYOffset < 400) go(idx + 1); }, 5500);
+    host.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      if (b.dataset.view) navigate("productDetail", { productId: b.dataset.view });
+      else if (b.dataset.shop) navigate("storefront", { vendorId: b.dataset.shop });
+      else if (b.dataset.go) navigate(b.dataset.go);
+      else if (b.dataset.add) { try { quickAddToCart(e, b.dataset.add, b, b.dataset.v || ""); } catch (_) { navigate("productDetail", { productId: b.dataset.add }); } }
+      else if (b.dataset.follow) { if (typeof session === "undefined" || !session) { try { showLogin(); } catch (_) {} } else navigate("storefront", { vendorId: b.dataset.follow }); }
+    });
+  }
+
+  function headerShield() {
+    var right = document.querySelector("header .header-right"); if (!right) return;
+    var btn = document.getElementById("lvHdrLb"), on = onHome();
+    if (!btn) {
+      btn = document.createElement("button"); btn.type = "button"; btn.id = "lvHdrLb"; btn.className = "icon-btn lvcb-trophy lv-hdr-lb"; btn.setAttribute("data-lb", "1"); btn.setAttribute("aria-label", "Vendor leaderboard"); btn.title = "Vendor leaderboard";
+      btn.innerHTML = '<i class="fa-solid fa-award"></i>'; right.insertBefore(btn, right.firstChild);
+    }
+    btn.hidden = !on;
+    // same little shop badge the bar's button shows
+    var src = document.querySelector("#lvCampusBar .lvcb-trophy .lvcb-badge"), cur = btn.querySelector(".lvcb-badge");
+    if (src && (!cur || cur.innerHTML !== src.innerHTML)) { if (cur) cur.remove(); btn.insertAdjacentHTML("beforeend", '<span class="lvcb-badge">' + src.innerHTML + "</span>"); }
+  }
+
+  function build() {
+    var on = onHome(), b = document.body;
+    b.classList.toggle("lv-home-hero", on);
+    headerShield();
+    if (!on) { clearInterval(timer); timer = 0; return; }
+    var app = document.getElementById("app");
+    app.querySelectorAll(".lv-act-grid, .lv-band, #lvBand3, #homePromotionalCarousel").forEach(function (n) { n.remove(); });
+    var hero = app.querySelector(".levro-home-hero"); if (!hero) return;
+    if (document.getElementById("lvHero")) return;
+    var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = '<div class="lvh-skel"></div>'; hero.insertBefore(host, hero.firstChild);
+    var top = host.getBoundingClientRect().top + (window.pageYOffset || 0); host.style.marginTop = (-top) + "px";
+    load().then(function (rows) {
+      var h = document.querySelector("#app .levro-home-hero"); if (!h) return;
+      var list = rows.length ? slides(rows) : [{ kind: "promo" }];
+      mount(h, list);
+    });
+  }
+  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { build(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("scroll", function () { document.body.classList.toggle("lv-hero-past", (window.pageYOffset || 0) > 240); }, { passive: true });
+})();

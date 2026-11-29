@@ -9695,3 +9695,56 @@ html:root body.lv-flat > header,html:root body.lv-flat .header{background:transp
 html:root:root body.lv-flat > header .header-search-row{height:2.25rem!important;min-height:0!important;border-radius:999px!important;border:1px solid color-mix(in srgb,var(--text,#111) 12%,transparent)!important;background:color-mix(in srgb,var(--text,#111) 6%,var(--card,#fff))!important;box-shadow:none!important}
 html body.lv-flat > header{transition:transform .28s ease}
 html body.lv-flat.lv-vd-away > header{transform:translateY(-115%)}
+
+/* ===== Home, store-style ===== */
+html:root body.lv-home-hero > header{position:fixed!important;left:0;right:0;top:0;z-index:60}
+.lvh{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:21.5rem;background:#0b1f17;overflow:hidden}
+.lvh-skel{position:absolute;inset:0;background:linear-gradient(110deg,#10281d 30%,#173a2a 50%,#10281d 70%);background-size:200% 100%;animation:lvhSk 1.4s linear infinite}
+@keyframes lvhSk{to{background-position:-200% 0}}
+.lvh-track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.lvh-track::-webkit-scrollbar{display:none}
+.lvh-s{flex:0 0 100%;scroll-snap-align:start;position:relative;background:#0b1f17 center/cover no-repeat;color:#fff}
+.lvh-s:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.05) 24%,rgba(6,24,17,.6) 48%,rgba(6,24,17,.96) 100%)}
+.lvh-promo{background:linear-gradient(135deg,#6d28d9,#4f46e5 60%,#2563eb)}.lvh-promo:after{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.25))}
+.lvh-c{position:absolute;z-index:2;left:1rem;right:1rem;bottom:2.4rem}
+.lvh-tag{font-size:.68rem;font-weight:800;letter-spacing:.09em;color:#9dffc5;text-shadow:0 1px 6px rgba(0,0,0,.6);margin-bottom:.4rem}
+.lvh-promo .lvh-tag{color:#ffd21f}
+.lvh-s h2{margin:0;font-size:1.5rem;line-height:1.12;font-weight:800;letter-spacing:-.02em;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lvh-s p{margin:.25rem 0 0;font-size:.82rem;color:rgba(255,255,255,.88)}
+.lvh-price{font-size:1.6rem;font-weight:800;margin-top:.4rem}.lvh-price s{font-size:.9rem;font-weight:600;opacity:.7;margin-left:.3rem}
+.lvh-row{display:flex;align-items:center;gap:.7rem}
+.lvh-logo{width:3.4rem;height:3.4rem;border-radius:16px;background:#fff;color:#0b6e4a;font-weight:800;font-size:1.4rem;display:grid;place-items:center;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.85)}
+.lvh-logo img{width:100%;height:100%;object-fit:cover}
+.lvh-btns{display:flex;gap:.6rem;margin-top:.8rem}
+.lvh-b1,.lvh-b2{border-radius:999px;font:inherit;font-weight:800;font-size:.9rem;padding:.6rem 1.3rem;cursor:pointer}
+.lvh-b1{background:#fff;color:#0b1f17;border:0}.lvh-add{background:#12a06a;color:#fff}
+.lvh-b2{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75)}
+.lvh-dots{position:absolute;z-index:3;right:1rem;bottom:1.1rem;display:flex;gap:5px}
+.lvh-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:all .2s}.lvh-dots i.on{width:18px;border-radius:4px;background:#fff}
+/* the top bar sits on the photo: white until you scroll past it */
+html:root body.lv-home-hero:not(.lv-hero-past) > header .header-search-row{background:rgba(255,255,255,.2)!important;border-color:rgba(255,255,255,.4)!important;color:#fff!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html:root body.lv-home-hero:not(.lv-hero-past) > header .header-search-row *,html:root body.lv-home-hero:not(.lv-hero-past) > header .icon-btn,html:root body.lv-home-hero:not(.lv-hero-past) > header .icon-btn svg{color:#fff!important;stroke:currentColor}
+/* the campus row sits under the carousel; the shields live in the top bar now */
+html:root body.lv-home-hero #app .levro-home-hero #lvCampusBar{margin-top:.9rem}
+html:root body #lvCampusBar .lvcb-trophy{display:none!important}
+#lvHdrLb{display:none}
+html:root body.lv-home-hero #lvHdrLb:not([hidden]){display:inline-grid!important;place-items:center;position:relative;width:2.3rem;height:2.3rem;background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
+html:root body #lvHdrLb i.fa-award::before{content:""!important;display:block;width:1.45em;height:1.2em;background:url(/icons/leaderboard-shields.svg) center/contain no-repeat}
+html:root body #lvHdrLb::after{display:none!important}
+html:root body #lvHdrLb .lvcb-badge{position:absolute;right:-.05rem;top:.1rem;width:1.05rem;height:1.05rem;min-width:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:.6rem;font-weight:800;background:#f97316;color:#fff;border:2px solid #fff}
+html:root body #lvHdrLb .lvcb-badge img{width:100%;height:100%;object-fit:cover}
+/* actions are gone: tidy the spacing after the campus row */
+html:root body #app .levro-home-hero + .section-title{margin-top:1rem}
+/* browse tabs: plain outline icons */
+html:root:root body #app .home-catalog-type-tabs .catalog-type-tab{color:var(--text-muted,#64748b)!important;background:transparent!important}
+html:root:root body #app .home-catalog-type-tabs .catalog-type-tab.active{color:var(--text,#111)!important;box-shadow:inset 0 -2.5px 0 var(--text,#111)}
+html:root:root body #app .home-catalog-type-tabs .catalog-type-tab svg{display:block;margin:0 auto}
+/* section titles: no coloured picture icons */
+html:root body #app .section-title .lv3d-ico,html:root body #app .section-title > i,html:root body #app .section-title > span > i{display:none!important}
+/* every badge is orange */
+html:root:root:root body .bn-badge,html:root:root:root body .notif-tab-badge,html:root:root:root body .order-tab-badge,html:root:root:root body .orders-perspective-badge,html:root:root:root body .notif-dot,html:root:root[data-theme="dark"] body .bn-badge,html:root:root[data-theme="black"] body .bn-badge,html:root:root[data-theme="dark"] body .notif-dot,html:root:root[data-theme="black"] body .notif-dot,html:root:root[data-theme="dark"] body .notif-tab-badge,html:root:root[data-theme="black"] body .notif-tab-badge,html:root:root[data-theme="dark"] body .order-tab-badge,html:root:root[data-theme="black"] body .order-tab-badge{background:#f97316!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;border:0!important}
+html:root:root body .vh-badge,html:root:root body .vp-badge,html:root:root body .apx-badge,html:root:root body .lv-nav-badge,html:root:root body .tm-unread,html:root:root body .lv-biz-dot,html:root:root body .notifications-page-host .notif-item.unread .notif-category-badge{background:#f97316!important;color:#fff!important}
+html:root body.lv-home-hero #app .levro-home-hero{display:flex!important;flex-direction:column;padding-top:0!important;min-height:0!important}
+html:root body.lv-home-hero #app .levro-home-hero > #lvHero{order:1}
+html:root body.lv-home-hero #app .levro-home-hero > #lvCampusBar{order:2;position:relative!important;margin:.8rem 0 .4rem!important}
+html:root body #lvHdrLb .lvcb-badge{border-color:#f97316!important}
