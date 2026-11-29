@@ -10246,3 +10246,35 @@ html:root:root:root body.lv-lb-top #app .lb-page .lb-hero{border-radius:0!import
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.3) 91%,transparent 100%);
   mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.3) 91%,transparent 100%)}
 html:root:root:root body.lv-lb-top #app .lb-page .lb-hero-top{padding-top:.3rem}
+
+/* ===== Wallet colour: the chosen colour now shows on the blended wallet too ===== */
+html:root{--lvw-a:#4c1d95;--lvw-b:#6d28d9;--lvw-c:#7c3aed;--lvw-g:#8b5cf6}
+html[data-lvw-theme="green"]{--lvw-a:#065f46;--lvw-b:#059669;--lvw-c:#34d399;--lvw-g:#34d399}
+html[data-lvw-theme="violet"]{--lvw-a:#4338ca;--lvw-b:#7c3aed;--lvw-c:#c026d3;--lvw-g:#a78bfa}
+html[data-lvw-theme="ocean"]{--lvw-a:#0369a1;--lvw-b:#0ea5e9;--lvw-c:#22d3ee;--lvw-g:#38bdf8}
+html[data-lvw-theme="sunset"]{--lvw-a:#c2410c;--lvw-b:#f97316;--lvw-c:#facc15;--lvw-g:#fb923c}
+html[data-lvw-theme="rose"]{--lvw-a:#9f1239;--lvw-b:#f43f5e;--lvw-c:#fb923c;--lvw-g:#fb7185}
+html[data-lvw-theme="midnight"]{--lvw-a:#0f172a;--lvw-b:#1e293b;--lvw-c:#334155;--lvw-g:#475569}
+html:root:root:root:root body .lvw-card.lvw3.lvw-top::before{background:radial-gradient(120% 80% at 15% 0%,var(--lvw-g) 0%,transparent 60%),linear-gradient(180deg,var(--lvw-a) 0%,var(--lvw-b) 45%,var(--lvw-c) 100%)!important;bottom:-2.6rem!important}
+.lvw-sw-green .lvw-sw-dot{background:linear-gradient(145deg,#065f46,#34d399)}
+.lvw-sw-green:first-child .lvw-sw-dot{background:linear-gradient(145deg,#4c1d95,#7c3aed)}
+/* the blended wallet colours only the faded card; other cards keep their own look */
+
+/* Transaction history: no dark box; it sits at the bottom and falls into the fade */
+html:root:root:root:root:root body .lvw-card.lvw3.lvw-top{padding-bottom:1rem!important}
+html:root:root:root:root:root body .lvw-card.lvw3.lvw-top .lvw-strip{background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--text,#111) 14%,transparent)!important;color:var(--text,#111)!important;margin:8px 0 0!important;height:42px!important}
+html:root:root:root:root:root body .lvw-card.lvw3.lvw-top .lvw-strip *{color:var(--text,#111)!important}
+
+/* Place order: teal-to-blue like the other main buttons */
+html:root:root:root:root body #app#app .btn.pd-place-order{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,120,200,.3)!important}
+
+/* The delivery page: every green is the teal-to-blue now */
+.lv-cart-page{--primary:#0a9bd0;--primary-dark:#2556e8;--green:#0a9bd0}
+html:root:root:root .lv-cart-page .df-map-btn{color:#0a8fb8!important;border-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 9%,transparent)!important}
+html:root:root:root .lv-cart-page .delivery-fee-line strong,html:root:root:root .lv-cart-page .delivery-fee-line a,html:root:root:root .lv-cart-page a{color:#0a8fb8!important}
+html:root:root:root .lv-cart-page .delivery-fee-line i{color:#0a8fb8!important}
+html:root:root:root .lv-cart-page input[type="radio"]{accent-color:#0a9bd0}
+html:root:root:root .lv-cart-page .delivery-method-row label:has(input:checked){border-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 9%,transparent)!important}
+html:root:root:root .lv-cart-page input[type="text"]:focus,html:root:root:root .lv-cart-page input:focus{border-color:#0a9bd0!important;box-shadow:0 0 0 3px color-mix(in srgb,#0a9bd0 22%,transparent)!important}
+.lv-cart-same{display:flex;align-items:center;gap:.6rem;margin:.9rem 0 0;font-weight:700;font-size:.95rem;cursor:pointer}
+.lv-cart-same input{width:1.15rem;height:1.15rem;accent-color:#0a9bd0;margin:0}

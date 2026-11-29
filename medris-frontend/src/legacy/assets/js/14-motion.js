@@ -3163,7 +3163,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Wallet colours: a small palette button next to the "Wallet" label; the choice is remembered on this phone ===== */
 (function () {
   "use strict";
-  var THEMES = ["", "violet", "ocean", "sunset", "rose", "midnight"];
+  var THEMES = ["", "green", "violet", "ocean", "sunset", "rose", "midnight"];
   var KEY = "lv-wallet-theme";
   function read() {
     try { var v = localStorage.getItem(KEY); if (v !== null) return v; } catch (_) {}
@@ -3179,7 +3179,7 @@ window.lvAskCancel = async function (orderId) {
   document.addEventListener("visibilitychange", function () { if (!document.hidden) apply(read()); });
   window.addEventListener("pageshow", function () { apply(read()); });
   // the colour choice lives in the wallet's help sheet (the "?" beside the wallet's name)
-  var NAMES = { "": "Green", violet: "Violet", ocean: "Ocean", sunset: "Sunset", rose: "Rose", midnight: "Midnight" };
+  var NAMES = { "": "Purple", green: "Green", violet: "Violet", ocean: "Ocean", sunset: "Sunset", rose: "Rose", midnight: "Midnight" };
   window.lvWalletColoursHtml = function () {
     var cur = document.documentElement.getAttribute("data-lvw-theme") || "";
     return '<div class="lvw-colours"><div class="lvw-colours-h">Wallet colour</div><div class="lvw-swatches" role="radiogroup" aria-label="Wallet colour">' +

@@ -51,8 +51,30 @@ function lvCartDeliveryPage(vid) {
   kids.forEach((n) => body.appendChild(n));
   const close = () => {
     kids.forEach((n) => store.appendChild(n));
+    copyToOthers();
     page.remove(); document.body.classList.remove("lv-cart-page-open");
     lvCartDelSummary(vid);
+  };
+  // with more than one shop in the cart: one tick copies this address to every other shop's delivery
+  const others = [...(window.__cartByVendor?.keys() || [])].filter((k) => String(k) !== vid);
+  let sameBox = null;
+  if (others.length) {
+    const empty = others.every((k) => !(byId(`cart-${k}Address`)?.value || "").trim());
+    const row = document.createElement("label");
+    row.className = "lv-cart-same";
+    row.innerHTML = `<input type="checkbox" id="lvCartSame"${empty ? " checked" : ""} /> <span>Use this address for all my shops</span>`;
+    body.appendChild(row); sameBox = row.querySelector("input");
+  }
+  const copyToOthers = () => {
+    if (!sameBox || !sameBox.checked) return;
+    const addr = byId(`cart-${vid}Address`)?.value || "";
+    const method = document.querySelector(`input[name="cart-${vid}DeliveryMethod"]:checked`)?.value || "delivery";
+    others.forEach((k) => {
+      const a = byId(`cart-${k}Address`); if (a) { a.value = addr; a.dispatchEvent(new Event("input", { bubbles: true })); }
+      const r = document.querySelector(`input[name="cart-${k}DeliveryMethod"][value="${method}"]`);
+      if (r && !r.checked) { r.checked = true; try { toggleDeliveryFields(`cart-${k}`); } catch (_) {} }
+      lvCartDelSummary(k);
+    });
   };
   page.querySelector(".lv-cart-page-back").addEventListener("click", close);
   page.querySelector(".lv-cart-page-save").addEventListener("click", close);
