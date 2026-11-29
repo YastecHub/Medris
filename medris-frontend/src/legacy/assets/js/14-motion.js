@@ -9529,6 +9529,23 @@ window.lvNoImageHtml = function (seed) {
     if (!box) { box = document.createElement("div"); box.id = "lvSfHdr"; box.className = "lv-sf-hdr"; right.insertBefore(box, right.firstChild); }
     if (box.children.length !== src.length) { box.innerHTML = ""; src.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "icon-btn lv-sf-hb"; b.setAttribute("aria-label", s.getAttribute("aria-label") || ""); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); (cv.querySelectorAll(".lv-cover-actions .lv-cover-btn")[i] || s).click(); }; box.appendChild(b); }); }
     src.forEach(function (s, i) { var h = box.children[i]; if (h && h.__src !== s.innerHTML) { h.innerHTML = s.innerHTML; h.__src = s.innerHTML; } });
+    adaptBar(cv);
+  }
+  // the top-bar icons take a colour that reads on this shop's banner (dark on a bright banner, white on a dark one)
+  var lumFor = null, lumVal = null;
+  function adaptBar(cv) {
+    var m = /url\(["']?([^"')]+)["']?\)/.exec(cv.style.backgroundImage || getComputedStyle(cv).backgroundImage || "");
+    var url = m && m[1];
+    if (!url) { document.body.classList.remove("lv-sf-lite"); return; }
+    if (lumFor === url) { document.body.classList.toggle("lv-sf-lite", lumVal > 0.62); return; }
+    lumFor = url; lumVal = null;
+    var im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = function () {
+      try { var c = document.createElement("canvas"); c.width = 32; c.height = 8; var x = c.getContext("2d"); x.drawImage(im, 0, 0, im.width, Math.max(1, im.height * 0.22), 0, 0, 32, 8); var d = x.getImageData(0, 0, 32, 8).data, s = 0, n = 0; for (var i = 0; i < d.length; i += 4) { s += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n++; } lumVal = s / n; } catch (_) { lumVal = 0.3; }
+      if (lumFor === url) document.body.classList.toggle("lv-sf-lite", lumVal > 0.62);
+    };
+    im.onerror = function () { lumVal = 0.3; };
+    im.src = url;
   }
   function pin() {
     var c = lead(), b = document.body;
