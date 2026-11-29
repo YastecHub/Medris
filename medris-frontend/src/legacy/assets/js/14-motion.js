@@ -9373,11 +9373,19 @@ window.lvNoImageHtml = function (seed) {
       host.querySelectorAll("[data-follow]").forEach(function (b) { paintFollow(b, !!followed[b.dataset.follow]); });
     }).catch(function () {});
   }
+  function pinTop() {
+    var h = document.getElementById("lvHero"); if (!h) return;
+    h.style.marginTop = "0px";
+    var top = h.getBoundingClientRect().top + (window.pageYOffset || 0);
+    h.style.marginTop = (-top) + "px";
+  }
+  try { var pr = 0; new ResizeObserver(function () { if (pr) return; pr = requestAnimationFrame(function () { pr = 0; pinTop(); }); }).observe(document.body); } catch (_) {}
+  ["resize", "orientationchange", "pageshow"].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(pinTop, 60); }, { passive: true }); });
   function mount(hero, list) {
     var host = document.getElementById("lvHero");
     if (!host) { host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; hero.insertBefore(host, hero.firstChild); }
-    var top = host.getBoundingClientRect().top + (window.pageYOffset || 0) - (parseFloat(host.style.marginTop) || 0);
-    host.style.marginTop = (-top) + "px";   // starts at the very top of the screen, under the flat top bar
+    pinTop();   // starts at the very top of the screen, under the status bar and the flat top bar
+    [150, 600, 1500, 3000].forEach(function (ms) { setTimeout(pinTop, ms); });
     host.innerHTML = '<div class="lvh-track">' + list.map(slideHtml).join("") + "</div>";
     var track = host.querySelector(".lvh-track"), idx = 0, paused = false;
     var go = function (n) { idx = (n + list.length) % list.length; track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" }); };
@@ -9407,6 +9415,7 @@ window.lvNoImageHtml = function (seed) {
     if (!btn) {
       btn = document.createElement("button"); btn.type = "button"; btn.id = "lvHdrLb"; btn.className = "icon-btn lvcb-trophy lv-hdr-lb"; btn.setAttribute("data-lb", "1"); btn.setAttribute("aria-label", "Vendor leaderboard"); btn.title = "Vendor leaderboard";
       btn.innerHTML = '<i class="fa-solid fa-award"></i>'; right.insertBefore(btn, right.firstChild);
+      btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); try { navigate("leaderboard"); } catch (_) {} });
     }
     btn.hidden = !on;
     // same little shop badge the bar's button shows
@@ -9442,7 +9451,7 @@ window.lvNoImageHtml = function (seed) {
     var hero = app.querySelector(".levro-home-hero"); if (!hero) return;
     if (document.getElementById("lvHero")) return;
     var host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; host.innerHTML = '<div class="lvh-skel"></div>'; hero.insertBefore(host, hero.firstChild);
-    var top = host.getBoundingClientRect().top + (window.pageYOffset || 0); host.style.marginTop = (-top) + "px";
+    pinTop();
     load().then(function (rows) {
       var h = document.querySelector("#app .levro-home-hero"); if (!h) return;
       if (!rows.length) { var sk = document.getElementById("lvHero"); if (sk) sk.style.display = "none"; return; }

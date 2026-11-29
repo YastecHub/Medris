@@ -9898,3 +9898,7 @@ html:root:root body.lv-home-hero .lvh-c{bottom:2.1rem}
 /* label colour follows the photo behind it; the three shields sit on its left */
 html:root:root:root body.lv-home-hero .lvh-tag{color:var(--lvh-tc,#1c2b52)!important;display:flex;align-items:center;gap:.4rem;font-size:.72rem}
 html:root:root:root body.lv-home-hero .lvh-tag .lvh-sh{width:1.55rem;height:1.25rem;object-fit:contain;flex:none}
+
+/* the photo runs under the phone's status bar: the header floats on it and nothing paints a bar above it */
+html:root:root body.lv-home-hero{background-color:var(--bg,#f5f7fa)}
+html:root:root body.lv-home-hero > header{top:0!important}

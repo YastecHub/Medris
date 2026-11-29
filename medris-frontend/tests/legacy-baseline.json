@@ -1,12 +1,12 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "e3f4e6b0143e73d00f42ca6d7c880683cf7c110740e4441573ae9750c97e9f9a",
+    "index.html": "cbde5be46d9fc40c64612c448751e0baf25413689cc83eadff2769f41a29b4b8",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
     "assets/css/02-components.css": "979d859d0599ebbccb8cb10aa4b9bd9793ca6a8026ec792b54a3b1e081a0bdff",
     "assets/css/03-pages.css": "105f2dff9e78540ad4fafd89c6450dcd539b1034c45cf5b6b867fec8db3fdf41",
     "assets/css/04-shell.css": "ee55c3fa57d56111b3e6e69997cadc9cbd9eea62b4dfb0f4917a7fc69917353f",
-    "assets/css/05-overrides.css": "c2449c4d8c0f58e5735256df6a7bcab411db06be707e025fe3c709b5a0889aee",
+    "assets/css/05-overrides.css": "a7856d6bef8cea8fac1efc5721027dc76394ab702477ca21179efd846ce79603",
     "assets/js/01-app.js": "6aae1036370f693b0e10c448260d8314a6775652b091507aef84d357be84c24e",
     "assets/js/02-levromart-legal-consent-final-js.js": "720a8f4753d379bad17e3eb85950afb753a32720694ab79097a84d28f83cb76b",
     "assets/js/03-levromart-2026-09-09-vendor-logic-fixes.js": "f82acf1a01c06b57f28780c2b1b570f38a87ea0f33259d471c2b1fb60f5be880",
@@ -20,8 +20,8 @@
     "assets/js/11-levromart-global-broken-image-fallback.js": "22466ecde60bfe5c28b361649df3f7233c1e9b0960a74b40a4bde0b50339ce02",
     "assets/js/12-lv-onboarding-auth-js.js": "b8e16d286ef6f17deb0291d9cd446f2c9d0449d465955c8563aa4d1702647d00",
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
-    "assets/js/14-motion.js": "090e37add947da1273cc4be85b3ef642d3576d2decef711d562d17c0cef63d2a",
+    "assets/js/14-motion.js": "ab19060c05554d498990b09381f6c3862b9dbfec42878f7ca72cd5f3be5d14e4",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "8141079390dca712b984c884c64ddaa8863d1476fcaf7a7d2ade2627d7b7bda9"
+    "sw.js": "bb8aa9711df3415ac6cf8bd845fe1ea56406bf295e7b37398de8ab7653e8f2e6"
   }
 }
