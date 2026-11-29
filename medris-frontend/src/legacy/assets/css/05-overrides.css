@@ -9776,3 +9776,32 @@ html:root:root:root body #lvCampusBar .seg button.on{color:var(--lvsw-on)!import
 .lvcm-t{display:grid;min-width:0}.lvcm-t b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvcm-t small{font-size:.74rem;color:var(--text-muted,#6a766f)}
 .lvcm-ck{margin-left:auto;font-weight:800}
 .lvcm-more{border-top:1px solid var(--lvpill-bd);border-radius:0 0 14px 14px;margin-top:.2rem}
+
+/* ===== Home, flat store-style rows: columns of 4 you swipe sideways, no cards ===== */
+html:root:root:root:root body #app#app .hscroll.trending-scroll{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:calc(100% - 2.6rem);gap:.1rem 1rem;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 1rem .4rem!important;margin:0 -1rem!important;height:auto!important}
+html:root:root:root:root body #app#app .hscroll.trending-scroll::-webkit-scrollbar{display:none}
+html:root:root:root:root body #app#app .trending-scroll > .product-card-wrap{width:auto!important;min-width:0!important;max-width:none!important;flex:none;scroll-snap-align:start;margin:0!important}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .card{display:grid!important;grid-template-columns:4.4rem minmax(0,1fr);grid-template-areas:"img t" "img p" "img m" "img l";column-gap:.8rem;align-items:center;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:.55rem 0!important;margin:0!important;min-height:0!important;height:auto!important}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-img{grid-area:img;width:4.4rem!important;height:4.4rem!important;aspect-ratio:1/1!important;border-radius:16px!important;overflow:hidden;margin:0!important;align-self:start}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-img img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-wish-bounce{display:none!important}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap h4{grid-area:t;margin:0!important;padding:0!important;font-size:.9rem;min-width:0}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap h4 .pc-title-row{display:flex;align-items:center;gap:.4rem;min-width:0}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap h4 .pc-vlogo-wrap{display:none!important}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap h4 .pc-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:var(--text)}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-compact-footer{grid-area:p;margin:0!important;padding:0!important;min-height:0}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-compact-price{font-size:.95rem;font-weight:800}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta{grid-area:m;display:flex;align-items:center;justify-content:space-between;margin:0!important;padding:0!important;min-height:0;font-size:.74rem;color:var(--text-muted)}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta .card-cart-btn,html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta .card-service-btn{flex:none;width:2.1rem;height:2.1rem;border-radius:50%!important;background:color-mix(in srgb,var(--text) 8%,transparent)!important;color:var(--text)!important;border:0!important;box-shadow:none!important;display:grid;place-items:center}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-total-line{grid-area:l;margin:0!important;padding:0!important;border:0!important;background:transparent!important;font-size:.72rem;color:var(--text-muted)!important;min-height:0}
+html:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-total-line *{color:inherit!important}
+/* the carousel fades into the page instead of ending in a straight line */
+html:root body.lv-home-hero .lvh{background:var(--bg,#f5f7fa)}
+html:root body.lv-home-hero .lvh-s:after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.06) 24%,color-mix(in srgb,var(--bg,#f5f7fa) 0%,transparent) 40%,color-mix(in srgb,var(--bg,#f5f7fa) 78%,transparent) 72%,var(--bg,#f5f7fa) 100%)}
+html:root body.lv-home-hero .lvh-s h2,html:root body.lv-home-hero .lvh-price,html:root body.lv-home-hero .lvh-s p{color:var(--text,#10201a)!important}
+html:root body.lv-home-hero .lvh-tag{color:#0e8f5f!important;text-shadow:none}
+html:root body.lv-home-hero .lvh-b2{color:var(--text,#10201a);border-color:color-mix(in srgb,var(--text) 55%,transparent)}
+html:root body.lv-home-hero .lvh-b2.on{background:color-mix(in srgb,var(--text) 10%,transparent)}
+html:root body.lv-home-hero .lvh-b1:not(.lvh-add){background:var(--text,#10201a);color:var(--bg,#fff)}
+html:root body.lv-home-hero .lvh-logo{border-color:var(--bg,#fff)}
+.lvh{height:23rem}
