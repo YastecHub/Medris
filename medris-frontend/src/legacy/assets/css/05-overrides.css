@@ -9863,3 +9863,30 @@ html:root:root:root:root body #app#app .vc2-follow.following,html:root:root:root
 html:root:root:root:root body #app#app .vc2-follow.following *,html:root:root:root:root body #app#app .vc2-follow[aria-pressed="true"] *{color:var(--text)!important}
 html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow span,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow i,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow.following,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow.following *,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow[aria-pressed="true"],html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow[aria-pressed="true"] *{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+
+/* ===== Carousel motion: slow zoom on the photo, text rising in, thumbnails popping in ===== */
+.lvh-s{background-image:none!important;overflow:hidden}
+.lvh-bg{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.02);will-change:transform}
+.lvh-s.act .lvh-bg{animation:lvhZoom 7s ease-out forwards}
+@keyframes lvhZoom{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+.lvh-s.act .lvh-c>*{animation:lvhRise .6s cubic-bezier(.2,.8,.2,1) backwards}
+.lvh-s.act .lvh-c>*:nth-child(1){animation-delay:.05s}.lvh-s.act .lvh-c>*:nth-child(2){animation-delay:.15s}.lvh-s.act .lvh-c>*:nth-child(3){animation-delay:.25s}.lvh-s.act .lvh-c>*:nth-child(4){animation-delay:.35s}.lvh-s.act .lvh-c>*:nth-child(5){animation-delay:.45s}.lvh-s.act .lvh-c>*:nth-child(6){animation-delay:.55s}
+@keyframes lvhRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lvh-ths{display:flex;gap:.55rem;margin-top:.7rem}
+.lvh-th{width:3.6rem;height:3.6rem;border-radius:14px;overflow:hidden;border:2px solid color-mix(in srgb,var(--bg,#fff) 85%,transparent);padding:0;background:#ddd;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.lvh-th img{width:100%;height:100%;object-fit:cover;display:block}
+.lvh-s.act .lvh-th{animation:lvhPop .5s cubic-bezier(.3,1.4,.5,1) backwards}
+.lvh-s.act .lvh-th:nth-child(1){animation-delay:.5s}.lvh-s.act .lvh-th:nth-child(2){animation-delay:.62s}.lvh-s.act .lvh-th:nth-child(3){animation-delay:.74s}
+@keyframes lvhPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.lvh-vow .lvh-tag{color:#e08a00!important}
+@media (prefers-reduced-motion:reduce){.lvh-s.act .lvh-bg,.lvh-s.act .lvh-c>*,.lvh-s.act .lvh-th{animation:none!important}}
+/* Follow on the vendor cards: an outline again, teal-to-blue (gradient border, teal-blue text) */
+html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn{background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%) border-box!important;border:2px solid transparent!important;box-shadow:none!important}
+html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow *,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn *{color:#0a8fb8!important;-webkit-text-fill-color:#0a8fb8!important}
+
+html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow span,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow i,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn span,html:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn i{color:#0a8fb8!important;-webkit-text-fill-color:#0a8fb8!important}
+html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow.following span,html:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow[aria-pressed="true"] span{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+/* a stronger fade under the text so it reads on busy photos */
+html:root:root body.lv-home-hero .lvh-s:after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.08) 18%,color-mix(in srgb,var(--bg,#f5f7fa) 45%,transparent) 32%,color-mix(in srgb,var(--bg,#f5f7fa) 86%,transparent) 55%,var(--bg,#f5f7fa) 92%)}
+html:root:root body.lv-home-hero .lvh-c{bottom:1.6rem}
+html:root:root body.lv-home-hero .lvh-tag{text-shadow:none}
