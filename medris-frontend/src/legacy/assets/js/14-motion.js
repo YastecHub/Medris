@@ -9456,6 +9456,9 @@ window.lvNoImageHtml = function (seed) {
   var lastList = null;
   // the old promotional carousel is never drawn any more: the page leaves a soft loading spot where the new one will be
   window.renderHomepageCarouselHtml = function () { return '<section id="lvHero" class="lvh lvh-loading"></section>'; };
+  // the old quick-action tiles and strips are never drawn either (not even for a moment, whatever page you come back from)
+  window.homeQuickActionsHtml = function () { return ""; };
+  window.lvHomeBand = window.lvHomeBand2 = window.lvHomeBand3 = function () { return ""; };
   function build() {
     var on = onHome(), b = document.body;
     b.classList.toggle("lv-home-hero", on);
@@ -9519,6 +9522,8 @@ window.lvNoImageHtml = function (seed) {
 (function () {
   "use strict";
   var raf = 0;
+  // where an element sits from the left edge of the page, not counting a page-slide animation that is still moving it
+  function layoutLeft(el) { var x = 0, n = el; while (n && n.nodeType === 1) { x += n.offsetLeft || 0; n = n.offsetParent; } return x; }
   function lead() {
     var app = document.getElementById("app"); if (!app) return null;
     var c = app.querySelector(".lvw-card.lvw3"); if (!c) return null;
@@ -9528,12 +9533,12 @@ window.lvNoImageHtml = function (seed) {
   // a shop's banner also runs from the very top of the screen, with the top bar floating on it
   function pinCover() {
     var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover") || document.querySelector("#app .lv-profile-hero .lv-profile-cover"); if (!cv) return null;
-    var base = cv.classList.contains("lv-profile-cover") ? 190 : 230;
+    var base = cv.classList.contains("lv-profile-cover") ? 190 : 150;
     cv.style.setProperty("margin-top", "0px", "important"); cv.style.setProperty("margin-left", "0px", "important"); cv.style.setProperty("height", base + "px", "important");
     var r = cv.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
     if (top > 140) { cv.style.removeProperty("margin-top"); cv.style.removeProperty("margin-left"); cv.style.removeProperty("height"); cv.style.removeProperty("width"); return null; }
     cv.style.setProperty("margin-top", (-top) + "px", "important");
-    cv.style.setProperty("margin-left", (-r.left) + "px", "important");
+    cv.style.setProperty("margin-left", (-layoutLeft(cv)) + "px", "important");
     cv.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
     cv.style.setProperty("height", (base + top) + "px", "important");
     cv.style.setProperty("--sfo", top + "px");
@@ -9604,10 +9609,23 @@ window.lvNoImageHtml = function (seed) {
     var r = md.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0), nat = r.height;
     if (top > 140 || nat < 120) return null;
     md.style.setProperty("margin-top", (-top) + "px", "important");
-    md.style.setProperty("margin-left", (-r.left) + "px", "important");
+    md.style.setProperty("margin-left", (-layoutLeft(md)) + "px", "important");
     md.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
     kids.forEach(function (k) { k.style.setProperty("height", (nat + top) + "px", "important"); });
     return card;
+  }
+  // the leaderboard's purple banner also runs from the top of the screen and fades into the page
+  function pinLb() {
+    var h = document.querySelector("#app .lb-page .lb-hero"); if (!h) return null;
+    ["margin-top", "margin-left", "width", "padding-top"].forEach(function (k) { h.style.removeProperty(k); });
+    var r = h.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
+    if (top > 140) return null;
+    var pt = parseFloat(getComputedStyle(h).paddingTop) || 0;
+    h.style.setProperty("margin-top", (-top) + "px", "important");
+    h.style.setProperty("margin-left", (-layoutLeft(h)) + "px", "important");
+    h.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
+    h.style.setProperty("padding-top", (pt + top) + "px", "important");
+    return h;
   }
   function pdHeaderButtons(card) {
     var right = document.querySelector("header .header-right"), box = document.getElementById("lvSfHdr");
@@ -9619,23 +9637,53 @@ window.lvNoImageHtml = function (seed) {
     var im = card.querySelector(".product-gallery-slide img"); adaptBar(null, im && (im.currentSrc || im.src));
   }
   function pin() {
+    // the wallet is not shown on the My account page any more (it lives on Orders and its own page)
+    if (document.querySelector("#app .lv-profile-hero")) document.querySelectorAll("#app [data-lv-wallet], #app [data-lv-rwallet], #app .lvw-card").forEach(function (n) { n.remove(); });
     var c = lead(), b = document.body;
     var cv = pinCover(); if (cv) shopBanner(cv);
     var pd = cv ? null : pinProduct();
+    var lb = (cv || pd) ? null : pinLb();
+    b.classList.toggle("lv-lb-top", !!lb);
     b.classList.toggle("lv-store-top", !!cv || !!pd);
     b.classList.toggle("lv-pd-top", !!pd);
-    if (pd) pdHeaderButtons(pd); else sfHeaderButtons(cv);
-    b.classList.toggle("lv-wallet-top", !!c || !!cv || !!pd);
+    if (pd) pdHeaderButtons(pd); else if (!lb) sfHeaderButtons(cv);
+    b.classList.toggle("lv-wallet-top", !!c || !!cv || !!pd || !!lb);
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
     if (!c) return;
     c.classList.add("lvw-top"); c.style.marginTop = "0px"; c.style.setProperty("margin-left", "0px", "important");
     var r = c.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
     c.style.marginTop = (-top) + "px";
-    c.style.setProperty("margin-left", (-r.left) + "px", "important");   // flush with the left edge of the screen, whatever the page padding is
+    c.style.setProperty("margin-left", (-layoutLeft(c)) + "px", "important");   // flush with the left edge of the screen, whatever the page padding is
     c.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
   }
   function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { pin(); } catch (_) {} }); }
   new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
   try { new ResizeObserver(sched).observe(document.body); } catch (_) {}
   window.addEventListener("resize", sched, { passive: true });
+})();
+
+/* ===== Product lists that slide sideways never reach a dead end: after the last page the first one follows ===== */
+(function () {
+  "use strict";
+  function loopOne(el) {
+    if (el.getAttribute("data-lvloop")) return;
+    var kids = [].slice.call(el.children).filter(function (k) { return k.nodeType === 1; });
+    if (kids.length < 4 || el.scrollWidth <= el.clientWidth * 1.4) return;
+    el.setAttribute("data-lvloop", "1");
+    var half = 0;
+    kids.forEach(function (k) { var c = k.cloneNode(true); c.setAttribute("data-lvclone", "1"); c.setAttribute("aria-hidden", "true"); el.appendChild(c); });
+    var first = kids[0], clone0 = el.querySelector('[data-lvclone="1"]');
+    var busy = false;
+    el.addEventListener("scroll", function () {
+      if (busy) return;
+      clearTimeout(el.__lvl);
+      el.__lvl = setTimeout(function () {
+        half = clone0.offsetLeft - first.offsetLeft; if (half <= 0) return;
+        if (el.scrollLeft >= half - 4) { busy = true; var snap = el.style.scrollSnapType; el.style.scrollSnapType = "none"; el.scrollLeft = el.scrollLeft - half; requestAnimationFrame(function () { el.style.scrollSnapType = snap; busy = false; }); }
+      }, 120);
+    }, { passive: true });
+  }
+  function run() { try { document.querySelectorAll("#app .trending-scroll, #app #productGrid.levro-product-grid-square").forEach(loopOne); } catch (_) {} }
+  var raf = 0;
+  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
 })();

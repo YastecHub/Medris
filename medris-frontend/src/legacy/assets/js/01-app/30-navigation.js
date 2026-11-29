@@ -261,7 +261,8 @@ async function navigate(view, params = {}, pushHistory = true) {
       if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const dx = __slideDir * 28;
       appEl.getAnimations?.().forEach((a) => a.cancel());
-      appEl.animate([{ transform: `translate3d(${dx}px,0,0)`, opacity: 0.35 }, { transform: "translate3d(0,0,0)", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.22,.75,.25,1)" });
+      // fade only: pages whose banner or wallet runs to the edges of the screen showed an empty strip while a sideways glide was moving them
+      appEl.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 200, easing: "cubic-bezier(.22,.75,.25,1)" });
     } catch (_) {}
   };
   const __slideDir = view in __TAB && currentView in __TAB ? (__TAB[view] >= __TAB[currentView] ? 1 : -1) : pushHistory === false ? -1 : 1;

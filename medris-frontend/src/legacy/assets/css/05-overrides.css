@@ -10213,3 +10213,36 @@ body.lv-cart-page-open{overflow:hidden}
 body.lv-cart-page-open > header,body.lv-cart-page-open #bottomNav{visibility:hidden}
 body.lv-cart-page-open .ai-chat-fab,body.lv-cart-page-open #cartFab,body.lv-cart-page-open .lvs-hi{display:none!important}
 body.lv-cart-page-open #leviAskBubble{display:none!important}
+
+/* ===== Wallet card: laid out properly (the old "lvw-top" row rule must not turn the whole card into a row) ===== */
+html:root:root:root:root body .lvw-card.lvw3.lvw-top{display:block!important}
+html:root:root:root:root body #app .lvw-card.lvw3 .lw-acts{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+html:root:root:root:root body #app .lvw-card.lvw3 .lvw-strip{display:flex!important}
+/* the eye and question-mark icons sit on the card with no disc behind them */
+html:root:root:root:root body .lvw3 .lw-ic{background:transparent!important;border:0!important;box-shadow:none!important;width:26px;height:26px;color:inherit;opacity:.9}
+/* "Transaction history" on the blended wallet: no dark box, just a hairline above it */
+html:root:root:root:root body .lvw-card.lvw3.lvw-top .lvw-strip{background:transparent!important;border:0!important;border-top:1px solid rgba(255,255,255,.22)!important;margin:6px 0 0!important;width:100%!important;padding:0 2px!important;height:44px!important;color:#fff}
+
+/* Post request buttons: the same teal-to-blue as every main button */
+html:root:root:root:root body #app#app #postEquipmentRequestBtn,html:root:root:root:root body #app#app .vr-cta{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,120,200,.3)!important}
+
+/* Product lists: a clean margin at the left, the next page never peeks in from the right, and no disc behind the cart icon */
+html:root:root:root:root body #app#app .trending-scroll,html:root:root:root:root body #app#app #productGrid.levro-product-grid-square{scroll-padding-left:15px!important;scroll-padding-right:15px!important;grid-auto-columns:100%!important;column-gap:1rem!important}
+html:root:root:root:root body #app#app .card-cart-btn,html:root:root:root:root body #app#app .product-card-wrap .card-cart-btn,html:root:root:root:root body .card-cart-btn{background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .card-cart-btn,html:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #app#app .card-cart-btn,html:root:root:root:root:root:root:root:root:root[data-theme="black"] body #app#app .card-cart-btn,html:root:root:root:root:root:root:root:root:root body #app#app .card-cart-btn.card-cart-btn{background:transparent!important;box-shadow:none!important;border:0!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .card-cart-btn.added{background:transparent!important}
+html:root:root:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-card-meta .card-cart-btn,html:root:root:root:root:root:root:root body #app#app #productGrid .product-card-wrap .product-card-meta .card-service-btn,html:root:root:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta .card-cart-btn,html:root:root:root:root:root:root:root body #app#app .trending-scroll .product-card-wrap .product-card-meta .card-service-btn{background:transparent!important;box-shadow:none!important}
+
+/* Shop page: no tick inside "Following"; "Last seen" starts on the same left margin as the shop name */
+html:root:root:root body #app .follow-btn[aria-pressed="true"] i,html:root:root:root body #app .follow-btn.following i{display:none!important}
+html:root:root:root body #app .storefront-profile .sf-presence{margin-left:0!important;padding-left:0!important;text-indent:0!important;justify-content:flex-start!important}
+
+/* My account: the cover's own edit/share buttons are replaced by the ones in the top bar (no second pair behind them) */
+html:root:root:root body.lv-store-top #app .lv-profile-hero .lv-cover-actions,html:root:root:root body.lv-store-top #app .lv-profile-cover .lv-cover-actions{display:none!important}
+html:root:root:root body #app:has(.lv-profile-hero) [data-lv-wallet],html:root:root:root body #app:has(.lv-profile-hero) [data-lv-rwallet]{display:none!important}
+
+/* ===== Vendor leaderboard: the purple banner runs from the top and fades into the page ===== */
+html:root:root:root body.lv-lb-top #app .lb-page .lb-hero{border-radius:0!important;box-shadow:none!important;border:0!important;padding-bottom:2.6rem!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.3) 91%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.3) 91%,transparent 100%)}
+html:root:root:root body.lv-lb-top #app .lb-page .lb-hero-top{padding-top:.3rem}
