@@ -294,7 +294,7 @@ function productCardHtml(p) {
   const actionHtml = p.is_service
     ? `<span class="card-service-btn" title="Service listing" aria-label="Service listing"><i class="fa-solid fa-bell-concierge"></i></span>`
     : canQuickAdd
-      ? `<button type="button" class="card-cart-btn" onclick="quickAddToCart(event,'${p.id}',this,'${p.vendor?.id || ""}')" title="Add to cart" aria-label="Add ${esc(p.name)} to cart"><i class="fa-solid fa-cart-plus"></i></button>`
+      ? `<button type="button" class="card-cart-btn" onclick="quickAddToCart(event,'${p.id}',this,'${p.vendor?.id || ""}')" title="Add to cart" aria-label="Add ${esc(p.name)} to cart"><svg class="lvi" width="22" height="22" aria-hidden="true"><use href="#lvi-cart"/></svg></button>`
       : ownListing
         ? `<span class="badge own-listing-badge" title="You can't buy your own listing"><i class="fa-solid fa-store"></i> Your listing</span>`
         : "";
