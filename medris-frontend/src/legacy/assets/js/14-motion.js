@@ -9276,7 +9276,10 @@ window.lvNoImageHtml = function (seed) {
   var raf = 0, timer = 0, cache = null, loading = null;
   var E = function (s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function onHome() { return !!document.querySelector("#app .levro-home-hero"); }
-  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // a different mix every hour: the shuffle is seeded with the hour, so reloading inside the same hour shows the same carousel
+  var seed = 0;
+  function rnd() { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function money(n) { return typeof naira === "function" ? naira(n) : "₦" + Number(n || 0).toLocaleString("en-NG"); }
 
   function load() {
@@ -9292,6 +9295,8 @@ window.lvNoImageHtml = function (seed) {
   }
 
   function slides(rows) {
+    seed = Math.floor(Date.now() / 3600000) * 2654435761 | 0;
+    rows = rows.slice().sort(function (a, b) { return String(a.id) < String(b.id) ? -1 : 1; });   // same starting order for everyone, then the hour's shuffle
     var out = [], prods = shuffle(rows).slice(0, 12), seenV = {};
     var tags = ["TRENDING NOW", "POPULAR NEAR YOU", "NEW ON LEVROMART", "PICKED FOR YOU", "DON'T MISS"];
     prods.slice(0, 5).forEach(function (p, i) {
@@ -9315,17 +9320,40 @@ window.lvNoImageHtml = function (seed) {
     return '<div class="lvh-s" data-i="' + i + '" style="background-image:url(' + img + ')"><div class="lvh-c"><div class="lvh-tag">' + E(s.tag) + '</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + (Number(v.avg_rating) > 0 ? " · " + Number(v.avg_rating).toFixed(1) + " ★" : "") + '</p><div class="lvh-price">' + money(s.price) + (s.was ? ' <s>' + money(s.was) + "</s>" : "") + '</div><div class="lvh-btns">' + (p.is_service ? "" : '<button type="button" class="lvh-b1 lvh-add" data-add="' + E(p.id) + '" data-v="' + E(v.id) + '">+ Add to cart</button>') + '<button type="button" class="lvh-b2" data-view="' + E(p.id) + '">View</button></div></div></div>';
   }
 
+  var followed = null;
+  function paintFollow(btn, on) { btn.textContent = on ? "\u2713 Following" : "+ Follow"; btn.classList.toggle("on", !!on); }
+  function follow(btn) {
+    if (typeof session === "undefined" || !session) { try { showLogin(); } catch (_) {} return; }
+    var id = btn.dataset.follow;
+    try { if (typeof isOwnVendorId === "function" && isOwnVendorId(id)) { showToast("This is your own shop.", "info"); return; } } catch (_) {}
+    if (btn.__busy) return; btn.__busy = true;
+    var was = !!(followed && followed[id]), next = !was;
+    if (!followed) followed = {}; followed[id] = next; paintFollow(btn, next);
+    Promise.resolve(levroData.follows.set(id, next)).then(function (r) {
+      if (r && r.error) throw r.error;
+      try { window.rememberVendorFollow && window.rememberVendorFollow(id, next); } catch (_) {}
+    }).catch(function (e) { followed[id] = was; paintFollow(btn, was); try { showToast((e && e.message) || "Could not update your following list.", "error"); } catch (_) {} })
+      .then(function () { btn.__busy = false; });
+  }
+  function loadFollowed(host) {
+    if (typeof session === "undefined" || !session || !session.user) return;
+    Promise.resolve(levroData.follows.vendorIds(session.user.id)).then(function (r) {
+      followed = {}; ((r && r.data) || []).forEach(function (x) { followed[x.vendor_id] = true; });
+      host.querySelectorAll("[data-follow]").forEach(function (b) { paintFollow(b, !!followed[b.dataset.follow]); });
+    }).catch(function () {});
+  }
   function mount(hero, list) {
     var host = document.getElementById("lvHero");
     if (!host) { host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; hero.insertBefore(host, hero.firstChild); }
     var top = host.getBoundingClientRect().top + (window.pageYOffset || 0) - (parseFloat(host.style.marginTop) || 0);
     host.style.marginTop = (-top) + "px";   // starts at the very top of the screen, under the flat top bar
-    host.innerHTML = '<div class="lvh-track">' + list.map(slideHtml).join("") + '</div><div class="lvh-dots">' + list.map(function (_, i) { return '<i class="' + (i === 0 ? "on" : "") + '"></i>'; }).join("") + "</div>";
-    var track = host.querySelector(".lvh-track"), dots = host.querySelectorAll(".lvh-dots i"), idx = 0, paused = false;
+    host.innerHTML = '<div class="lvh-track">' + list.map(slideHtml).join("") + "</div>";
+    var track = host.querySelector(".lvh-track"), idx = 0, paused = false;
     var go = function (n) { idx = (n + list.length) % list.length; track.scrollTo({ left: idx * track.clientWidth, behavior: "smooth" }); };
-    track.addEventListener("scroll", function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (n !== idx && n >= 0 && n < list.length) { idx = n; } dots.forEach(function (d, i) { d.className = i === idx ? "on" : ""; }); }, { passive: true });
+    track.addEventListener("scroll", function () { var n = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (n !== idx && n >= 0 && n < list.length) { idx = n; } }, { passive: true });
     ["touchstart", "pointerdown", "mouseenter"].forEach(function (ev) { host.addEventListener(ev, function () { paused = true; }, { passive: true }); });
     ["touchend", "pointerup", "mouseleave"].forEach(function (ev) { host.addEventListener(ev, function () { setTimeout(function () { paused = false; }, 4000); }, { passive: true }); });
+    loadFollowed(host);
     clearInterval(timer);
     timer = setInterval(function () { if (!document.getElementById("lvHero") || document.hidden) return; if (!paused && window.pageYOffset < 400) go(idx + 1); }, 5500);
     host.addEventListener("click", function (e) {
@@ -9334,7 +9362,7 @@ window.lvNoImageHtml = function (seed) {
       else if (b.dataset.shop) navigate("storefront", { vendorId: b.dataset.shop });
       else if (b.dataset.go) navigate(b.dataset.go);
       else if (b.dataset.add) { try { quickAddToCart(e, b.dataset.add, b, b.dataset.v || ""); } catch (_) { navigate("productDetail", { productId: b.dataset.add }); } }
-      else if (b.dataset.follow) { if (typeof session === "undefined" || !session) { try { showLogin(); } catch (_) {} } else navigate("storefront", { vendorId: b.dataset.follow }); }
+      else if (b.dataset.follow) { follow(b); }
     });
   }
 

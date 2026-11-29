@@ -9748,3 +9748,6 @@ html:root body.lv-home-hero #app .levro-home-hero{display:flex!important;flex-di
 html:root body.lv-home-hero #app .levro-home-hero > #lvHero{order:1}
 html:root body.lv-home-hero #app .levro-home-hero > #lvCampusBar{order:2;position:relative!important;margin:.8rem 0 .4rem!important}
 html:root body #lvHdrLb .lvcb-badge{border-color:#f97316!important}
+
+.lvh-dots{display:none!important}
+.lvh-b2.on{background:rgba(255,255,255,.22);border-color:#fff}
