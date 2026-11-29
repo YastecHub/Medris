@@ -9974,3 +9974,21 @@ html:root:root body #app .my-equipment-request-card > .flex:first-child{align-it
 html:root:root body #app .my-equipment-request-card strong{font-size:1.02rem}
 html:root:root body #app .my-equipment-request-card .badge{font-size:.7rem;padding:.2rem .6rem;border-radius:999px}
 html:root:root body #app .my-equipment-request-card > div[style*="margin-top:0.6rem"]{margin-top:.8rem!important;padding-top:.6rem;border-top:1px solid color-mix(in srgb,var(--text,#111) 9%,transparent)}
+
+/* ===== Chats: no back arrow; Notifications: no title row; Orders: flat rows and tidy status pills ===== */
+html:root:root body #app .messages-inbox-back{display:none!important}
+html:root:root body #app .messages-toolbar-title{padding-left:0!important;gap:0!important}
+html:root:root body #app .notifications-page-heading-copy,html:root:root body #app .notifications-page-heading .notifications-page-back{display:none!important}
+html:root:root body #app .notifications-page-heading:not(:has(#notificationsPageHeaderActions > *)){display:none!important;margin:0!important;padding:0!important}
+html:root:root body #app .notifications-page-shell{padding-top:.2rem!important}
+html:root:root:root:root body #app#app .order-status-pills-rail{display:flex!important;flex-wrap:nowrap;align-items:flex-end;gap:1.15rem!important;overflow-x:auto;scrollbar-width:none}
+html:root:root:root:root body #app#app .order-status-pills-rail::-webkit-scrollbar{display:none}
+html:root:root:root:root body #app#app .order-status-pill{flex:none!important;display:inline-flex!important;align-items:center;gap:.4rem;white-space:nowrap;position:relative}
+html:root:root:root:root body #app#app .order-status-pill .order-tab-badge{position:static!important;transform:none!important;margin:0!important;flex:none}
+html:root:root:root:root body #app#app .order-status-pill::before{margin-right:0!important;flex:none}
+html:root:root:root:root body #app#app .order-list-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid color-mix(in srgb,var(--text,#111) 9%,transparent)!important;padding:.8rem 0!important;margin:0!important}
+html:root:root:root:root body #app#app .order-list-card .order-card-media{width:3.8rem!important;height:3.8rem!important;border-radius:14px!important;overflow:hidden}
+html:root:root:root:root body #app#app .order-list-card .order-card-media img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+html:root:root:root:root body #app#app #orderListWrap{display:block}
+html:root:root:root:root:root:root body #app#app .order-status-pills-rail{display:flex!important;grid-auto-flow:row;grid-auto-columns:auto;gap:1.2rem!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap;padding-right:1rem!important}
+html:root:root:root:root:root:root body #app#app .order-status-pill{flex:none!important;min-width:auto!important;width:auto!important;display:inline-flex!important;justify-content:flex-start;gap:.4rem;padding:.45rem .1rem .7rem!important}

@@ -1,12 +1,12 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "d4d21585548be6a5597a3b5cbd83b6ea931227a702821bc4baf11f25eedc2283",
+    "index.html": "c33cecc3f372b332dcaf3c9410ea78a2f5524c69fbae968f15cd313d7b654aed",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
     "assets/css/02-components.css": "979d859d0599ebbccb8cb10aa4b9bd9793ca6a8026ec792b54a3b1e081a0bdff",
     "assets/css/03-pages.css": "105f2dff9e78540ad4fafd89c6450dcd539b1034c45cf5b6b867fec8db3fdf41",
     "assets/css/04-shell.css": "ee55c3fa57d56111b3e6e69997cadc9cbd9eea62b4dfb0f4917a7fc69917353f",
-    "assets/css/05-overrides.css": "ed27d71447833abc828e078575fc28e4cf05c3bcc6367ac0562273cdfe05d758",
+    "assets/css/05-overrides.css": "73498dacc39f61819a63be1939e866d3b9f0ab2f021b6b09695266a3a8003a95",
     "assets/js/01-app.js": "c349752eb26f6a95268a262c6b8c94e9eaf074248bb15dabc6d60698e4de8979",
     "assets/js/02-levromart-legal-consent-final-js.js": "720a8f4753d379bad17e3eb85950afb753a32720694ab79097a84d28f83cb76b",
     "assets/js/03-levromart-2026-09-09-vendor-logic-fixes.js": "f82acf1a01c06b57f28780c2b1b570f38a87ea0f33259d471c2b1fb60f5be880",
@@ -22,6 +22,6 @@
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
     "assets/js/14-motion.js": "e3adc046e0480bba6c902aca78ec5a75e15c5134da42dbe6095e7cc7d8652d7a",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "7286fcd96df0d2a948412b513e36fc70fa2630de5a08da737f13f97ca557c36c"
+    "sw.js": "187d4daf0645d9baf8da9454b211a6975bcb0b54df1405da588552ae91708e1f"
   }
 }
