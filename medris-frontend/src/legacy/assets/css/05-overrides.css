@@ -10287,3 +10287,9 @@ html:root:root:root body #app:has(.vendor-profile-header-card) [data-lv-wallet],
 
 /* the + button for shop owners: the same teal-to-blue ring as the Request button */
 html:root:root:root:root:root:root:root:root body #bottomNav .bottom-nav-add.bottom-nav-add .bn-icon,html:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottomNav .bottom-nav-add.bottom-nav-add .bn-icon,html:root:root:root:root:root:root:root:root[data-theme="black"] body #bottomNav .bottom-nav-add.bottom-nav-add .bn-icon{background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(135deg,#05b97f,#0a9bd0 55%,#2556e8) border-box!important;border:1.5px solid transparent!important;box-shadow:none!important}
+
+/* Shop owner's Statistics and the revenue chart: flat, in the teal-to-blue */
+html:root:root:root body #app .lv-stat-grid .lv-stat{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;border-bottom:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent)!important}
+html:root:root:root body #app .vendor-profile-section .modern-chart-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+#vendorRevenueChartArea{--primary:#0a9bd0}
+html:root:root:root body #app .vendor-profile-section .vendor-profile-see-more,html:root:root:root body #app .vendor-profile-section .modern-chart-tooltip{color:#0a8fb8!important}
