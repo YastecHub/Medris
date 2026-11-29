@@ -10306,3 +10306,18 @@ html:root:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-ico
 html:root:root:root body #app .sf-bn-new{display:none!important}
 html:root:root:root body #app .storefront-cover::before,html:root:root:root body #app .storefront-cover::after,html:root:root:root body #app .lv-profile-cover::before,html:root:root:root body #app .lv-profile-cover::after,html:root:root:root body #app .vendor-profile-header-cover::before,html:root:root:root body #app .vendor-profile-header-cover::after{display:none!important}
 html:root:root:root body #app .lv-profile-cover-glow{display:none!important}
+
+/* ===== Product page order rows ===== */
+.pd-sec{font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted,#51607a);margin:1rem 0 .2rem}
+html:root:root:root body #app .pd-rows .pd-r{display:flex;align-items:center;gap:.7rem;width:100%;background:transparent!important;border:0!important;border-bottom:1px solid var(--border,#e1e6ee)!important;border-radius:0!important;box-shadow:none!important;padding:.95rem 0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.pd-r b{font-weight:800;font-size:1rem;flex:none}
+.pd-r .pd-r-v{margin-left:auto;min-width:0;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-muted,#51607a);font-size:.95rem}
+.pd-r .pd-r-v.req{color:#d12348;font-weight:800}
+.pd-r i{flex:none;color:var(--text-muted,#51607a);font-size:.8rem}
+html:root:root:root body #app .card:has(.pd-rows){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+html:root:root:root body #app .card:has(.pd-rows)>h3{margin:.4rem 0 0}
+html:root:root:root body #app .pd-summary .price-breakdown-table{margin:0}
+/* Add to cart and Place order stay at the bottom of the screen, above the bottom bar */
+html:root:root:root body #app .card:has(.pd-rows) .pd-buy-actions{position:sticky;bottom:4.9rem;z-index:5;margin:1rem -1rem 0;padding:.7rem 1rem;background:linear-gradient(180deg,transparent,var(--bg,#f5f7fa) 30%);gap:.6rem}
+html:root:root:root:root:root:root:root:root body #app#app #app .btn.pd-place-order,html:root:root:root:root:root:root:root:root[data-theme="dark"] body #app#app .btn.pd-place-order,html:root:root:root:root:root:root:root:root[data-theme="black"] body #app#app .btn.pd-place-order,html:root:root:root:root:root:root:root:root body #app#app .pd-buy-actions .pd-place-order{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root body #app#app#app#app#app .pd-buy-actions .btn.pd-place-order,html:root:root:root:root:root:root:root:root:root:root body #app#app#app#app#app .card .pd-buy-actions button.pd-place-order{background:#0a9bd0 linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;background-image:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,120,200,.3)!important}
