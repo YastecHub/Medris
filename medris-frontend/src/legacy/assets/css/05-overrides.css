@@ -10161,3 +10161,8 @@ html:root:root:root[data-levro-motion] body .lv-sk-row b{animation:lvSkSlide 1.6
 @keyframes lvHeroSweep{from{background-position:100% 0}to{background-position:0% 0}}
 html:root:root:root[data-levro-motion] body .lvh.lvh-loading{animation:lvHeroSweep 2s linear infinite!important}
 @media (prefers-reduced-motion:reduce){html:root:root:root[data-levro-motion] body .lvh.lvh-loading{animation:none!important}}
+
+/* Every main button on the carousel (View shop, View package, Add to cart) is the same teal-to-blue */
+html:root:root:root:root body.lv-home-hero .lvh-b1,
+html:root:root:root:root[data-theme="dark"] body.lv-home-hero .lvh-b1,
+html:root:root:root:root[data-theme="black"] body.lv-home-hero .lvh-b1{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,120,200,.35)}
