@@ -206,7 +206,7 @@ async function renderMyEquipmentRequests() {
   );
   const activeRequests = (myRequests || []).filter((r) => r.status !== "cancelled");
   window.__myEquipmentRequestCount = activeRequests.length;
-  let html = `<div class="rq-head"><div class="rq-title"><div><h2>Your requests</h2><p>Track your requests and compare vendor offers.</p></div></div><button class="btn btn-sm btn-outline" onclick="navigate('requestEquipment')"><i class="fa-solid fa-plus"></i> Post request</button></div>
+  let html = `<div class="rq-head rq-head-flat"><h2 class="lv-vd-title">Your requests</h2></div>
     <div class="rq-history-toolbar"><input id="myEquipmentRequestSearch" type="search" placeholder="Search your requests…" aria-label="Search your requests" oninput="filterMyEquipmentRequests()" /><span class="muted" id="myEquipmentRequestResultsCount">${activeRequests.length} request${activeRequests.length===1?"":"s"}</span></div>
     <div id="myEquipmentRequestsList">`;
   if (myRequestsError) html += `<p class="muted">Your request history could not be loaded right now.</p>`;
