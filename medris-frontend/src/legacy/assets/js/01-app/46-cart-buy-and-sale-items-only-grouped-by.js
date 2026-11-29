@@ -26,6 +26,37 @@ function cartItemRowHtml(it) {
     </div>
   </div>`;
 }
+// The delivery details of each shop open on their own page (like the add-product form). The real fields never leave the page's
+// markup for long: they are moved onto the page while it is open and put back on Save, so checkout reads them exactly as before.
+function lvCartDelSummary(vid) {
+  const el = byId(`cart-${vid}DelSum`); if (!el) return;
+  const method = document.querySelector(`input[name="cart-${vid}DeliveryMethod"]:checked`)?.value || "delivery";
+  const addr = (byId(`cart-${vid}Address`)?.value || "").trim();
+  if (method === "pickup") { el.textContent = "Pickup"; el.classList.remove("req"); return; }
+  if (addr) { el.textContent = addr; el.classList.remove("req"); } else { el.textContent = "Add your address"; el.classList.add("req"); }
+}
+function lvCartDeliveryPage(vid) {
+  vid = String(vid);
+  const store = byId(`cart-${vid}DelStore`); if (!store || byId("lvCartPage")) return;
+  const g = window.__cartByVendor?.get(vid);
+  const page = document.createElement("div");
+  page.id = "lvCartPage"; page.className = "lv-cart-page"; page.setAttribute("role", "dialog"); page.setAttribute("aria-modal", "true");
+  page.innerHTML = `<div class="lv-cart-page-head"><button type="button" class="lv-cart-page-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h2>Delivery</h2></div>
+    <p class="lv-cart-page-sub">${esc(g?.vendor?.business_name || "")}</p><div class="lv-cart-page-body"></div>
+    <div class="lv-cart-page-foot"><button type="button" class="cart-checkout lv-cart-page-save">Save</button></div>`;
+  document.body.appendChild(page);
+  document.body.classList.add("lv-cart-page-open");
+  const body = page.querySelector(".lv-cart-page-body");
+  const kids = [...store.childNodes];
+  kids.forEach((n) => body.appendChild(n));
+  const close = () => {
+    kids.forEach((n) => store.appendChild(n));
+    page.remove(); document.body.classList.remove("lv-cart-page-open");
+    lvCartDelSummary(vid);
+  };
+  page.querySelector(".lv-cart-page-back").addEventListener("click", close);
+  page.querySelector(".lv-cart-page-save").addEventListener("click", close);
+}
 async function renderCart() {
   if (!session) return '<div class="empty-state">Log in to see your cart.</div>';
   if (profile?.role === "admin") return '<div class="empty-state">Admin accounts can\'t make purchases on Levromart.</div>';
@@ -99,7 +130,8 @@ async function renderCart() {
     <section class="cart-card cart-summary"><div class="cart-card-head"><h3><i class="fa-solid fa-receipt cart-ico-sum"></i> Order summary</h3><strong>${naira(subtotal)}</strong></div>
       <div class="cart-summary-row"><span>Subtotal (${itemCount} item${itemCount === 1 ? "" : "s"})</span><strong>${naira(subtotal)}</strong></div>
       <div id="cart-${v.id}PriceBreakdown" class="price-breakdown-table" aria-live="polite"></div></section>
-    <section class="cart-card cart-delivery"><h3><i class="fa-solid fa-truck-fast cart-ico-del"></i> Delivery option</h3>${deliveryNoBreakdown}</section>
+    <section class="cart-card cart-delivery" data-cart-del="${esc(v.id)}"><button type="button" class="cart-del-row" onclick="lvCartDeliveryPage('${esc(v.id)}')" aria-label="Delivery details for ${esc(v.business_name)}"><b>Delivery</b><span class="cart-del-sum" id="cart-${esc(v.id)}DelSum">Add your address</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      <div class="cart-del-store" id="cart-${esc(v.id)}DelStore" hidden>${deliveryNoBreakdown}</div></section>
     <section class="cart-card cart-note"><label for="cartNote-${v.id}">Note for the vendor <span>(optional)</span></label>
       <textarea id="cartNote-${v.id}" rows="3" maxlength="200" placeholder="e.g. I'd like the blue one, or a size 42" oninput="this.nextElementSibling.textContent=this.value.length+'/200'"></textarea><small class="cart-note-count">0/200</small></section>
     ${ownCartVendor ? `<button class="btn btn-outline" style="width:100%;" disabled title="You can't purchase from your own shop"><i class="fa-solid fa-ban"></i> Checkout unavailable</button>` : `<button type="button" class="cart-checkout" onclick="checkoutCartVendor('${v.id}')"><i class="fa-solid fa-bag-shopping"></i><span class="cart-checkout-label">Checkout · ${esc(v.business_name)}</span><b id="cart-${v.id}CheckoutTotal">${naira(subtotal)}</b></button>`}
@@ -113,6 +145,7 @@ async function renderCart() {
     window.__staleCartIds = stale.filter((it) => !ownItems.includes(it)).map((it) => it.id);
     html += `<p class="muted" style="font-size:0.85rem;"><i class="fa-solid fa-circle-info"></i> ${stale.length - ownItems.length} item${stale.length - ownItems.length === 1 ? "" : "s"} in your cart ${stale.length - ownItems.length === 1 ? "is" : "are"} no longer available and won't be included at checkout. <a href="#" onclick="clearStaleCartItems();return false;">Remove ${stale.length - ownItems.length === 1 ? "it" : "them"}</a>.</p>`;
   }
+  setTimeout(() => { try { [...byVendor.keys()].forEach(lvCartDelSummary); } catch (_) {} }, 0);
   return `<div class="cart-page">${cartHead([...byVendor.values()].reduce((n, g) => n + g.items.length, 0))}${html}</div>`;
 }
 function openClearCartSheet() {
