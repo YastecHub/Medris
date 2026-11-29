@@ -10043,3 +10043,12 @@ html:root:root body #app .search-page-input-wrap{height:2.4rem!important;min-hei
 html:root:root body #app .search-page-input-wrap input{height:100%!important;font-size:.92rem!important;background:transparent!important;border:0!important;box-shadow:none!important}
 html:root:root body #app .search-page-input-wrap i{color:var(--text-muted)!important}
 html:root:root body #app .search-page-head .search-tabs,html:root:root body #app .search-page-head [role="tablist"]{border-bottom:0!important}
+
+/* ===== Storefront banner blends into the page, like the Home carousel ===== */
+html:root:root body.lv-store-top #app .storefront-profile.sf-snap .storefront-cover{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%)}
+html:root:root body.lv-store-top #app .storefront-profile.sf-snap .sf-cover-shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 30%)!important}
+/* shop picture, name and school/category row all start on the same left margin */
+html:root:root:root body #app .storefront-profile.sf-snap .sf-id-row,html:root:root:root body #app .storefront-profile.sf-snap .storefront-name-row{margin-left:-16px!important}
+html:root:root:root body #app .storefront-profile.sf-snap .sf-id-row{padding-right:0!important}
+html:root:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-name-row,html:root:root:root:root:root body #app#app .storefront-profile.sf-snap .sf-id-row{margin-left:0!important;padding-left:0!important}
+html:root:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-avatar-row{padding-left:0!important;margin-left:0!important}
