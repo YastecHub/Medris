@@ -9532,8 +9532,8 @@ window.lvNoImageHtml = function (seed) {
   }
   // a shop's banner also runs from the very top of the screen, with the top bar floating on it
   function pinCover() {
-    var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover") || document.querySelector("#app .lv-profile-hero .lv-profile-cover"); if (!cv) return null;
-    var base = cv.classList.contains("lv-profile-cover") ? 190 : 150;
+    var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover") || document.querySelector("#app .lv-profile-hero .lv-profile-cover") || document.querySelector("#app .vendor-profile-header-card .vendor-profile-header-cover"); if (!cv) return null;
+    var base = (cv.classList.contains("lv-profile-cover") || cv.classList.contains("vendor-profile-header-cover")) ? 190 : 150;
     cv.style.setProperty("margin-top", "0px", "important"); cv.style.setProperty("margin-left", "0px", "important"); cv.style.setProperty("height", base + "px", "important");
     var r = cv.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
     if (top > 140) { cv.style.removeProperty("margin-top"); cv.style.removeProperty("margin-left"); cv.style.removeProperty("height"); cv.style.removeProperty("width"); return null; }
@@ -9638,7 +9638,7 @@ window.lvNoImageHtml = function (seed) {
   }
   function pin() {
     // the wallet is not shown on the My account page any more (it lives on Orders and its own page)
-    if (document.querySelector("#app .lv-profile-hero")) document.querySelectorAll("#app [data-lv-wallet], #app [data-lv-rwallet], #app .lvw-card").forEach(function (n) { n.remove(); });
+    if (document.querySelector("#app .lv-profile-hero, #app .vendor-profile-header-card")) document.querySelectorAll("#app [data-lv-wallet], #app [data-lv-rwallet], #app .lvw-card").forEach(function (n) { n.remove(); });
     var c = lead(), b = document.body;
     var cv = pinCover(); if (cv) shopBanner(cv);
     var pd = cv ? null : pinProduct();

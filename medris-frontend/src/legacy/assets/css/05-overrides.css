@@ -10278,3 +10278,12 @@ html:root:root:root .lv-cart-page .delivery-method-row label:has(input:checked){
 html:root:root:root .lv-cart-page input[type="text"]:focus,html:root:root:root .lv-cart-page input:focus{border-color:#0a9bd0!important;box-shadow:0 0 0 3px color-mix(in srgb,#0a9bd0 22%,transparent)!important}
 .lv-cart-same{display:flex;align-items:center;gap:.6rem;margin:.9rem 0 0;font-weight:700;font-size:.95rem;cursor:pointer}
 .lv-cart-same input{width:1.15rem;height:1.15rem;accent-color:#0a9bd0;margin:0}
+
+/* ===== The shop owner's own account page: same flat, blended look as the buyer's, with no wallet ===== */
+html:root:root body #app .vendor-profile-header-card:not(.lv-profile-hero) .vendor-profile-header-cover{border-radius:0!important;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%)}
+html:root:root body #app .vendor-profile-header-card:not(.lv-profile-hero){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin-left:0!important;margin-right:0!important}
+html:root:root:root body.lv-store-top #app .vendor-profile-header-card .vendor-profile-header-cover .lv-cover-actions{display:none!important}
+html:root:root:root body #app:has(.vendor-profile-header-card) [data-lv-wallet],html:root:root:root body #app:has(.vendor-profile-header-card) [data-lv-rwallet]{display:none!important}
+
+/* the + button for shop owners: the same teal-to-blue ring as the Request button */
+html:root:root:root:root:root:root:root:root body #bottomNav .bottom-nav-add.bottom-nav-add .bn-icon,html:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottomNav .bottom-nav-add.bottom-nav-add .bn-icon,html:root:root:root:root:root:root:root:root[data-theme="black"] body #bottomNav .bottom-nav-add.bottom-nav-add .bn-icon{background:linear-gradient(var(--card,#fff),var(--card,#fff)) padding-box,linear-gradient(135deg,#05b97f,#0a9bd0 55%,#2556e8) border-box!important;border:1.5px solid transparent!important;box-shadow:none!important}
