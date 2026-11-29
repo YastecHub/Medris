@@ -9551,10 +9551,10 @@ window.lvNoImageHtml = function (seed) {
   }
   // the top-bar icons take a colour that reads on this shop's banner (dark on a bright banner, white on a dark one)
   var lumFor = null, lumVal = null;
-  function adaptBar(cv) {
-    var live = cv.querySelector(".sf-bn-s.on");
-    var m = /url\(["']?([^"')]+)["']?\)/.exec((live && live.style.backgroundImage) || cv.style.backgroundImage || getComputedStyle(cv).backgroundImage || "");
-    var url = m && m[1];
+  function adaptBar(cv, forceUrl) {
+    var live = cv && cv.querySelector(".sf-bn-s.on");
+    var m = cv ? /url\(["']?([^"')]+)["']?\)/.exec((live && live.style.backgroundImage) || cv.style.backgroundImage || getComputedStyle(cv).backgroundImage || "") : null;
+    var url = forceUrl || (m && m[1]);
     if (!url) { document.body.classList.remove("lv-sf-lite"); return; }
     if (lumFor === url) { document.body.classList.toggle("lv-sf-lite", lumVal > 0.62); return; }
     lumFor = url; lumVal = null;
@@ -9594,12 +9594,38 @@ window.lvNoImageHtml = function (seed) {
       cv.insertBefore(box, cv.firstChild); adaptBar(cv);
     }).catch(function () {});
   }
+  // a product page: the photo runs from the very top of the screen and fades into the page; heart, comments and share move into the top bar
+  function pinProduct() {
+    var card = document.querySelector("#app .product-detail-card"), md = card && card.querySelector(".product-detail-media");
+    var gal = md && md.querySelector(".product-gallery"); if (!gal) return null;
+    var kids = [md].concat([].slice.call(md.querySelectorAll(".product-gallery,.product-gallery-stage,.product-gallery-track,.product-gallery-slide,.product-gallery-slide img")));
+    var undo = function () { ["margin-top", "margin-left", "width"].forEach(function (k) { md.style.removeProperty(k); }); kids.forEach(function (k) { k.style.removeProperty("height"); }); };
+    undo();
+    var r = md.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0), nat = r.height;
+    if (top > 140 || nat < 120) return null;
+    md.style.setProperty("margin-top", (-top) + "px", "important");
+    md.style.setProperty("margin-left", (-r.left) + "px", "important");
+    md.style.setProperty("width", document.documentElement.clientWidth + "px", "important");
+    kids.forEach(function (k) { k.style.setProperty("height", (nat + top) + "px", "important"); });
+    return card;
+  }
+  function pdHeaderButtons(card) {
+    var right = document.querySelector("header .header-right"), box = document.getElementById("lvSfHdr");
+    if (!card || !right) { if (box) box.remove(); return; }
+    var src = [].slice.call(card.querySelectorAll(".product-detail-top-actions button"));
+    if (!box) { box = document.createElement("div"); box.id = "lvSfHdr"; box.className = "lv-sf-hdr"; right.insertBefore(box, right.firstChild); }
+    if (box.children.length !== src.length) { box.innerHTML = ""; src.forEach(function (s, i) { var b = document.createElement("button"); b.type = "button"; b.className = "icon-btn lv-sf-hb"; b.setAttribute("aria-label", s.getAttribute("aria-label") || ""); b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var cur = document.querySelectorAll("#app .product-detail-top-actions button")[i] || s; cur.click(); }; box.appendChild(b); }); }
+    src.forEach(function (s, i) { var h = box.children[i]; if (h && h.__src !== s.innerHTML) { h.innerHTML = s.innerHTML; h.__src = s.innerHTML; } });
+    var im = card.querySelector(".product-gallery-slide img"); adaptBar(null, im && (im.currentSrc || im.src));
+  }
   function pin() {
     var c = lead(), b = document.body;
     var cv = pinCover(); if (cv) shopBanner(cv);
-    b.classList.toggle("lv-store-top", !!cv);
-    sfHeaderButtons(cv);
-    b.classList.toggle("lv-wallet-top", !!c || !!cv);
+    var pd = cv ? null : pinProduct();
+    b.classList.toggle("lv-store-top", !!cv || !!pd);
+    b.classList.toggle("lv-pd-top", !!pd);
+    if (pd) pdHeaderButtons(pd); else sfHeaderButtons(cv);
+    b.classList.toggle("lv-wallet-top", !!c || !!cv || !!pd);
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
     if (!c) return;
     c.classList.add("lvw-top"); c.style.marginTop = "0px"; c.style.setProperty("margin-left", "0px", "important");

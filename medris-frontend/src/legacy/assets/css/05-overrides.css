@@ -10166,3 +10166,18 @@ html:root:root:root[data-levro-motion] body .lvh.lvh-loading{animation:lvHeroSwe
 html:root:root:root:root body.lv-home-hero .lvh-b1,
 html:root:root:root:root[data-theme="dark"] body.lv-home-hero .lvh-b1,
 html:root:root:root:root[data-theme="black"] body.lv-home-hero .lvh-b1{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,120,200,.35)}
+
+/* ===== Product page: the photo runs from the top of the screen and fades into the page; no hard edges ===== */
+html:root:root body.lv-pd-top #app .product-detail-card .product-detail-top-actions{display:none!important}
+html:root:root body.lv-pd-top #app .product-detail-card>.product-detail-media{
+  position:relative;margin-bottom:-2.6rem!important;border-radius:0!important;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,rgba(0,0,0,.78) 70%,rgba(0,0,0,.4) 84%,rgba(0,0,0,.12) 94%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 55%,rgba(0,0,0,.78) 70%,rgba(0,0,0,.4) 84%,rgba(0,0,0,.12) 94%,transparent 100%)}
+html:root:root body.lv-pd-top #app .product-detail-card>.product-detail-media::after{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,0));pointer-events:none;z-index:3}
+html:root:root body.lv-pd-top.lv-sf-lite #app .product-detail-card>.product-detail-media::after{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+html:root:root body.lv-pd-top #app .product-detail-card .product-detail-title{position:relative;z-index:2}
+html:root:root body.lv-pd-top #app .product-detail-card .product-gallery,
+html:root:root body.lv-pd-top #app .product-detail-card .product-gallery-stage,
+html:root:root body.lv-pd-top #app .product-detail-card .product-gallery-main,
+html:root:root body.lv-pd-top #app .product-detail-card .product-gallery-slide{aspect-ratio:auto!important;border-radius:0!important}
+html:root:root body.lv-pd-top #app .product-detail-card{overflow:visible!important}
