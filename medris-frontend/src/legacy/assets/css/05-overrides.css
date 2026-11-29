@@ -10293,3 +10293,11 @@ html:root:root:root body #app .lv-stat-grid .lv-stat{background:transparent!impo
 html:root:root:root body #app .vendor-profile-section .modern-chart-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
 #vendorRevenueChartArea{--primary:#0a9bd0}
 html:root:root:root body #app .vendor-profile-section .vendor-profile-see-more,html:root:root:root body #app .vendor-profile-section .modern-chart-tooltip{color:#0a8fb8!important}
+
+/* My Cart: no back arrow beside the title; every green here is the teal-to-blue */
+html:root:root:root body #app#app .cart-page .cart-back{display:none!important}
+html:root:root:root body #app#app .cart-page{--primary:#0a9bd0;--primary-dark:#2556e8}
+html:root:root:root body #app#app .cart-page .cart-title-ico,html:root:root:root body #app#app .cart-page .cart-ico,html:root:root:root body #app#app .cart-page .cart-ico i,html:root:root:root body #app#app .cart-page .cart-item-price,html:root:root:root body #app#app .cart-page .cart-item-price strong,html:root:root:root body #app#app .cart-page .delivery-fee-line a,html:root:root:root body #app#app .cart-page a:not(.cart-vendor-head){color:#0a9bd0!important;-webkit-text-fill-color:#0a9bd0!important}
+html:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-pic,html:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-ico{border-color:#0a9bd0!important;color:#0a9bd0!important}
+html:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-go,html:root:root:root body #app#app .cart-page .cart-vendor-head [class*="view"],html:root:root:root body #app#app .cart-page .cart-vendor-head>span:last-child{color:#0a9bd0!important;-webkit-text-fill-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 12%,transparent)!important}
+html:root:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-ico,html:root:root:root:root body #app#app .cart-page .cart-vendor-head .cart-vh-pic{background:color-mix(in srgb,#0a9bd0 16%,transparent)!important;border:2px solid #0a9bd0!important;color:#0a8fb8!important}
