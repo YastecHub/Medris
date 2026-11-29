@@ -10091,4 +10091,10 @@ html:root:root:root body #app .lv-fol-head button{color:#0a8fb8!important}
 /* the profile panel's "View full profile" link */
 html:root:root:root body .profile-view-full-link,html:root:root:root body .profile-view-full-link i{color:#0a8fb8!important;-webkit-text-fill-color:#0a8fb8!important}
 /* wallet card on the profile: soft edges instead of a hard box */
-html:root:root body #app .lvw-card.lvw3:not(.lvw-top){border:0!important;box-shadow:none!important;border-radius:22px!important;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 86%,transparent 100%);padding-top:1.4rem!important;padding-bottom:1.4rem!important}
+html:root:root body #app .lvw-card.lvw3:not(.lvw-top){border:0!important;box-shadow:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+html:root:root body #app .lvw-card.lvw3 .lw-acts,html:root:root body #app .lvw-card.lvw3 .lvw-strip{display:flex!important}
+
+/* the profile picture sits half on the banner, over its faded lower part, with a soft ring */
+html:root:root:root body #app .buyer-profile-card.lv-profile-hero .lvme-pic{border-color:var(--bg,#f5f7fa)!important;background:var(--bg,#f5f7fa)!important}
+html:root:root:root body #app .buyer-profile-card.lv-profile-hero .lvme-pic-wrap{display:block!important}
+html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme-pic-wrap{margin-top:-4.6rem!important}
