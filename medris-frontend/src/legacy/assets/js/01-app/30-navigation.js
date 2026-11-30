@@ -582,6 +582,16 @@ async function navigate(view, params = {}, pushHistory = true) {
        its guard page, give auth one bounded retry before committing that HTML.
        This fixes the tap -> Access denied -> refresh behavior without changing
        any permissions or backend rules. */
+    // A page that only says "Please log in." while the saved login is still being restored is never shown: wait for the login
+    // to come back and draw the page again; if there really is no login, go to Home instead of showing that message.
+    if (/class="empty-state">\s*Please log in\.?\s*<\/div>/i.test(String(html || "")) && !window.__lvLoginRetry) {
+      window.__lvLoginRetry = true;
+      try { await Promise.race([refreshAuthStateOnce(), new Promise((r) => setTimeout(r, 2500))]); } catch (_) {}
+      const again = !!(session && profile);
+      setTimeout(() => { window.__lvLoginRetry = false; }, 1500);
+      if (again) { navigate(view, params, false); return; }
+      if (view !== "home") { navigate("home", {}, false); return; }
+    }
     if (protectedRouteViews.has(view) && /Access denied\.?<\/div>/i.test(String(html || ""))) {
       try {
         await refreshAuthStateOnce();
