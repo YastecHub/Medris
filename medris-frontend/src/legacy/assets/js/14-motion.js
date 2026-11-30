@@ -9180,15 +9180,41 @@ window.lvNoImageHtml = function (seed) {
   function onVendors() { return document.body.getAttribute("data-view") === "vendors" || !!document.querySelector("#app .vd-page"); }
   function onNotifs() { return document.body.getAttribute("data-view") === "notifications" || !!document.querySelector("#app .notifications-page-shell"); }
   // Notifications search: plain words match the whole row; from:name matches the headline (who it is from), like Gmail
+  var nfTime = "", nfKind = "";
+  var NF_TIME = [["today", "Today"], ["week", "This week"], ["month", "This month"], ["old", "Older than a week"], ["old6", "Older than 6 months"]];
+  var NF_KIND = [["order", "Orders", /order/], ["pay", "Payments", /paid|payment|wallet|refund|withdraw|transfer|points/], ["msg", "Messages", /message|chat|call/], ["fol", "Followers", /follow/], ["new", "New listings", /listing|price|discount|new product|restock|status|update/]];
+  function inTime(at, k) {
+    var t = Date.parse(at || ""); if (!t) return true; var age = Date.now() - t, d = 86400000;
+    if (k === "today") return age < d; if (k === "week") return age < 7 * d; if (k === "month") return age < 30 * d; if (k === "old") return age >= 7 * d; if (k === "old6") return age >= 182 * d; return true;
+  }
   function filterNotifs(raw) {
-    var q = String(raw || "").trim().toLowerCase(), from = "";
+    var q = String(raw == null ? (document.getElementById("lvVdSearch") || {}).value : raw || "").trim().toLowerCase(), from = "";
     var m = /(?:^|\s)from:(\S+)/.exec(q); if (m) { from = m[1]; q = q.replace(m[0], " ").trim(); }
+    var kre = null; NF_KIND.forEach(function (k) { if (k[0] === nfKind) kre = k[2]; });
     document.querySelectorAll("#app .notif-item-wrap").forEach(function (w) {
       var head = ((w.querySelector(".notif-copy strong") || {}).textContent || "").toLowerCase(), all = (w.textContent || "").toLowerCase();
-      var ok = (!from || head.indexOf(from) >= 0) && (!q || all.indexOf(q) >= 0);
+      var ok = (!from || head.indexOf(from) >= 0) && (!q || all.indexOf(q) >= 0) && (!nfTime || inTime(w.getAttribute("data-at"), nfTime)) && (!kre || kre.test(all));
       w.style.display = ok ? "" : "none";
     });
   }
+  // under the search bar on the notifications page: ready-made filters by time and by kind (like the filters in an e-mail app)
+  function nfChips() {
+    var inp = document.getElementById("lvVdSearch"), box = document.getElementById("lvNfChips");
+    if (!onNotifs() || !inp) { if (box) box.remove(); nfTime = nfKind = ""; return; }
+    var inBox = box && box.contains(document.activeElement);
+    var show = document.activeElement === inp || inp.value || inBox;
+    if (!show) { if (box) box.remove(); if (nfTime || nfKind) { nfTime = nfKind = ""; filterNotifs(); } return; }
+    if (box) return;
+    box = document.createElement("div"); box.id = "lvNfChips"; box.className = "lv-nf-chips";
+    var sel = function (id, label, list, cur) { return '<label class="lv-nf-sel"><span>' + label + '</span><select id="' + id + '"><option value="">Any</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (cur === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>"; };
+    box.innerHTML = sel("lvNfT", "When", NF_TIME, nfTime) + sel("lvNfK", "Kind", NF_KIND, nfKind);
+    box.addEventListener("change", function () { nfTime = (box.querySelector("#lvNfT") || {}).value || ""; nfKind = (box.querySelector("#lvNfK") || {}).value || ""; filterNotifs(); });
+    var host = document.querySelector("#app .notifications-page-shell") || document.getElementById("app");
+    if (host) host.insertBefore(box, host.firstChild);
+  }
+  document.addEventListener("focusin", function (e) { if (e.target && e.target.id === "lvVdSearch") setTimeout(nfChips, 0); });
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "lvVdSearch") nfChips(); });
+  document.addEventListener("focusout", function (e) { var t = e.target; if (t && (t.id === "lvVdSearch" || (t.closest && t.closest("#lvNfChips")))) setTimeout(nfChips, 250); });
   window.lvFilterNotifs = filterNotifs;
   function ensure() {
     var btn = document.querySelector(".header-search-row"); if (!btn) return;
@@ -9684,6 +9710,8 @@ window.lvNoImageHtml = function (seed) {
     b.classList.toggle("lv-pd-top", !!pd);
     if (pd) pdHeaderButtons(pd); else if (!lb) sfHeaderButtons(cv);
     b.classList.toggle("lv-wallet-top", !!c || !!cv || !!pd || !!lb);
+    // a wallet card stays hidden until the page has decided whether it is the one at the top, so the boxed look is never seen
+    document.querySelectorAll(".lvw-card.lvw3:not(.lvw-pinned)").forEach(function (x) { if (x === c) x.classList.add("lvw-pinned"); else if (!x.__lvW) { x.__lvW = 1; setTimeout(function () { x.classList.add("lvw-pinned"); }, 700); } });
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });
     if (!c) return;
     c.classList.add("lvw-top"); c.style.marginTop = "0px"; c.style.setProperty("margin-left", "0px", "important");
