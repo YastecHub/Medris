@@ -10337,3 +10337,6 @@ html:root:root:root body #app #lvHero{margin-top:var(--lv-hero-pin,0px)!importan
 html:root:root body.lv-home-settle #app{opacity:0!important;animation:none!important}
 html:root:root body.lv-home-in #app{animation:lvHomeIn .22s ease-out both!important}
 @keyframes lvHomeIn{from{opacity:0}to{opacity:1}}
+
+/* Shop page: the picture, the name and everything under them sit higher on the banner, so "Latest" shows sooner */
+html:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-avatar-row{margin-top:-2.6rem!important}
