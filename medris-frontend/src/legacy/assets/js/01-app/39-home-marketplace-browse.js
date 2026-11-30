@@ -305,14 +305,14 @@ async function renderHome() {
   if (trendingServices.length && typeof lvHomeBand3 === "function") html += lvHomeBand3();
   if (trendingServices.length) html += `<h3 class="section-title"><span><i class='fa-solid fa-hand-holding-heart'></i> Trending services${activeCategory ? ` · ${esc(activeCategory.name)}` : activeSector ? ` · ${esc(activeSector.name)}` : ""}</span><a class="section-title-link" onclick="openHomeQuickAction('services')">See all <i class="fa-solid fa-arrow-right"></i></a></h3><div class="hscroll trending-scroll service-trending-scroll">${trendingServices.map(p=>productCardHtml({...p,_cardContext:"trending"})).join("")}</div>`;
   if (typeof lvHomeBand2 === "function") html += lvHomeBand2();
+  if (recommendedPackages.length) {
+    html += `<h3 class="section-title"><span><i class='fa-solid fa-box-open'></i> ${hasPersonalPackageMatch ? "Recommended packages for you" : "Trending packages"}</span><a class="section-title-link" onclick="openHomeQuickAction('packages')">See all <i class="fa-solid fa-arrow-right"></i></a></h3><div class="hscroll package-recommendation-strip">${recommendedPackages.map((pkg) => packageCardHtml(pkg, pkg.vendor?.delivery_fee)).join("")}</div>`;
+  }
+
   const scopedTopVendors = topVendors;
   if (scopedTopVendors && scopedTopVendors.length) {
     const shuffledTopVendors = deterministicHourlyShuffle(scopedTopVendors,"top-rated-vendors");
     html += `<h3 class="section-title"><span><i class='fa-solid fa-gem'></i> Featured Vendors</span><a class="section-title-link" onclick="navigate('vendors').then(()=>setTimeout(()=>switchVendorsView('list'),0))">See all <i class="fa-solid fa-arrow-right"></i></a></h3><div class="hscroll top-rated-vendors-scroll" id="topRatedVendors">${shuffledTopVendors.map((x) => vendorPageCardHtml(x, true)).join("")}</div>`;
-  }
-
-  if (recommendedPackages.length) {
-    html += `<h3 class="section-title"><span><i class='fa-solid fa-box-open'></i> ${hasPersonalPackageMatch ? "Recommended packages for you" : "Special packages"}</span></h3><div class="hscroll package-recommendation-strip">${recommendedPackages.map((pkg) => packageCardHtml(pkg, pkg.vendor?.delivery_fee)).join("")}</div>`;
   }
 
   if (typeof lvHomeBand === "function") html += lvHomeBand();

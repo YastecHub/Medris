@@ -40,8 +40,8 @@
   'use strict';
   window.openHomeQuickAction = async function(action){
     try{
-      if(action==='products' || action==='services'){
-        homeListingTab = action==='services' ? 'services' : 'products';
+      if(action==='products' || action==='services' || action==='packages'){
+        homeListingTab = action==='services' ? 'services' : action==='packages' ? 'packages' : 'products';
         // When already on Home, do not route/re-render the page. Re-rendering
         // Home resets the carousel to slide 1 and can cause a visible flash.
         // The shortcut should simply select the catalogue and smoothly move
