@@ -10384,3 +10384,26 @@ html:root:root:root:root:root body #app .search-page-head{background:transparent
 html:root:root:root:root:root body #app .search-page-input-wrap,html:root:root:root:root:root body #app .search-page-input-wrap:focus-within{box-shadow:none!important;outline:0!important;border:1px solid color-mix(in srgb,var(--text,#111) 14%,transparent)!important;background:color-mix(in srgb,var(--text,#111) 6%,var(--card,#fff))!important}
 html:root:root:root:root:root body #app .search-page-input-wrap input,html:root:root:root:root:root body #app .search-page-input-wrap input:focus{outline:0!important;box-shadow:none!important;border:0!important}
 html:root:root:root:root:root body.search-full-page > header{background:transparent!important;box-shadow:none!important;border:0!important}
+
+/* ===== Round of fixes: orders, updates, links, map, banners, full profile ===== */
+/* order list: flat rows on the page, with room at the sides */
+html:root:root:root:root body #app#app .order-list-card.lvo-card{background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent)!important;border-radius:0!important;box-shadow:none!important;margin:0 !important;padding-left:.4rem!important;padding-right:.4rem!important}
+html:root:root:root:root body #app#app .order-list-card.lvo-card [class*="price"],html:root:root:root:root body #app#app .order-list-card.lvo-card .lvo-amt{margin-right:.2rem}
+/* updates: no "See all" tile */
+html:root:root:root body #app .lvu-all{display:none!important}
+/* "View full profile" is green again */
+html:root:root:root:root body .profile-view-full-link,html:root:root:root:root body .profile-view-full-link i{color:#16a34a!important;-webkit-text-fill-color:#16a34a!important}
+/* "See map" and "Sort: ..." are plain text colour */
+html:root:root:root body #app [data-lvmap],html:root:root:root body #app [data-lvsort],html:root:root:root body #app .lv-sec button{color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
+/* map buttons: nearer the category chips, in the teal-to-blue instead of grey */
+html:root:root:root:root body #app .vmpage .vmp-fabs{top:7.2rem!important}
+html:root:root:root:root body #app#app .vmpage .vmp-fab{background:linear-gradient(135deg,#05b97f,#0a9bd0 55%,#2556e8)!important;color:#fff!important;box-shadow:0 4px 12px rgba(10,120,200,.35)!important}
+html:root:root:root:root body #app#app .vmpage .vmp-fab i,html:root:root:root:root body #app#app .vmpage .vmp-fab svg,html:root:root:root:root body #app#app .vmpage .vmp-locate .lvm-loc{color:#fff!important}
+/* banners without a photo: initials a little lower */
+.sf-bn-wm{top:56%!important}
+/* the Follow button stays below the banner */
+html:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-public-actions{margin-top:2.2rem!important}
+/* full profile pages: picture bigger and higher; no grey boxes behind the numbers */
+html:root:root:root:root body #app#app .vendor-profile-header-card .storefront-stats>*,html:root:root:root:root body #app#app .buyer-profile-card .storefront-stats>*,html:root:root:root:root body #app#app .vendor-profile-header-card .storefront-stat-link{background:transparent!important;border:0!important;box-shadow:none!important}
+html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme-pic{width:108px!important;height:108px!important}
+html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme-pic-wrap,html:root:root:root:root body #app#app .vendor-profile-header-card .lvme-pic-wrap{margin-top:-3.4rem!important}

@@ -130,7 +130,7 @@ function customerOrderTopHtml(order, ctx) {
   const canReceive = ctx.isCustomer !== false && (["handed_over", "returned"].includes(order.status) || (order.status === "confirmed" && paidSale));
   if (canReceive) h += `<div class="od-actions od-actions-receive"><button type="button" class="od-btn od-btn-primary od-btn-received" onclick="confirmReceivedOrder('${esc(order.id)}')"><i class="fa-solid fa-box-open"></i> I have received it</button></div>`;
   if (order.status === "pending" || canContact) {
-    h += `<div class="od-actions">${order.status === "pending" ? `<button type="button" class="od-btn od-btn-primary" onclick="remindOrderVendor('${esc(order.id)}',this)"><i class="fa-solid fa-bell"></i> Remind vendor</button>` : ""}
+    h += `<div class="od-actions">
       ${canContact ? `<button type="button" class="od-btn od-btn-light" onclick="startConversationWithVendor('${esc(order.vendor_id)}')"><i class="fa-regular fa-comment-dots"></i> Message</button><button type="button" class="od-btn od-btn-light" onclick="callVendorFromOrder('${esc(order.vendor_id)}')"><i class="fa-solid fa-phone"></i> Call</button>` : ""}</div>`;
   }
   // ---- progress tracker

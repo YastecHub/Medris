@@ -9539,7 +9539,7 @@ window.lvNoImageHtml = function (seed) {
   // a shop's banner also runs from the very top of the screen, with the top bar floating on it
   function pinCover() {
     var cv = document.querySelector("#app .storefront-profile.sf-snap .storefront-cover") || document.querySelector("#app .lv-profile-hero .lv-profile-cover") || document.querySelector("#app .vendor-profile-header-card .vendor-profile-header-cover"); if (!cv) return null;
-    var base = (cv.classList.contains("lv-profile-cover") || cv.classList.contains("vendor-profile-header-cover")) ? 190 : 150;
+    var base = 150;
     cv.style.setProperty("margin-top", "0px", "important"); cv.style.setProperty("margin-left", "0px", "important"); cv.style.setProperty("height", base + "px", "important");
     var r = cv.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0);
     if (top > 140) { cv.style.removeProperty("margin-top"); cv.style.removeProperty("margin-left"); cv.style.removeProperty("height"); cv.style.removeProperty("width"); return null; }
@@ -9644,11 +9644,21 @@ window.lvNoImageHtml = function (seed) {
     src.forEach(function (s, i) { var h = box.children[i]; if (h && h.__src !== s.innerHTML) { h.innerHTML = s.innerHTML; h.__src = s.innerHTML; } });
     var im = card.querySelector(".product-gallery-slide img"); adaptBar(null, im && (im.currentSrc || im.src));
   }
+  // banners without a photo take a colour that is different for every shop and changes from day to day
+  var PAL = [["#7c3aed", "#2563eb", "#06b6d4"], ["#f97316", "#ec4899", "#8b5cf6"], ["#10b981", "#0ea5e9", "#6366f1"], ["#f59e0b", "#ef4444", "#ec4899"], ["#a78bfa", "#f0abfc", "#93c5fd"], ["#fdba74", "#fb923c", "#f472b6"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#14b8a6", "#84cc16", "#facc15"], ["#6366f1", "#a855f7", "#ec4899"]];
+  function palette(cv) {
+    try {
+      var seed = String((typeof currentViewParams !== "undefined" && currentViewParams && currentViewParams.vendorId) || (session && session.user && session.user.id) || "x") + ":" + Math.floor(Date.now() / 86400000);
+      var h = 2166136261; for (var i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+      var c = PAL[(h >>> 0) % PAL.length];
+      cv.style.setProperty("--sfc1", c[0]); cv.style.setProperty("--sfc2", c[1]); cv.style.setProperty("--sfc3", c[2]);
+    } catch (_) {}
+  }
   function pin() {
     // the wallet is not shown on the My account page any more (it lives on Orders and its own page)
     if (document.querySelector("#app .lv-profile-hero, #app .vendor-profile-header-card")) document.querySelectorAll("#app [data-lv-wallet], #app [data-lv-rwallet], #app .lvw-card").forEach(function (n) { n.remove(); });
     var c = lead(), b = document.body;
-    var cv = pinCover(); if (cv) shopBanner(cv);
+    var cv = pinCover(); if (cv) { shopBanner(cv); if (!cv.__lvPal) { cv.__lvPal = 1; palette(cv); } }
     var pd = cv ? null : pinProduct();
     var lb = (cv || pd) ? null : pinLb();
     b.classList.toggle("lv-lb-top", !!lb);
@@ -9785,4 +9795,46 @@ window.lvNoImageHtml = function (seed) {
   function run() { try { document.querySelectorAll("#app .card").forEach(function (c) { if (c.querySelector(".pd-place-order")) build(c); }); } catch (_) {} }
   var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
   ["input", "change"].forEach(function (ev) { document.addEventListener(ev, function () { summaries(); }, true); });
+})();
+
+/* ===== Swipe sideways to go to the next or previous main page (Home, Vendors, Notifications, Orders); Browse everything drifts on its own ===== */
+(function () {
+  "use strict";
+  var sx = 0, sy = 0, st = 0, ok = false;
+  function scrollableX(el) {
+    while (el && el !== document.body && el.nodeType === 1) {
+      var cs = getComputedStyle(el), ox = cs.overflowX;
+      if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 4) return true;
+      if (el.id === "lvHero" || el.classList.contains("vmpage") || el.id === "lvCartPage" || el.classList.contains("lvw-sheet-wrap")) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener("touchstart", function (e) {
+    var t = e.touches && e.touches[0]; if (!t || e.touches.length > 1) { ok = false; return; }
+    sx = t.clientX; sy = t.clientY; st = Date.now();
+    var tag = (e.target.tagName || "").toLowerCase();
+    ok = !(tag === "input" || tag === "textarea" || tag === "select") && !scrollableX(e.target) && !document.querySelector(".modal:not(.hidden), #lvCartPage, .lvw-sheet-wrap, #lvCampMenu") && !(typeof document.body.classList !== "undefined" && document.body.classList.contains("vendors-map-full-page"));
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (!ok) return; ok = false;
+    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 650 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+    var nav = document.getElementById("bottomNav"); if (!nav) return;
+    var items = [].slice.call(nav.querySelectorAll(".bottom-nav-item")).filter(function (b) { return !b.classList.contains("bottom-nav-add"); });
+    var i = items.findIndex(function (b) { return b.classList.contains("active"); }); if (i < 0) return;
+    var j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= items.length) return;
+    items[j].click();
+  }, { passive: true });
+
+  // Browse everything moves along by itself every few seconds while it is on screen and nobody is touching it
+  var lastTouch = 0;
+  ["touchstart", "pointerdown", "wheel"].forEach(function (ev) { document.addEventListener(ev, function () { lastTouch = Date.now(); }, { passive: true, capture: true }); });
+  setInterval(function () {
+    if (document.hidden || Date.now() - lastTouch < 6000) return;
+    var g = document.querySelector("#app #productGrid"); if (!g || g.scrollWidth <= g.clientWidth + 4) return;
+    var r = g.getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80) return;
+    g.scrollBy({ left: Math.max(200, g.clientWidth - 40), behavior: "smooth" });
+  }, 6500);
 })();
