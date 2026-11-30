@@ -10519,3 +10519,12 @@ html:root:root:root:root body #profilePanel .lv-pp-become .lv-pp-become-t b{colo
 html:root:root:root:root body #profilePanel .lv-pp-become .lv-pp-become-t small,html:root:root:root:root body #profilePanel .lv-pp-become>i{color:var(--text-muted,#51607a)!important;opacity:1}
 /* Post request buttons: the same purple as the Request an item icon and Add photos */
 html:root:root:root:root:root body #app#app #postEquipmentRequestBtn,html:root:root:root:root:root body #app#app .vr-cta,html:root:root:root:root:root body #app#app .rqf #postEquipmentRequestBtn{background:#7c3aed!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(124,58,237,.3)!important}
+
+/* ===== Edge-to-edge top: the status bar is see-through, so on the installed iPhone app (light theme) a soft shade keeps the white clock readable ===== */
+@supports (-webkit-touch-callout: none) { @media (display-mode: standalone) {
+  :root:root:not([data-theme="dark"]):not([data-theme="black"]) body::after {
+    content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 2147483000; pointer-events: none;
+    height: calc(env(safe-area-inset-top, 0px) + 22px);
+    background: linear-gradient(rgba(0, 0, 0, .34), rgba(0, 0, 0, 0));
+  }
+} }
