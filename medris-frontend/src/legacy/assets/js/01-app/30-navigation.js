@@ -349,12 +349,12 @@ async function navigate(view, params = {}, pushHistory = true) {
       // is enough to start rendering; role/vendor hydration continues through
       // the existing auth listener and bounded renderer checks. Only a truly
       // missing session gets a short recovery window.
-      if (!session) {
-        await Promise.race([
-          refreshAuthStateOnce(),
-          new Promise(resolve => setTimeout(resolve, 1200))
-        ]);
-      }
+      // A session without its profile yet (the very first moments of opening the app) also waits a little, so a role-protected
+      // page is never drawn as "Access denied" just because the account is still loading.
+      await Promise.race([
+        refreshAuthStateOnce(),
+        new Promise(resolve => setTimeout(resolve, session ? 2500 : 1200))
+      ]);
     } catch (_) {}
   }
   // Sensitive admin areas are super-admin only. This is a route-level guard
@@ -584,7 +584,7 @@ async function navigate(view, params = {}, pushHistory = true) {
        any permissions or backend rules. */
     // A page that only says "Please log in." while the saved login is still being restored is never shown: wait for the login
     // to come back and draw the page again; if there really is no login, go to Home instead of showing that message.
-    if (/class="empty-state">\s*Please log in\.?\s*<\/div>/i.test(String(html || "")) && !window.__lvLoginRetry) {
+    if (/class="empty-state">\s*(Please log in|Access denied)\.?\s*<\/div>/i.test(String(html || "")) && !window.__lvLoginRetry && !(session && profile && /Access denied/i.test(String(html)))) {
       window.__lvLoginRetry = true;
       try { await Promise.race([refreshAuthStateOnce(), new Promise((r) => setTimeout(r, 2500))]); } catch (_) {}
       const again = !!(session && profile);

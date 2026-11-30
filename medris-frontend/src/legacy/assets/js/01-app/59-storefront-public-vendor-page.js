@@ -250,7 +250,7 @@ function storefrontFollowWrapInnerHtml(v, followState) {
   const following = !!followState?.[0]?.following;
   const mode = storefrontFollowNotificationMode(followState);
   return `<div class="storefront-follow-controls">
-      <button type="button" class="btn btn-sm follow-btn follow-btn-icon ${following ? "" : "btn-outline"}" aria-pressed="${following ? "true" : "false"}" aria-label="${following ? "Unfollow" : "Follow"} ${esc(v.business_name || "vendor")}" title="${following ? "Following, tap to unfollow" : "Follow vendor"}" onclick="window.toggleLevromartVendorFollow?.('${v.id}',event)"><i class="fa-solid ${following ? "fa-check" : "fa-user-plus"}"></i><span class="follow-btn-label">${following ? "Following" : "Follow"}</span></button>
+      <button type="button" class="btn btn-sm follow-btn follow-btn-icon ${following ? "" : "btn-outline"}" aria-pressed="${following ? "true" : "false"}" aria-label="${following ? "Unfollow" : "Follow"} ${esc(v.business_name || "vendor")}" title="${following ? "Following, tap to unfollow" : "Follow vendor"}" onclick="window.toggleLevromartVendorFollow?.('${v.id}',event)">${following ? "" : '<i class="fa-solid fa-user-plus"></i>'}<span class="follow-btn-label">${following ? "Following" : "Follow"}</span></button>
       <button type="button" class="btn btn-sm btn-outline follow-settings-btn" ${following ? "" : "disabled"} aria-expanded="false" aria-label="Notification preferences" title="${following ? "Notification preferences" : "Follow this vendor to manage notifications"}" onclick="window.toggleLevromartFollowNotifications?.('${v.id}',event)"><i class="fa-solid fa-bell"></i></button>
     </div>
     <div class="follow-menu hidden" role="dialog" aria-label="Vendor notification preferences">
