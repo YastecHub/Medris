@@ -10407,3 +10407,7 @@ html:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-p
 html:root:root:root:root body #app#app .vendor-profile-header-card .storefront-stats>*,html:root:root:root:root body #app#app .buyer-profile-card .storefront-stats>*,html:root:root:root:root body #app#app .vendor-profile-header-card .storefront-stat-link{background:transparent!important;border:0!important;box-shadow:none!important}
 html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme-pic{width:108px!important;height:108px!important}
 html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme-pic-wrap,html:root:root:root:root body #app#app .vendor-profile-header-card .lvme-pic-wrap{margin-top:-3.4rem!important}
+/* cart: the note row looks like the Delivery row; its textarea fills the page it opens */
+html:root:root:root:root body .lv-cart-page .cart-note-store{display:block!important}
+html:root:root:root:root body .lv-cart-page .lv-cart-page-body textarea{width:100%;min-height:9rem;background:transparent!important;border:1px solid color-mix(in srgb,var(--text,#111) 25%,transparent)!important;border-radius:14px;padding:.8rem;color:var(--text,#111)}
+html:root:root:root:root body .lv-cart-page .lv-cart-page-body .cart-note-count{display:block;text-align:right;color:var(--text-muted,#6b7280);margin-top:.3rem}

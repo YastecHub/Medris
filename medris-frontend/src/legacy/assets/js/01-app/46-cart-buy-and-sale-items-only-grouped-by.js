@@ -79,6 +79,31 @@ function lvCartDeliveryPage(vid) {
   page.querySelector(".lv-cart-page-back").addEventListener("click", close);
   page.querySelector(".lv-cart-page-save").addEventListener("click", close);
 }
+// The note for the vendor opens on its own page, like the delivery details.
+function lvCartNotePage(vid) {
+  vid = String(vid);
+  const store = byId(`cartNoteStore-${vid}`); if (!store || byId("lvCartPage")) return;
+  const g = window.__cartByVendor?.get(vid);
+  const page = document.createElement("div");
+  page.id = "lvCartPage"; page.className = "lv-cart-page"; page.setAttribute("role", "dialog"); page.setAttribute("aria-modal", "true");
+  page.innerHTML = `<div class="lv-cart-page-head"><button type="button" class="lv-cart-page-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h2>Note for the vendor</h2></div>
+    <p class="lv-cart-page-sub">${esc(g?.vendor?.business_name || "")} · optional</p><div class="lv-cart-page-body"></div>
+    <div class="lv-cart-page-foot"><button type="button" class="cart-checkout lv-cart-page-save">Save</button></div>`;
+  document.body.appendChild(page);
+  document.body.classList.add("lv-cart-page-open");
+  const body = page.querySelector(".lv-cart-page-body");
+  const kids = [...store.childNodes];
+  kids.forEach((n) => body.appendChild(n));
+  const close = () => {
+    kids.forEach((n) => store.appendChild(n));
+    page.remove(); document.body.classList.remove("lv-cart-page-open");
+    const t = (byId(`cartNote-${vid}`)?.value || "").trim(), el = byId(`cartNoteSum-${vid}`);
+    if (el) el.textContent = t || "Optional";
+  };
+  page.querySelector(".lv-cart-page-back").addEventListener("click", close);
+  page.querySelector(".lv-cart-page-save").addEventListener("click", close);
+  setTimeout(() => { try { byId(`cartNote-${vid}`)?.focus(); } catch (_) {} }, 120);
+}
 async function renderCart() {
   if (!session) return '<div class="empty-state">Log in to see your cart.</div>';
   if (profile?.role === "admin") return '<div class="empty-state">Admin accounts can\'t make purchases on Levromart.</div>';
@@ -154,8 +179,8 @@ async function renderCart() {
       <div id="cart-${v.id}PriceBreakdown" class="price-breakdown-table" aria-live="polite"></div></section>
     <section class="cart-card cart-delivery" data-cart-del="${esc(v.id)}"><button type="button" class="cart-del-row" onclick="lvCartDeliveryPage('${esc(v.id)}')" aria-label="Delivery details for ${esc(v.business_name)}"><b>Delivery</b><span class="cart-del-sum" id="cart-${esc(v.id)}DelSum">Add your address</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
       <div class="cart-del-store" id="cart-${esc(v.id)}DelStore" hidden>${deliveryNoBreakdown}</div></section>
-    <section class="cart-card cart-note"><label for="cartNote-${v.id}">Note for the vendor <span>(optional)</span></label>
-      <textarea id="cartNote-${v.id}" rows="3" maxlength="200" placeholder="e.g. I'd like the blue one, or a size 42" oninput="this.nextElementSibling.textContent=this.value.length+'/200'"></textarea><small class="cart-note-count">0/200</small></section>
+    <section class="cart-card cart-note" data-cart-note="${esc(v.id)}"><button type="button" class="cart-del-row cart-note-row" onclick="lvCartNotePage('${esc(v.id)}')" aria-label="Note for ${esc(v.business_name)}"><b>Note for the vendor</b><span class="cart-del-sum" id="cartNoteSum-${esc(v.id)}">Optional</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      <div class="cart-note-store" id="cartNoteStore-${esc(v.id)}" hidden><textarea id="cartNote-${v.id}" rows="4" maxlength="200" placeholder="e.g. I'd like the blue one, or a size 42" oninput="this.nextElementSibling.textContent=this.value.length+'/200'"></textarea><small class="cart-note-count">0/200</small></div></section>
     ${ownCartVendor ? `<button class="btn btn-outline" style="width:100%;" disabled title="You can't purchase from your own shop"><i class="fa-solid fa-ban"></i> Checkout unavailable</button>` : `<button type="button" class="cart-checkout" onclick="checkoutCartVendor('${v.id}')"><i class="fa-solid fa-bag-shopping"></i><span class="cart-checkout-label">Checkout · ${esc(v.business_name)}</span><b id="cart-${v.id}CheckoutTotal">${naira(subtotal)}</b></button>`}
     <p id="cartError-${v.id}" class="error-text hidden"></p>`;
   });
