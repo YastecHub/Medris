@@ -10509,3 +10509,13 @@ html:root:root:root body #lvHdrLb:not([hidden]) i,html:root:root:root body #lvHd
 @media (prefers-reduced-motion:reduce){html:root:root:root body #lvHdrLb i,html:root:root:root body #lvHdrLb svg{animation:none!important}}
 /* leaderboard title: no golden badge, just the words */
 html:root:root:root body #app .lb-hero .lb-hero-badge{display:none!important}
+
+/* Following on the carousel: outline only, no grey fill (like the View button next to it) */
+html:root:root:root:root body .lvh-b2.on,html:root:root:root:root body.lv-home-hero .lvh-b2.on{background:transparent!important;box-shadow:none!important}
+/* "Become a vendor" in the profile panel: a soft purple fade, not a solid button */
+html:root:root:root:root body #profilePanel .lv-pp-become{background:linear-gradient(135deg,color-mix(in srgb,#8438e8 16%,transparent),color-mix(in srgb,#8438e8 5%,transparent))!important;color:var(--text,#111)!important;border:0!important;box-shadow:none!important}
+html:root:root:root:root body #profilePanel .lv-pp-become .lv-pp-become-ic{background:color-mix(in srgb,#8438e8 22%,transparent)!important;color:#7c3aed!important}
+html:root:root:root:root body #profilePanel .lv-pp-become .lv-pp-become-t b{color:var(--text,#111)!important}
+html:root:root:root:root body #profilePanel .lv-pp-become .lv-pp-become-t small,html:root:root:root:root body #profilePanel .lv-pp-become>i{color:var(--text-muted,#51607a)!important;opacity:1}
+/* Post request buttons: the same purple as the Request an item icon and Add photos */
+html:root:root:root:root:root body #app#app #postEquipmentRequestBtn,html:root:root:root:root:root body #app#app .vr-cta,html:root:root:root:root:root body #app#app .rqf #postEquipmentRequestBtn{background:#7c3aed!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(124,58,237,.3)!important}
