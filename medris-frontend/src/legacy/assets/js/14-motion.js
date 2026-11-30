@@ -9285,12 +9285,13 @@ window.lvNoImageHtml = function (seed) {
   function load() {
     if (cache && Date.now() - cache.at < 10 * 60000) return Promise.resolve(cache.rows);
     if (loading) return loading;
+    var pkgP = Promise.resolve(sb.from("vendor_packages").select("id,name,price,photos,vendor:vendors!inner(id,business_name,logo_url,city,avg_rating,verification_status,is_active)")
+      .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(30));
     loading = Promise.resolve(sb.from("products").select("id,name,sale_price,discount_price,photos,is_service,delivery_fee_mode,vendor:vendors!inner(id,business_name,logo_url,city,avg_rating,review_count,verification_status,is_active)")
-      .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(90))
+      .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(48))
       .then(function (r) {
         var rows = ((r && r.data) || []).filter(function (p) { return p.vendor && Array.isArray(p.photos) && p.photos[0] && Number(p.discount_price || p.sale_price) > 0; });
-        return Promise.resolve(sb.from("vendor_packages").select("id,name,price,photos,vendor:vendors!inner(id,business_name,logo_url,city,avg_rating,verification_status,is_active)")
-          .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true).limit(30))
+        return pkgP
           .then(function (pr) {
             var pk = ((pr && pr.data) || []).filter(function (p) { return p.vendor && Array.isArray(p.photos) && p.photos[0] && Number(p.price) > 0; }).map(function (p) { p.__package = true; return p; });
             cache = { at: Date.now(), rows: rows, pkgs: pk }; return rows;
@@ -9479,18 +9480,35 @@ window.lvNoImageHtml = function (seed) {
     if (!host) { host = document.createElement("section"); host.id = "lvHero"; host.className = "lvh"; hero.insertBefore(host, hero.firstChild); }
     host.setAttribute("data-ld", "1");
     if (lastList && Date.now() - lastList.at < 600000) { host.removeAttribute("data-ld"); mount(hero, lastList.list); return; }   // seen a moment ago: no loading look at all
+    // what this phone showed last time is drawn at once, then refreshed quietly for next time (the carousel never waits for the network)
+    var st = readSaved();
+    if (st) {
+      cache = { at: st.at, rows: st.rows, pkgs: st.pkgs || [] }; vowCache = { at: Date.now(), s: st.vow || [] };
+      var lst0 = (st.vow || []).concat(slides(st.rows)); lastList = { list: lst0, at: Date.now() };
+      host.removeAttribute("data-ld"); mount(hero, lst0);
+      if (Date.now() - st.at > 5 * 60000) setTimeout(function () { refreshSaved(); }, 1500);
+      return;
+    }
     host.innerHTML = ""; host.classList.add("lvh-loading");
     pinTop();
+    // first ever open: show the products as soon as they arrive; the Vendor of the Week joins only if it is ready within a moment
     load().then(function (rows) {
       var h = document.querySelector("#app .levro-home-hero"); if (!h) return;
       if (!rows.length) { var sk = document.getElementById("lvHero"); if (sk) sk.style.display = "none"; return; }
-      vow().then(function (v3) {
+      var done = false, go = function (v3) {
+        if (done) return; done = true;
         var hh = document.querySelector("#app .levro-home-hero"); if (!hh) return;
-        var lst = v3.concat(slides(rows)); lastList = { list: lst, at: Date.now() };
-        mount(hh, lst);
-      });
+        var lst = (v3 || []).concat(slides(rows)); lastList = { list: lst, at: Date.now() };
+        mount(hh, lst); writeSaved(rows, (cache && cache.pkgs) || [], v3 || []);
+      };
+      var vp = vow(); vp.then(function (v3) { go(v3); }, function () { go([]); });
+      setTimeout(function () { go([]); }, 900);
     });
   }
+  var SKEY = "lv-hero-saved-v1";
+  function readSaved() { try { var x = JSON.parse(localStorage.getItem(SKEY) || "null"); return x && Array.isArray(x.rows) && x.rows.length >= 4 && Date.now() - x.at < 7 * 86400000 ? x : null; } catch (_) { return null; } }
+  function writeSaved(rows, pkgs, v3) { try { localStorage.setItem(SKEY, JSON.stringify({ at: Date.now(), rows: rows.slice(0, 40), pkgs: pkgs.slice(0, 8), vow: v3 })); } catch (_) {} }
+  function refreshSaved() { cache = null; loading = null; vowCache = null; load().then(function (rows) { if (!rows.length) return; vow().then(function (v3) { writeSaved(rows, (cache && cache.pkgs) || [], v3); }, function () { writeSaved(rows, (cache && cache.pkgs) || [], []); }); }); }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { build(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
   window.addEventListener("scroll", function () { var y = window.pageYOffset || 0; document.body.classList.toggle("lv-hero-past", y > 240); document.body.classList.toggle("lv-scrolled", y > 8); }, { passive: true });
 })();
