@@ -13,6 +13,13 @@ describe("changing the referral code", () => {
     const check = await json(await api.post(w, "/rpc/validate_referral_code", w.buyer.token, { p_code: "myshop1" }));
     expect(JSON.stringify(check.body)).toContain("true");
     expect(JSON.stringify((await set(w.vendor.token, "ab")).body)).toContain("bad_length");
-    expect(JSON.stringify((await set(w.buyer.token, "BUYERCODE")).body)).toContain("not_a_shop");
+  });
+  it("a customer changes the code on their own account; a code in use by anyone is refused", async () => {
+    const ok = await set(w.buyer.token, "buyer code 1");
+    expect(JSON.stringify(ok.body)).toContain("BUYERCODE1");
+    const mineBuyer = (await rowOf<{ c: string }>(w, `select referral_code as c from public.users where id = $1`, [w.buyer.id]))?.c;
+    expect(mineBuyer).toBe("BUYERCODE1");
+    expect(JSON.stringify((await set(w.vendor.token, "buyercode1")).body)).toContain("taken");
+    expect(JSON.stringify((await set(w.buyer.token, "ab")).body)).toContain("bad_length");
   });
 });
