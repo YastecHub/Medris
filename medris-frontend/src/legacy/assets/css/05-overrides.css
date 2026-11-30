@@ -10411,3 +10411,12 @@ html:root:root:root:root body #app#app .buyer-profile-card.lv-profile-hero .lvme
 html:root:root:root:root body .lv-cart-page .cart-note-store{display:block!important}
 html:root:root:root:root body .lv-cart-page .lv-cart-page-body textarea{width:100%;min-height:9rem;background:transparent!important;border:1px solid color-mix(in srgb,var(--text,#111) 25%,transparent)!important;border-radius:14px;padding:.8rem;color:var(--text,#111)}
 html:root:root:root:root body .lv-cart-page .lv-cart-page-body .cart-note-count{display:block;text-align:right;color:var(--text-muted,#6b7280);margin-top:.3rem}
+
+/* Admin menu icons are plain (black in light mode, white in dark), not green */
+html:root:root:root:root:root body #profilePanel .lv-pp-fa,html:root:root:root:root:root body #profilePanel .lv-pp-row i,html:root:root:root:root:root body #profilePanel .lv-pp-fa::before{color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
+/* comments icon on a product: just the number, no dots inside the bubble */
+html:root:root:root:root:root body #app .lv-cbubble .fa-comment-dots::before{content:"\f075"!important}
+html:root:root:root:root:root body #app .lv-cbubble .fa-comment-dots{font-weight:900}
+/* product pages: switching to another product never flashes or zooms */
+html:root:root:root:root:root body #app .product-detail-card .product-gallery-slide img{animation:none!important;transition:none!important;transform:none!important}
+html:root:root:root:root:root body #app .product-detail-card,html:root:root:root:root:root body #app .product-detail-media{animation:none!important}
