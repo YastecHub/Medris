@@ -88,8 +88,8 @@ function paintBrowsePaged(grid, firstRows, loadMore, hasMore, generation) {
   sentinel.style.cssText = "grid-column:1/-1;height:1px";
   grid.appendChild(sentinel);
   let loading = false;
-  const io = new IntersectionObserver(async (entries) => {
-    if (loading || !entries.some((e) => e.isIntersecting)) return;
+  const pump = async () => {
+    if (loading) return;
     if (!sentinel.isConnected || generation !== homeFilterGeneration) { io.disconnect(); return; }
     loading = true;
     let next = [];
@@ -99,7 +99,12 @@ function paintBrowsePaged(grid, firstRows, loadMore, hasMore, generation) {
     if (next.length) sentinel.insertAdjacentHTML("beforebegin", next.map(productCardHtml).join(""));
     if (!hasMore()) { io.disconnect(); sentinel.remove(); return; }
     io.unobserve(sentinel); io.observe(sentinel);
-  }, { rootMargin: "700px 900px" });
+  };
+  const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) pump(); }, { rootMargin: "700px 900px" });
+  // When the products slide sideways, the end is found from the scroll position itself, so more are added before you ever reach it
+  const nearEnd = () => { if (grid.scrollWidth > grid.clientWidth + 4 && grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1400) pump(); };
+  grid.addEventListener("scroll", nearEnd, { passive: true });
+  setTimeout(nearEnd, 400);
   browseGridObserver = io;
   io.observe(sentinel);
 }
@@ -150,10 +155,20 @@ async function filterHomeProducts() {
   if (plain && index) {
     const order = index.filter((x) => !!x.is_service === wantService).map((x) => x.id);
     let offset = 0;
-    // Never a dead end: once every product has been shown, the order is reshuffled and it carries on from the top.
-    const endless = order.length >= BROWSE_GRID_PAGE * 2;
+    // Never a dead end, and never the same order twice: every product is in a fresh random order each time the page is drawn,
+    // and once every product has been shown the whole list is shuffled again and it carries on, so every product gets seen.
+    const endless = order.length >= 4;
+    const page = Math.min(BROWSE_GRID_PAGE, order.length);
     const reshuffle = () => { for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } };
-    const loadMore = async () => { if (endless && offset >= order.length) { reshuffle(); offset = 0; } const ids = order.slice(offset, offset + BROWSE_GRID_PAGE); offset += ids.length; return fetchProductsByIds(ids); };
+    reshuffle();
+    const loadMore = async () => {
+      const ids = [];
+      while (ids.length < page) {
+        if (offset >= order.length) { if (!endless) break; const last = order.slice(-3); reshuffle(); if (order.length > 6 && last.includes(order[0])) order.push(order.shift()); offset = 0; }
+        const id = order[offset++]; if (!ids.includes(id)) ids.push(id);
+      }
+      return fetchProductsByIds(ids);
+    };
     const first = await loadMore();
     if (generation !== homeFilterGeneration || !byId("productGrid")) return;
     if (!first.length) { grid.innerHTML = `<div class="empty-state">No ${homeListingTab} match these filters.</div>`; return; }

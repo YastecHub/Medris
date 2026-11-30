@@ -9689,7 +9689,7 @@ window.lvNoImageHtml = function (seed) {
       }, 120);
     }, { passive: true });
   }
-  function run() { try { document.querySelectorAll("#app .trending-scroll, #app #productGrid.levro-product-grid-square").forEach(loopOne); } catch (_) {} }
+  function run() { try { document.querySelectorAll("#app .trending-scroll").forEach(loopOne); } catch (_) {} }
   var raf = 0;
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
 })();
