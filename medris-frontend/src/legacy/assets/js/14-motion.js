@@ -9716,3 +9716,73 @@ window.lvNoImageHtml = function (seed) {
   var raf = 0;
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ===== Product page: the order part is a list of rows (like the add-product form); each row opens on its own page ===== */
+(function () {
+  "use strict";
+  var E = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var $ = function (id) { return document.getElementById(id); };
+  function method() { var r = document.querySelector('input[name="buyDeliveryMethod"]:checked'); return r ? r.value : "delivery"; }
+  function summaries() {
+    var q = $("buyQty"), a = $("buyAddress"), n = $("buyNote"), m = method();
+    var set = function (k, txt, req) { var el = document.querySelector('[data-pdrow="' + k + '"] .pd-r-v'); if (!el) return; el.textContent = txt; el.classList.toggle("req", !!req); };
+    if (q) set("qty", q.value || "1", false);
+    var lab = document.querySelector('input[name="buyDeliveryMethod"]:checked'); var l = lab && lab.parentElement ? lab.parentElement.textContent.replace(/\s+/g, " ").trim() : "";
+    set("how", l || (m === "pickup" ? "Pickup" : "Delivery"), false);
+    if (m === "pickup") set("addr", "Not needed for pickup", false);
+    else { var v = a ? a.value.trim() : ""; set("addr", v || "Required", !v); }
+    if (n) set("note", n.value.trim() || "Optional", false);
+  }
+  function openPage(title, sub, nodes) {
+    if ($("lvCartPage")) return;
+    var page = document.createElement("div"); page.id = "lvCartPage"; page.className = "lv-cart-page"; page.setAttribute("role", "dialog");
+    page.innerHTML = '<div class="lv-cart-page-head"><button type="button" class="lv-cart-page-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h2>' + E(title) + '</h2></div><p class="lv-cart-page-sub">' + E(sub) + '</p><div class="lv-cart-page-body"></div><div class="lv-cart-page-foot"><button type="button" class="cart-checkout lv-cart-page-save">Save</button></div>';
+    document.body.appendChild(page); document.body.classList.add("lv-cart-page-open");
+    var body = page.querySelector(".lv-cart-page-body"), homes = nodes.map(function (n) { return [n, n.parentNode, n.nextSibling]; });
+    nodes.forEach(function (n) { body.appendChild(n); });
+    var close = function () { homes.forEach(function (h) { h[1].insertBefore(h[0], h[2] && h[2].parentNode === h[1] ? h[2] : null); }); page.remove(); document.body.classList.remove("lv-cart-page-open"); summaries(); try { window.updateBuyTotalPreview && 0; } catch (_) {} };
+    page.querySelector(".lv-cart-page-back").addEventListener("click", close);
+    page.querySelector(".lv-cart-page-save").addEventListener("click", close);
+    window.__lvPdClose = close;
+  }
+  function row(k, label, v) { return '<button type="button" class="pd-r" data-pdrow="' + k + '"><b>' + E(label) + '</b><span class="pd-r-v">' + E(v) + '</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>'; }
+  function build(card) {
+    if (card.getAttribute("data-pdrows")) return;
+    var btn = card.querySelector(".pd-place-order"); if (!btn || !$("buyQty") && !card.querySelector(".pd-qty-row")) return;
+    card.setAttribute("data-pdrows", "1");
+    var isSvc = /Book Now/i.test(btn.textContent);
+    var qtyBox = card.querySelector(".pd-qty-box"), dm = card.querySelector(".delivery-method-row"), df = card.querySelector("#buyDeliveryFields"),
+        pay = card.querySelector(".pd-pay-notice"), note = card.querySelector(".pd-note-box"), step = card.querySelector(".pd-step-title"), qrow = card.querySelector(".pd-qty-row");
+    var bd = $("buyPriceBreakdown"), actions = card.querySelector(".pd-buy-actions");
+    var store = document.createElement("div"); store.hidden = true; store.className = "pd-store";
+    var qtyNodes = qtyBox ? [qtyBox] : [], howNodes = [dm].filter(Boolean), addrNodes = [df].filter(Boolean), noteNodes = [note].filter(Boolean);
+    if (pay) howNodes.push(pay);
+    // the price breakdown stays on the page, under the rows
+    var summ = document.createElement("div"); summ.className = "pd-summary";
+    summ.innerHTML = '<div class="pd-sec">Summary</div>';
+    if (bd) summ.appendChild(bd);
+    var tot = card.querySelector(".pd-total-box"); if (tot) summ.insertBefore(tot, bd || null);
+    var rows = document.createElement("div"); rows.className = "pd-rows";
+    rows.innerHTML = '<div class="pd-sec">Your order</div>' + (qtyBox ? row("qty", isSvc ? "How many" : "Quantity", "1") : "") + (dm ? row("how", "How do you want it?", "Delivery") : "") + (df ? row("addr", "Delivery address", "Required") : "") + (note ? row("note", "Note for the vendor", "Optional") : "");
+    [qtyNodes, howNodes, addrNodes, noteNodes].forEach(function (a) { a.forEach(function (n) { store.appendChild(n); }); });
+    if (step) step.remove();
+    var anchor = qrow || actions; anchor.parentNode.insertBefore(rows, anchor); if (qrow) qrow.style.display = "none";
+    anchor.parentNode.insertBefore(store, anchor); anchor.parentNode.insertBefore(summ, actions);
+    rows.addEventListener("click", function (e) {
+      var b = e.target.closest(".pd-r"); if (!b) return; var k = b.getAttribute("data-pdrow");
+      var map = { qty: ["Quantity", qtyNodes], how: ["How do you want it?", howNodes], addr: ["Delivery address", addrNodes.concat(howNodes.length ? [] : [])], note: ["Note for the vendor", noteNodes] };
+      if (k === "addr" && method() === "pickup") { openPage("How do you want it?", "", howNodes); return; }
+      var m = map[k]; var nm = (document.querySelector(".product-detail-title") || {}).textContent || "";
+      openPage(m[0], nm.replace(/\s+/g, " ").trim(), k === "addr" ? howNodes.concat(addrNodes) : m[1]);
+    });
+    // Place order first checks the required parts and opens the first one still missing
+    btn.addEventListener("click", function (e) {
+      if (method() === "pickup") return; var a = $("buyAddress");
+      if (a && !a.value.trim()) { e.stopImmediatePropagation(); e.preventDefault(); var r = rows.querySelector('[data-pdrow="addr"]'); if (r) r.click(); }
+    }, true);
+    summaries();
+  }
+  function run() { try { document.querySelectorAll("#app .card").forEach(function (c) { if (c.querySelector(".pd-place-order")) build(c); }); } catch (_) {} }
+  var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
+  ["input", "change"].forEach(function (ev) { document.addEventListener(ev, function () { summaries(); }, true); });
+})();
