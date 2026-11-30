@@ -10377,3 +10377,10 @@ html:root:root:root:root:root:root:root body .lv-cart-page .lv-cart-same input{a
 html:root:root:root:root:root:root:root body .lv-cart-page .lv-campus-select,html:root:root:root:root:root:root:root body .lv-cart-page [class*="campus"] button,html:root:root:root:root:root:root:root body .lv-cart-page [class*="campus"] .btn{border-color:color-mix(in srgb,var(--text,#111) 35%,transparent)!important;color:var(--text,#111)!important;background:transparent!important;box-shadow:none!important}
 html:root:root:root:root:root:root:root:root body .lv-cart-page input[type="radio"]{flex:none!important;width:1.35rem!important;height:1.35rem!important;min-width:1.35rem!important;max-width:1.35rem!important;min-height:1.35rem!important;max-height:1.35rem!important;aspect-ratio:1/1!important;transform:none!important}
 html:root:root:root:root:root:root:root:root body .lv-cart-page .delivery-method-row label{justify-content:flex-start!important;width:100%!important;text-align:left!important}
+
+/* ===== Search page: a plain, flat search bar near the top (no backdrop, no arc, no coloured ring) ===== */
+html:root:root:root:root:root body.search-full-page #app{margin-top:0!important;padding-top:0!important}
+html:root:root:root:root:root body #app .search-page-head{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important;margin:0!important;padding:calc(env(safe-area-inset-top,0px) + .25rem) 1rem .1rem!important}
+html:root:root:root:root:root body #app .search-page-input-wrap,html:root:root:root:root:root body #app .search-page-input-wrap:focus-within{box-shadow:none!important;outline:0!important;border:1px solid color-mix(in srgb,var(--text,#111) 14%,transparent)!important;background:color-mix(in srgb,var(--text,#111) 6%,var(--card,#fff))!important}
+html:root:root:root:root:root body #app .search-page-input-wrap input,html:root:root:root:root:root body #app .search-page-input-wrap input:focus{outline:0!important;box-shadow:none!important;border:0!important}
+html:root:root:root:root:root body.search-full-page > header{background:transparent!important;box-shadow:none!important;border:0!important}
