@@ -9375,10 +9375,16 @@ window.lvNoImageHtml = function (seed) {
   }
   function pinTop() {
     var h = document.getElementById("lvHero"); if (!h) return;
-    h.style.marginTop = "0px";
+    // measure only once the top bar floats over the page (until then the page sits lower and the value would be wrong)
+    var hd = document.querySelector("body > header"); if (!hd || getComputedStyle(hd).position !== "fixed") { setTimeout(pinTop, 80); return; }
+    h.style.setProperty("margin-top", "0px", "important");
     var top = h.getBoundingClientRect().top + (window.pageYOffset || 0);
-    h.style.marginTop = (-top) + "px";
+    h.style.removeProperty("margin-top");
+    // kept as a page-wide value, so a freshly drawn carousel spot is already in the right place (nothing jumps when Home is drawn again)
+    document.documentElement.style.setProperty("--lv-hero-pin", (-top) + "px");
+    try { localStorage.setItem("lv-hero-pin", String(-top)); } catch (_) {}
   }
+  try { var sv0 = localStorage.getItem("lv-hero-pin"); if (sv0 && isFinite(Number(sv0))) document.documentElement.style.setProperty("--lv-hero-pin", sv0 + "px"); } catch (_) {}
   try { var pr = 0; new ResizeObserver(function () { if (pr) return; pr = requestAnimationFrame(function () { pr = 0; pinTop(); }); }).observe(document.body); } catch (_) {}
   ["resize", "orientationchange", "pageshow"].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(pinTop, 60); }, { passive: true }); });
   function mount(hero, list) {

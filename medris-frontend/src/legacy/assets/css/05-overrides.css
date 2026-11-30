@@ -10326,3 +10326,14 @@ html:root:root:root:root body #app#app .cart-page .cart-checkout{background:line
 
 /* Delivery pages: the Save button is centred; everything else keeps its natural colours */
 html:root:root:root .lv-cart-page .lv-cart-page-save{display:flex!important;align-items:center;justify-content:center;text-align:center}
+
+/* Leaderboard: the little product pictures at the top right sit below the search bar and cart, not on them */
+html:root:root:root body.lv-lb-top #app .lb-page .lb-hero-people{top:4.6rem!important}
+
+/* the Home carousel spot is pulled up to the top of the screen by a page-wide value, so it never starts in the wrong place */
+html:root:root:root body #app #lvHero{margin-top:var(--lv-hero-pin,0px)!important}
+
+/* Coming back to Home: hidden while it settles, then a soft fade-in (no up-and-down movement) */
+html:root:root body.lv-home-settle #app{opacity:0!important;animation:none!important}
+html:root:root body.lv-home-in #app{animation:lvHomeIn .22s ease-out both!important}
+@keyframes lvHomeIn{from{opacity:0}to{opacity:1}}

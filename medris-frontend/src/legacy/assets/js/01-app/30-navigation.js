@@ -245,6 +245,16 @@ function showCommissionPaywall(owedAmount) {
 async function navigate(view, params = {}, pushHistory = true) {
   if (await levroCommissionGate(view)) return;
   window.__lvNavPush = pushHistory;
+  // Home's full-screen look is switched on at once (not a moment after Home is drawn), so nothing slides when you come back to it
+  try { document.body.classList.toggle("lv-home-hero", view === "home"); if (view === "home") document.body.classList.remove("lv-vd-bar", "lv-vd-cust", "lv-vd-away"); } catch (_) {}
+  // coming back to Home: the page stays hidden for a moment while it settles into place, then fades in, so nothing is seen moving up and down
+  if (view === "home" && currentView !== "home") {
+    try {
+      const bd = document.body; bd.classList.add("lv-home-settle"); bd.classList.remove("lv-home-in");
+      clearTimeout(window.__lvSettleT);
+      window.__lvSettleT = setTimeout(() => { bd.classList.remove("lv-home-settle"); bd.classList.add("lv-home-in"); setTimeout(() => bd.classList.remove("lv-home-in"), 260); }, 650);
+    } catch (_) {}
+  }
   // A delivery place picked on the map only lasts for the cart / product / package page: leaving them puts back the real location.
   if (window.__deliveryPin && !["cart", "productDetail", "packageDetail"].includes(view)) { window.__deliveryPin = null; try { buyerLocation = window.__gpsLoc || null; } catch (_) {} window.__gpsLoc = null; }   // false = a refresh or a back move; the page-change animation reads this
   // every change of page slides: forwards (from the right) to go on, backwards (from the left) to go back; between the bottom

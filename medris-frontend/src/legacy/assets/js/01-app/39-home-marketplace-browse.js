@@ -7,7 +7,7 @@ let sectors = [];
 function homeStartupShellHtml({ offline = false } = {}) {
   const message = offline ? "You are offline. Cached listings will appear when available." : "Loading the latest marketplace listings…";
   return `<section class="levro-home-startup" aria-label="Levromart marketplace">
-    <div class="hero levro-home-hero"></div>
+    <div class="hero levro-home-hero"><section id="lvHero" class="lvh lvh-loading"></section></div>
     <h3 class="section-title"><i class="fa-solid fa-fire"></i> Trending products</h3>
     ${offline ? `<p class="muted" role="status">${message}</p>` : ""}<div class="lv-sk-rows" role="status" aria-label="${message}">${[0, 1, 2].map(() => `<div class="lv-sk-row"><i class="lv-sk-ph"></i><span><b></b><b></b><b></b></span></div>`).join("")}</div>
     <h3 class="section-title" id="browseSection"><i class="fa-solid fa-table-cells-large"></i> Browse everything</h3>
