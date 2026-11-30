@@ -10498,3 +10498,14 @@ html:root:root:root body #app .lv-nf-chips{margin:.2rem 0 .6rem}
 html:root:root:root body #app .lv-nf-chips{display:flex;gap:.6rem;margin:.2rem 0 .6rem}
 .lv-nf-sel{flex:1;display:flex;flex-direction:column;gap:.15rem;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted,#6b7280)}
 .lv-nf-sel select{width:100%;height:2.3rem;border-radius:12px;border:1px solid color-mix(in srgb,var(--text,#111) 18%,transparent);background:transparent;color:var(--text,#111);font:inherit;font-size:.9rem;font-weight:700;text-transform:none;letter-spacing:0;padding:0 .6rem}
+
+/* swiping between products: nothing animates, so the photo never grows and shrinks */
+html:root:root:root body.lv-swiping #app .product-detail-card *,html:root:root:root body.lv-swiping .lv-swipe-peek *{transition:none!important;animation:none!important}
+html:root:root:root body.lv-swiping #app .product-detail-card .product-gallery-slide img{transform:none!important}
+
+/* the shields button in the top bar jiggles now and then so people notice it (even in Calm mode) */
+@keyframes lvShieldJig{0%,82%,100%{transform:rotate(0) scale(1)}86%{transform:rotate(-14deg) scale(1.12)}90%{transform:rotate(12deg) scale(1.12)}94%{transform:rotate(-8deg) scale(1.06)}97%{transform:rotate(5deg)}}
+html:root:root:root body #lvHdrLb:not([hidden]) i,html:root:root:root body #lvHdrLb:not([hidden]) svg,html:root:root:root body #lvCampusBar .lvcb-trophy i{display:inline-block;animation:lvShieldJig 5.5s ease-in-out infinite!important;transform-origin:50% 60%}
+@media (prefers-reduced-motion:reduce){html:root:root:root body #lvHdrLb i,html:root:root:root body #lvHdrLb svg{animation:none!important}}
+/* leaderboard title: no golden badge, just the words */
+html:root:root:root body #app .lb-hero .lb-hero-badge{display:none!important}
