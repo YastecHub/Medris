@@ -10340,3 +10340,13 @@ html:root:root body.lv-home-in #app{animation:lvHomeIn .22s ease-out both!import
 
 /* Shop page: the picture, the name and everything under them sit higher on the banner, so "Latest" shows sooner */
 html:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-avatar-row{margin-top:-2.6rem!important}
+
+/* ===== Campus row: plain text, no pills (the chosen word is darker, the other grey) ===== */
+html:root:root:root:root:root:root body #app#app #lvCampusBar .lvcb-main{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;min-height:0!important;height:auto!important;gap:.3rem!important;border-radius:0!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .lvcb-main .ico{display:none!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .lvcb-main .t b{font-size:.95rem!important;font-weight:700!important;color:var(--text-muted,#51607a)!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .lvcb-main .chev{color:var(--text-muted,#51607a)!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .seg{background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important;padding:0!important;display:flex!important;gap:.9rem!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .seg::before{display:none!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .seg button{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;min-height:0!important;height:auto!important;width:auto!important;font-size:.95rem!important;font-weight:600!important;color:var(--text-muted,#9aa5b8)!important;opacity:.75;border-radius:0!important}
+html:root:root:root:root:root:root body #app#app #lvCampusBar .seg button.on{color:var(--text,#111)!important;font-weight:800!important;opacity:1;border-bottom:0!important}
