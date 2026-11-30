@@ -9838,3 +9838,68 @@ window.lvNoImageHtml = function (seed) {
     g.scrollBy({ left: Math.max(200, g.clientWidth - 40), behavior: "smooth" });
   }, 6500);
 })();
+
+/* ===== Browse everything, Play-Store style: groups by category (columns of 3 that slide sideways), an ad-style carousel between groups,
+   and a category page with every product three in a row ===== */
+(function () {
+  "use strict";
+  var E = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var GROUPS = 12, PER = 12, built = null;
+  function money2(p) { var v = p.discount_price != null ? p.discount_price : p.sale_price; return v == null ? "" : (typeof naira === "function" ? naira(v) : "₦" + v); }
+  function img(p) { var u = p.photos && p.photos[0]; return u ? '<img src="' + E(typeof lvThumb === "function" ? lvThumb(u, 240) : u) + '" alt="" loading="lazy" decoding="async" draggable="false">' : '<span class="pg-noimg"><i class="fa-solid fa-box"></i></span>'; }
+  function tile(p) { return '<button type="button" class="pg-tile" onclick="navigate(\'productDetail\',{productId:\'' + E(p.id) + '\'})"><span class="pg-ic">' + img(p) + '</span><b>' + E(p.name) + '</b><span class="pg-pr">' + money2(p) + '</span></button>'; }
+  function row(p) { return '<button type="button" class="pg-row" onclick="navigate(\'productDetail\',{productId:\'' + E(p.id) + '\'})"><span class="pg-ic">' + img(p) + '</span><span class="pg-tx"><b>' + E(p.name) + '</b><span class="pg-pr">' + money2(p) + '</span></span></button>'; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function catName(id) { var c = (window.__categories || []).filter(function (x) { return String(x.id) === String(id); })[0]; return c ? c.name : "More to explore"; }
+
+  window.lvOpenCategory = async function (catId, title) {
+    if (document.getElementById("lvCartPage")) return;
+    var idx = Array.isArray(window.__homeFullIndex) ? window.__homeFullIndex : (window.__homeBrowseIndex || []);
+    var ids = shuffle(idx.filter(function (x) { return String(x.category_id) === String(catId) && !x.is_service; }).map(function (x) { return String(x.id); }));
+    var page = document.createElement("div"); page.id = "lvCartPage"; page.className = "lv-cart-page pg-page";
+    page.innerHTML = '<div class="lv-cart-page-head"><button type="button" class="lv-cart-page-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h2>' + E(title || catName(catId)) + '</h2></div><div class="pg-grid" id="pgGrid"></div><div class="pg-more" id="pgMore"></div>';
+    document.body.appendChild(page); document.body.classList.add("lv-cart-page-open");
+    page.querySelector(".lv-cart-page-back").onclick = function () { page.remove(); document.body.classList.remove("lv-cart-page-open"); };
+    var grid = page.querySelector("#pgGrid"), more = page.querySelector("#pgMore"), pos = 0, busy = false;
+    async function next() {
+      if (busy || pos >= ids.length) return; busy = true;
+      var take = ids.slice(pos, pos + 30); pos += take.length;
+      try { var rows = await fetchProductsByIds(take); grid.insertAdjacentHTML("beforeend", rows.map(tile).join("")); } catch (_) {}
+      busy = false; if (pos >= ids.length) more.remove();
+    }
+    if (!ids.length) { grid.innerHTML = '<p class="muted">Nothing here yet.</p>'; return; }
+    await next();
+    if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) next(); }, { root: page, rootMargin: "600px" }); io.observe(more); }
+  };
+
+  async function build(grid) {
+    if (grid.getAttribute("data-pg")) return;
+    var idx = Array.isArray(window.__homeBrowseIndex) ? window.__homeBrowseIndex : null;
+    if (!idx || typeof fetchProductsByIds !== "function") return;
+    var tab = typeof homeListingTab !== "undefined" ? homeListingTab : "products";
+    var search = (document.getElementById("searchInput") || {}).value || "";
+    if (tab !== "products" || search.trim()) return;
+    var by = {}; idx.forEach(function (x) { if (x.is_service || !x.category_id) return; (by[x.category_id] = by[x.category_id] || []).push(String(x.id)); });
+    var cats = Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length; }).slice(0, 28);
+    cats = shuffle(cats).slice(0, GROUPS);
+    if (cats.length < 2) return;
+    grid.setAttribute("data-pg", "1");
+    var want = []; var pick = {};
+    cats.forEach(function (c) { pick[c] = shuffle(by[c].slice()).slice(0, PER); want = want.concat(pick[c]); });
+    var rows = await fetchProductsByIds(want), byId = {}; rows.forEach(function (r) { byId[String(r.id)] = r; });
+    var html = "", ads = 0;
+    cats.forEach(function (c, gi) {
+      var items = pick[c].map(function (i) { return byId[i]; }).filter(Boolean); if (items.length < 3) return;
+      var cols = ""; for (var i = 0; i < items.length; i += 3) cols += '<div class="pg-col">' + items.slice(i, i + 3).map(row).join("") + "</div>";
+      html += '<section class="pg-grp"><div class="pg-hd"><h3>' + E(catName(c)) + '</h3><button type="button" class="pg-arr" aria-label="See everything in ' + E(catName(c)) + '" onclick="lvOpenCategory(\'' + E(c) + '\',this.dataset.t)" data-t="' + E(catName(c)) + '"><i class="fa-solid fa-arrow-right"></i></button></div><div class="pg-strip">' + cols + "</div></section>";
+      if ((gi === 1 || gi === 5 || gi === 9) && ads < 3) {
+        var p = items[0], v = p.vendor || {}; ads++;
+        html += '<section class="pg-ad"><div class="pg-ad-card" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')" onclick="navigate(\'storefront\',{vendorId:\'' + E(v.id || p.vendor_id) + '\'})"><span class="pg-ad-tag">Popular shop</span><b>' + E(v.business_name || p.name) + '</b></div><div class="pg-ad-bar"><span>' + E(v.business_name || "") + '</span><button type="button" onclick="navigate(\'storefront\',{vendorId:\'' + E(v.id || p.vendor_id) + '\'})">View shop</button></div></section>';
+      }
+    });
+    var host = document.createElement("div"); host.className = "pg-wrap"; host.innerHTML = html;
+    grid.style.display = "none"; grid.parentNode.insertBefore(host, grid);
+  }
+  function run() { try { var g = document.querySelector("#app #productGrid"); if (g) build(g); } catch (_) {} }
+  var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
+})();
