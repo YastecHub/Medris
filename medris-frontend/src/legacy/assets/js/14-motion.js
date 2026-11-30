@@ -9906,13 +9906,13 @@ window.lvNoImageHtml = function (seed) {
   async function reviewCard(box) {
     try {
       if (!box || typeof session === "undefined" || !session || !session.user) return;
-      var o = await sb.from("orders").select("id,created_at,vendor:vendors(business_name,logo_url)").eq("buyer_id", session.user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(6);
+      var o = await sb.from("orders").select("id,created_at,vendor:vendors(business_name,logo_url),order_items(product:products(name,photos))").eq("buyer_id", session.user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(6);
       var list = (o && o.data) || []; if (!list.length) return;
       var r = await sb.from("reviews").select("order_id").eq("buyer_id", session.user.id).in("order_id", list.map(function (x) { return x.id; }));
       var done = {}; ((r && r.data) || []).forEach(function (x) { done[String(x.order_id)] = 1; });
       var pend = list.filter(function (x) { return !done[String(x.id)]; })[0]; if (!pend) return;
-      var v = pend.vendor || {}, go = "navigate('leaveReview',{orderId:'" + E(pend.id) + "'})";
-      box.innerHTML = '<h3>Tell us what you think</h3><div class="pg-rv-top"><span class="pg-ic">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : '<i class="fa-solid fa-store"></i>') + '</span><span class="pg-tx"><b>' + E(v.business_name || "Your recent order") + '</b><span class="pg-pr">Your recent order</span></span></div><div class="pg-stars" onclick="' + go + '"><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></div><button type="button" class="pg-rv-btn" onclick="' + go + '">Write a review</button>';
+      var v = pend.vendor || {}, it = ((pend.order_items || [])[0] || {}).product || null, go = "navigate('leaveReview',{orderId:'" + E(pend.id) + "'})";
+      box.innerHTML = '<h3>Tell us what you think</h3><div class="pg-rv-top"><span class="pg-ic">' + (it && it.photos && it.photos[0] ? '<img src="' + E(it.photos[0]) + '" alt="" draggable="false">' : (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : '<i class="fa-solid fa-store"></i>')) + '</span><span class="pg-tx"><b>' + E((it && it.name) || v.business_name || "Your recent order") + '</b><span class="pg-pr">' + E(v.business_name || "Your recent order") + '</span></span></div><div class="pg-stars" onclick="' + go + '"><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></div><button type="button" class="pg-rv-btn" onclick="' + go + '">Write a review</button>';
       box.hidden = false;
     } catch (_) {}
   }
