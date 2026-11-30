@@ -85,7 +85,10 @@ function paintBrowsePaged(grid, firstRows, loadMore, hasMore, generation) {
   if (!hasMore()) return;
   const sentinel = document.createElement("div");
   sentinel.className = "browse-sentinel";
-  sentinel.style.cssText = "grid-column:1/-1;height:1px";
+  // When the products slide sideways the marker must not take a place in the grid (it pushed one column down and back up);
+  // there the end is found from the scroll position instead.
+  const horiz = () => { try { return getComputedStyle(grid).gridAutoFlow.indexOf("column") >= 0; } catch (_) { return false; } };
+  sentinel.style.cssText = horiz() ? "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;visibility:hidden" : "grid-column:1/-1;height:1px";
   grid.appendChild(sentinel);
   let loading = false;
   const pump = async () => {
@@ -98,7 +101,7 @@ function paintBrowsePaged(grid, firstRows, loadMore, hasMore, generation) {
     if (!sentinel.isConnected || generation !== homeFilterGeneration) { io.disconnect(); return; }
     if (next.length) sentinel.insertAdjacentHTML("beforebegin", next.map(productCardHtml).join(""));
     if (!hasMore()) { io.disconnect(); sentinel.remove(); return; }
-    io.unobserve(sentinel); io.observe(sentinel);
+    if (!horiz()) { io.unobserve(sentinel); io.observe(sentinel); }
   };
   const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) pump(); }, { rootMargin: "700px 900px" });
   // When the products slide sideways, the end is found from the scroll position itself, so more are added before you ever reach it
@@ -106,7 +109,7 @@ function paintBrowsePaged(grid, firstRows, loadMore, hasMore, generation) {
   grid.addEventListener("scroll", nearEnd, { passive: true });
   setTimeout(nearEnd, 400);
   browseGridObserver = io;
-  io.observe(sentinel);
+  if (!horiz()) io.observe(sentinel);
 }
 async function filterHomeProducts() {
   const generation = ++homeFilterGeneration;
