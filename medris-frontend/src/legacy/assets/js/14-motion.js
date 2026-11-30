@@ -9897,8 +9897,24 @@ window.lvNoImageHtml = function (seed) {
         html += '<section class="pg-ad"><div class="pg-ad-card" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')" onclick="navigate(\'storefront\',{vendorId:\'' + E(v.id || p.vendor_id) + '\'})"><span class="pg-ad-tag">Popular shop</span><b>' + E(v.business_name || p.name) + '</b></div><div class="pg-ad-bar"><span>' + E(v.business_name || "") + '</span><button type="button" onclick="navigate(\'storefront\',{vendorId:\'' + E(v.id || p.vendor_id) + '\'})">View shop</button></div></section>';
       }
     });
+    html += '<section class="pg-review" id="pgReview" hidden></section>';
     var host = document.createElement("div"); host.className = "pg-wrap"; host.innerHTML = html;
     grid.style.display = "none"; grid.parentNode.insertBefore(host, grid);
+    reviewCard(host.querySelector("#pgReview"));
+  }
+  // the page ends with "Tell us what you think": a finished order that has not been reviewed yet
+  async function reviewCard(box) {
+    try {
+      if (!box || typeof session === "undefined" || !session || !session.user) return;
+      var o = await sb.from("orders").select("id,created_at,vendor:vendors(business_name,logo_url)").eq("buyer_id", session.user.id).eq("status", "completed").order("created_at", { ascending: false }).limit(6);
+      var list = (o && o.data) || []; if (!list.length) return;
+      var r = await sb.from("reviews").select("order_id").eq("buyer_id", session.user.id).in("order_id", list.map(function (x) { return x.id; }));
+      var done = {}; ((r && r.data) || []).forEach(function (x) { done[String(x.order_id)] = 1; });
+      var pend = list.filter(function (x) { return !done[String(x.id)]; })[0]; if (!pend) return;
+      var v = pend.vendor || {}, go = "navigate('leaveReview',{orderId:'" + E(pend.id) + "'})";
+      box.innerHTML = '<h3>Tell us what you think</h3><div class="pg-rv-top"><span class="pg-ic">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : '<i class="fa-solid fa-store"></i>') + '</span><span class="pg-tx"><b>' + E(v.business_name || "Your recent order") + '</b><span class="pg-pr">Your recent order</span></span></div><div class="pg-stars" onclick="' + go + '"><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i></div><button type="button" class="pg-rv-btn" onclick="' + go + '">Write a review</button>';
+      box.hidden = false;
+    } catch (_) {}
   }
   function run() { try { var g = document.querySelector("#app #productGrid"); if (g) build(g); } catch (_) {} }
   var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
