@@ -10268,16 +10268,8 @@ html:root:root:root:root:root body .lvw-card.lvw3.lvw-top .lvw-strip *{color:var
 /* Place order: teal-to-blue like the other main buttons */
 html:root:root:root:root body #app#app .btn.pd-place-order{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(10,120,200,.3)!important}
 
-/* The delivery page: every green is the teal-to-blue now */
-.lv-cart-page{--primary:#0a9bd0;--primary-dark:#2556e8;--green:#0a9bd0}
-html:root:root:root .lv-cart-page .df-map-btn{color:#0a8fb8!important;border-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 9%,transparent)!important}
-html:root:root:root .lv-cart-page .delivery-fee-line strong,html:root:root:root .lv-cart-page .delivery-fee-line a,html:root:root:root .lv-cart-page a{color:#0a8fb8!important}
-html:root:root:root .lv-cart-page .delivery-fee-line i{color:#0a8fb8!important}
-html:root:root:root .lv-cart-page input[type="radio"]{accent-color:#0a9bd0}
-html:root:root:root .lv-cart-page .delivery-method-row label:has(input:checked){border-color:#0a9bd0!important;background:color-mix(in srgb,#0a9bd0 9%,transparent)!important}
-html:root:root:root .lv-cart-page input[type="text"]:focus,html:root:root:root .lv-cart-page input:focus{border-color:#0a9bd0!important;box-shadow:0 0 0 3px color-mix(in srgb,#0a9bd0 22%,transparent)!important}
 .lv-cart-same{display:flex;align-items:center;gap:.6rem;margin:.9rem 0 0;font-weight:700;font-size:.95rem;cursor:pointer}
-.lv-cart-same input{width:1.15rem;height:1.15rem;accent-color:#0a9bd0;margin:0}
+.lv-cart-same input{width:1.15rem;height:1.15rem;accent-color:#16a34a;margin:0}
 
 /* ===== The shop owner's own account page: same flat, blended look as the buyer's, with no wallet ===== */
 html:root:root body #app .vendor-profile-header-card:not(.lv-profile-hero) .vendor-profile-header-cover{border-radius:0!important;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%)}
@@ -10331,3 +10323,6 @@ html:root:root:root:root body #app#app .cart-page .cart-item-price small{color:v
 /* the per-item bin button stays red, and the shop Checkout button stays the green it was */
 html:root:root:root:root body #app#app .cart-page .cart-remove,html:root:root:root:root body #app#app .cart-page .cart-remove i{color:#e5484d!important;-webkit-text-fill-color:#e5484d!important}
 html:root:root:root:root body #app#app .cart-page .cart-checkout{background:linear-gradient(135deg,#16a34a,#15803d)!important;box-shadow:0 6px 16px rgba(22,163,74,.3)!important;color:#fff!important}
+
+/* Delivery pages: the Save button is centred; everything else keeps its natural colours */
+html:root:root:root .lv-cart-page .lv-cart-page-save{display:flex!important;align-items:center;justify-content:center;text-align:center}
