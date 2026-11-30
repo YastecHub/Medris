@@ -3163,7 +3163,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Wallet colours: a small palette button next to the "Wallet" label; the choice is remembered on this phone ===== */
 (function () {
   "use strict";
-  var THEMES = ["", "green", "violet", "ocean", "sunset", "rose", "midnight"];
+  var THEMES = ["", "green", "ocean", "sunset", "rose", "midnight"];
   var KEY = "lv-wallet-theme";
   function read() {
     try { var v = localStorage.getItem(KEY); if (v !== null) return v; } catch (_) {}
