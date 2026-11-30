@@ -9379,7 +9379,7 @@ window.lvNoImageHtml = function (seed) {
   }
   try { new MutationObserver(function () { var h = document.getElementById("lvHero"); if (h) adaptTags(h); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (_) {}
   var followed = null;
-  function paintFollow(btn, on) { btn.textContent = on ? "\u2713 Following" : "+ Follow"; btn.classList.toggle("on", !!on); }
+  function paintFollow(btn, on) { btn.textContent = on ? "Following" : "+ Follow"; btn.classList.toggle("on", !!on); }
   function follow(btn) {
     if (typeof session === "undefined" || !session) { try { showLogin(); } catch (_) {} return; }
     var id = btn.dataset.follow;
