@@ -9609,10 +9609,12 @@ window.lvNoImageHtml = function (seed) {
   function pinProduct() {
     var card = document.querySelector("#app .product-detail-card"), md = card && card.querySelector(".product-detail-media");
     var gal = md && md.querySelector(".product-gallery"); if (!gal) return null;
-    var kids = [md].concat([].slice.call(md.querySelectorAll(".product-gallery,.product-gallery-stage,.product-gallery-track,.product-gallery-slide,.product-gallery-slide img")));
+    // only the big photo is stretched up and faded; the small variety pictures under it stay fully visible
+    var kids = [].slice.call(md.querySelectorAll(".product-gallery-stage,.product-gallery-track,.product-gallery-slide,.product-gallery-slide img"));
+    var stage = md.querySelector(".product-gallery-stage") || md;
     var undo = function () { ["margin-top", "margin-left", "width"].forEach(function (k) { md.style.removeProperty(k); }); kids.forEach(function (k) { k.style.removeProperty("height"); }); };
     undo();
-    var r = md.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0), nat = r.height;
+    var r = stage.getBoundingClientRect(), top = r.top + (window.pageYOffset || 0), nat = r.height;
     if (top > 140 || nat < 120) return null;
     md.style.setProperty("margin-top", (-top) + "px", "important");
     md.style.setProperty("margin-left", (-layoutLeft(md)) + "px", "important");

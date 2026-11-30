@@ -10350,3 +10350,9 @@ html:root:root:root:root:root:root body #app#app #lvCampusBar .seg{background:tr
 html:root:root:root:root:root:root body #app#app #lvCampusBar .seg::before{display:none!important}
 html:root:root:root:root:root:root body #app#app #lvCampusBar .seg button{background:transparent!important;border:0!important;box-shadow:none!important;padding:.2rem 0!important;min-height:0!important;height:auto!important;width:auto!important;font-size:.95rem!important;font-weight:600!important;color:var(--text-muted,#9aa5b8)!important;opacity:.75;border-radius:0!important}
 html:root:root:root:root:root:root body #app#app #lvCampusBar .seg button.on{color:var(--text,#111)!important;font-weight:800!important;opacity:1;border-bottom:0!important}
+
+/* Product page: the fade is on the big photo only, so the variety pictures below it stay clearly visible */
+html:root:root:root:root body.lv-pd-top #app .product-detail-card>.product-detail-media{-webkit-mask-image:none!important;mask-image:none!important;margin-bottom:0!important}
+html:root:root:root:root body.lv-pd-top #app .product-detail-card .product-gallery-stage{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.6) 88%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.6) 88%,transparent 100%)}
+html:root:root:root:root body.lv-pd-top #app .product-detail-card .product-gallery-thumbs{position:relative;z-index:2;margin-top:-1.4rem;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important}
+html:root:root:root:root body.lv-pd-top #app .product-detail-card .product-gallery-thumb{opacity:1!important}
