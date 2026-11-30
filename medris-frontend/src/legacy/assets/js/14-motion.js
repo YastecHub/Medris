@@ -9651,6 +9651,8 @@ window.lvNoImageHtml = function (seed) {
   }
   // a product page: the photo runs from the very top of the screen and fades into the page; heart, comments and share move into the top bar
   function pinProduct() {
+    // while a swipe from one product to the next is running, the photo keeps its size (it must not grow and shrink back)
+    if (document.body.classList.contains("lv-swiping")) { var keep = document.querySelector("#app .product-detail-card"); return keep && keep.querySelector(".product-detail-media") && document.body.classList.contains("lv-pd-top") ? keep : null; }
     var card = document.querySelector("#app .product-detail-card"), md = card && card.querySelector(".product-detail-media");
     var gal = md && md.querySelector(".product-gallery"); if (!gal) return null;
     // only the big photo is stretched up and faded; the small variety pictures under it stay fully visible

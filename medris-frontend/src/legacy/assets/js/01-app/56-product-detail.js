@@ -998,7 +998,7 @@ window.__lvHoldHeight = function (el) {
       const a2 = pv && pv.el.animate ? pv.el.animate([{ transform: `translate3d(${fromP}px,0,0)` }, { transform: "translate3d(0,0,0)" }], { duration: D, easing: E, fill: "forwards" }) : null;
       // 3. meanwhile the real page is built behind them
       let ok = true;
-      window.__lvSwipeNav = true;
+      window.__lvSwipeNav = true; document.body.classList.add("lv-swiping");
       try { await navigate("productDetail", { productId: id }); } catch (_) { ok = false; }
       ok = ok && await waitForProduct(id);
       window.__lvSwipeNav = false;
@@ -1028,7 +1028,7 @@ window.__lvHoldHeight = function (el) {
         snap.remove(); now.style.willChange = ""; now.style.transform = ""; now.style.opacity = "";
       }
     } finally {
-      busy = false; window.__lvSwipeNav = false;
+      busy = false; window.__lvSwipeNav = false; document.body.classList.remove("lv-swiping");
       document.querySelectorAll(".lv-swipe-snap").forEach((n) => n.remove());
       if (queued) { const d = queued; queued = 0; goToNeighbour(d, 0); }
     }
