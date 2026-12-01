@@ -10553,3 +10553,25 @@ html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid
 html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid .product-img{border-radius:18px!important;overflow:hidden}
 html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid .product-card-compact-footer ~ *,html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid .product-card-wrap [class*="delivery"]{display:none!important}
 html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .price-breakdown-table,html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .price-breakdown-row,html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .pd-total-box,html:root:root:root:root:root:root:root:root:root body #app#app .card:has(.pd-buy-actions),html:root:root:root:root:root:root:root:root:root body #app#app .card:has(.pd-rows){border-top:0!important;border-bottom:0!important}
+
+/* ===== iPhone app: the see-through status bar means pages must cover what scrolls under the clock ===== */
+/* full-screen sub pages (category page, cart pages): the sticky header carries the safe-area padding, so nothing shows above it */
+html:root:root:root .lv-cart-page{padding-top:0!important}
+html:root:root:root .lv-cart-page .lv-cart-page-head{position:sticky;top:0;z-index:5;background:var(--bg,#f5f7fa);padding-top:max(.8rem,env(safe-area-inset-top,0px));padding-bottom:.5rem;margin-bottom:0}
+/* normal pages: a soft fade right under the clock instead of text being cut by it */
+@supports (-webkit-touch-callout: none) { @media (display-mode: standalone) {
+  html:root:root:root body:not(.lv-home-hero):not(.lv-store-top):not(.lv-wallet-top):not(.lv-lb-top):not(.lv-pd-top)::before{height:calc(env(safe-area-inset-top,0px) + 18px)!important;background:linear-gradient(180deg,var(--system-bar-shade,#f5f7fa) calc(100% - 18px),transparent)!important}
+} }
+/* Browse columns and category tiles: pictures always fill their square, and a tapped row never turns into a grey block */
+html:root:root:root body .pg-ic{position:relative;display:block!important}
+html:root:root:root body .pg-ic img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+html:root:root:root body .pg-row,html:root:root:root body .pg-tile,html:root:root:root body .pg-arr{-webkit-tap-highlight-color:transparent;outline:none!important}
+html:root:root:root body .pg-row:hover,html:root:root:root body .pg-row:active,html:root:root:root body .pg-row:focus,html:root:root:root body .pg-row:focus-visible,html:root:root:root body .pg-tile:hover,html:root:root:root body .pg-tile:active,html:root:root:root body .pg-tile:focus,html:root:root:root body .pg-tile:focus-visible{background:transparent!important;box-shadow:none!important}
+/* search page: no big empty band on top, no floating button over the suggestions, suggestions three in a row */
+html:root:root:root body:has(.search-page){padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
+html:root:root:root:root body #app .search-page,html:root:root:root:root body #app .search-page .search-page-head{padding-top:0!important;margin-top:0!important}
+html:root:root:root body:has(.search-page) .lv-mapfab{display:none!important}
+html:root:root:root:root body #searchPageResults .search-page-section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem .7rem}
+html:root:root:root:root body #searchPageResults .search-page-section>:not(.search-result-row[data-product-id]){grid-column:1/-1}
+html:root:root:root:root body #searchPageResults .search-result-row[data-product-id] .sr-side{display:block!important;width:100%;text-align:left!important;margin:0!important}
+html:root:root:root:root body #searchPageResults .search-result-row[data-product-id] .sr-price{font-size:.84rem!important;font-weight:500!important;color:var(--text-muted,#6b7280)!important;text-align:left!important;position:static!important}
