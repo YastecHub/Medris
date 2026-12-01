@@ -272,7 +272,15 @@
     }
     var first = await page();
     if (!first) { sec.remove(); return; }
-    infinite(sec, page);
+    // a sideways row (like the shelves on Home): more products arrive when you slide near its end, never all at once
+    var busy = false, done = false;
+    async function more() {
+      if (busy || done) return;
+      busy = true;
+      try { if (!(await page())) done = true; } catch (_) { done = true; }
+      busy = false;
+    }
+    grid.addEventListener("scroll", function () { if (grid.scrollLeft + grid.clientWidth > grid.scrollWidth - 480) more(); }, { passive: true });
   }
 
   function scan() {
