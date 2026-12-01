@@ -10528,3 +10528,28 @@ html:root:root:root:root:root body #app#app #postEquipmentRequestBtn,html:root:r
     background: linear-gradient(rgba(0, 0, 0, .34), rgba(0, 0, 0, 0));
   }
 } }
+
+/* ===== Product page: laid out smoothly (space, not lines) + "You may also like" as a sideways row ===== */
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > p,
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > .pd-condition,
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > .pd-about,
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-stats,
+html:root:root:root:root:root:root:root:root:root body #app#app .pd-rows .pd-r,
+html:root:root:root:root:root:root:root:root:root body #app#app .pd-total-box,
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .price-breakdown-table,
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .price-breakdown-row.price-breakdown-total,
+html:root:root:root:root:root:root:root:root:root body #app#app .card.product-reviews-card,
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-page > .card:has(.pd-buy-actions),
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related{border-top:0!important;border-bottom:0!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > .pd-about{padding-top:.9rem!important;padding-bottom:.9rem!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > .pd-condition{padding-top:.8rem!important;padding-bottom:.8rem!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .card.product-reviews-card{margin-top:1.6rem!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related{margin-top:2rem!important;padding-top:0!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-title{font-size:1.15rem;margin:0 0 .9rem!important;padding:0 1rem}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid{display:flex!important;flex-wrap:nowrap!important;gap:.9rem!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 1rem 1rem!important;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;grid-template-columns:none!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid::-webkit-scrollbar{display:none}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid > .product-card-wrap{flex:0 0 9.6rem!important;width:9.6rem!important;max-width:9.6rem!important;margin:0!important;scroll-snap-align:start}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid > .product-card-wrap > .card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid .product-img{border-radius:18px!important;overflow:hidden}
+html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid .product-card-compact-footer ~ *,html:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid .product-card-wrap [class*="delivery"]{display:none!important}
+html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .price-breakdown-table,html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .price-breakdown-row,html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .pd-total-box,html:root:root:root:root:root:root:root:root:root body #app#app .card:has(.pd-buy-actions),html:root:root:root:root:root:root:root:root:root body #app#app .card:has(.pd-rows){border-top:0!important;border-bottom:0!important}
