@@ -1734,6 +1734,13 @@ async function setVendorRequestPref(v){
     });
   };
   window.lvMountSV=mountSV;
+  // the page's own button calls this first: sends the verification block, and stops the page from sending if something there is missing
+  window.lvSvSubmitAll=async function(){
+    try{
+      var b=document.querySelector("#app .lv-sv[data-lvsv]"); if(!b||!b.__lvSubmit||!b.querySelector("[data-go]")) return true;
+      var ok=await b.__lvSubmit(); return ok!==false;
+    }catch(_){ return true; }
+  };
   // asked right after a vendor picks their major campus
   window.lvVendorScopeSheet=function(){
     var old=document.getElementById("lvScope"); if(old) old.remove();
@@ -1770,6 +1777,8 @@ async function setVendorRequestPref(v){
     var box=document.createElement("div"); box.className="lv-sv"; box.setAttribute("data-lvsv","1");
     after.insertAdjacentElement("afterend",box);
     var v=V(), row=null, files={id:null,bio:null}, face=null, warmed=false, up_done={}, pend={}, noDocs=false, notStu=!!window.lvSvNotStudent;
+    // on the vendor apply / edit pages there is ONE button for the whole page: it sends this block too, so no second "Submit for review"
+    var merged=!after.closest("#lvSetup"); box.__merged=merged; if(merged) box.classList.add("lv-sv-merged");
     function isPdfUrl(u){ return /\.pdf(\?|$)/i.test(String(u||"")); }
     function notPdf(d){ return d&&!(d.type==="application/pdf"||isPdfUrl(typeof d==="string"?d:d.name)); }
     function fthumb(f,url,label,icon){
@@ -1804,7 +1813,7 @@ async function setVendorRequestPref(v){
        +'<p class="sv-hint'+(noDocs?' hidden':'')+'">Photos or PDF files both work.</p>'
        +'<input type="file" accept="image/*,application/pdf,.pdf" class="hidden" id="svFile">'
        +'<p class="sv-err hidden" id="svErr" role="alert"></p>'
-       +'<button type="button" class="btn go" data-go="1">'+(row?"Resubmit for review":"Submit for review")+'</button>';
+       +'<button type="button" class="btn go" data-go="1"'+(merged?' style="display:none" tabindex="-1" aria-hidden="true"':'')+'>'+(row?"Resubmit for review":"Submit for review")+'</button>';
     }
     function srcOf(slot){ return slot==="face"?face:files[slot]; }
     function upSlot(slot){
@@ -1891,7 +1900,7 @@ async function setVendorRequestPref(v){
     function restoreInputs(k){ setNo(k.n); box.querySelector("#svMatric").value=k.m; box.querySelector("#svFaculty").value=k.f; box.querySelector("#svDept").value=k.d; box.querySelector("#svLevel").value=k.l; }
     function autoSend(){
       try{
-        var g=function(q){return box.querySelector(q);}; if(!g("#svMatric")) return;
+        if(merged) return; var g=function(q){return box.querySelector(q);}; if(!g("#svMatric")) return;
         var nm=g("#svNoMatric").checked, ok=(nm||g("#svMatric").value.trim())&&g("#svFaculty").value.trim()&&g("#svDept").value.trim()&&g("#svLevel").value&&(files.id||(row&&row.id_card_url))&&(files.bio||(row&&row.biodata_url))&&(face||(row&&row.selfie_url));
         var btn=g("[data-go]"); if(ok&&btn&&!btn.disabled) setTimeout(function(){ submit(btn); },350);
       }catch(_){}
@@ -1911,9 +1920,9 @@ async function setVendorRequestPref(v){
       var m=box.querySelector("#svMatric").value.trim(),f=box.querySelector("#svFaculty").value.trim(),d=box.querySelector("#svDept").value.trim(),l=box.querySelector("#svLevel").value;
       var ns=box.querySelector("#svNotStudent").checked; var nm=!ns&&box.querySelector("#svNoMatric").checked; if(nm||ns) m=""; if(ns){ f=""; d=""; l=""; }
       var miss=[],bad=[]; if(!ns&&!nm&&!m){ miss.push("matric number (or tick the box)"); bad.push("#svMatric"); } if(!ns&&!f){ miss.push("faculty"); bad.push("#svFaculty"); } if(!ns&&!d){ miss.push("department"); bad.push("#svDept"); } if(!ns&&!l){ miss.push("level"); bad.push("#svLevel"); }
-      if(miss.length){ ferr("Please add your "+miss.join(", ")+".",bad); return; }
+      if(miss.length){ ferr("Please add your "+miss.join(", ")+".",bad); return false; }
       var hasId=files.id||(row&&row.id_card_url), hasBio=files.bio||(row&&row.biodata_url);
-      if(!ns&&!noDocs&&(!hasId||!hasBio)){ ferr("Please add your "+(!hasId&&!hasBio?"ID card and biodata page":!hasId?"ID card":"biodata page")+" (a photo or a PDF).",[!hasId?'[data-f="id"]':null,!hasBio?'[data-f="bio"]':null].filter(Boolean)); return; }
+      if(!ns&&!noDocs&&(!hasId||!hasBio)){ ferr("Please add your "+(!hasId&&!hasBio?"ID card and biodata page":!hasId?"ID card":"biodata page")+" (a photo or a PDF).",[!hasId?'[data-f="id"]':null,!hasBio?'[data-f="bio"]':null].filter(Boolean)); return false; }
       var old=btn.innerHTML; btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Sending…';
       try{
         var uid=session&&session.user&&session.user.id, base="vendor-logos/verification/"+(v?v.id:uid)+"/", ts=Date.now();
@@ -1931,7 +1940,7 @@ async function setVendorRequestPref(v){
           var up=await sb.from("vendor_student_verification").upsert(rec,{onConflict:"vendor_id"});
           if(up.error) throw up.error;
           row=Object.assign({},rec); files={id:null,bio:null}; face=null; up_done={}; pend={}; try{window.lvDraftClear&&window.lvDraftClear();}catch(_){}
-          toast("Submitted. We'll review your documents shortly.","success"); if(cb) setTimeout(cb,300);
+          if(!merged) toast("Submitted. We'll review your documents shortly.","success"); if(cb) setTimeout(cb,300);
           // quietly read the ID card text so the reviewer can see whether the matric number / name appear on it
           if(false&&window.lvOcrRead&&(idFile||bioFile)){
             window.lvOcrRead([idFile,bioFile].filter(Boolean),m,(typeof profile!=="undefined"&&profile&&profile.name)||"").then(function(o){
@@ -1942,12 +1951,13 @@ async function setVendorRequestPref(v){
         } else {
           localStorage.setItem("lv-sv-pending",JSON.stringify({ns:ns,nm:nm,matric:m,faculty:f,department:d,level:l,idUrl:idUrl,bioUrl:bioUrl,selfieUrl:selfieUrl,faceDistance:fd.face_distance,faceMatch:fd.face_match,faceLiveness:fd.face_liveness}));
           row={matric_number:nm?null:m,matric_pending:nm,not_student:ns,faculty:f,department:d,level:l,id_card_url:idUrl,biodata_url:bioUrl,selfie_url:selfieUrl,face_match:fd.face_match,status:"pending"}; files={id:null,bio:null}; face=null; up_done={}; pend={}; try{window.lvDraftClear&&window.lvDraftClear();}catch(_){}
-          toast("Saved. It will be submitted with your application.","success");
+          if(!merged) toast("Saved. It will be submitted with your application.","success");
         }
         try{ await window.lvSignDocs(row,true); }catch(_){}
-        paint();
-      }catch(err){ btn.disabled=false; btn.innerHTML=old; var em=String((err&&err.message)||""); ferr(/failed to fetch|load failed|network|upload/i.test(em)||!em?"Your connection dropped while uploading. Nothing was lost. Tap Submit again.":em,[]); }
+        paint(); return true;
+      }catch(err){ btn.disabled=false; btn.innerHTML=old; var em=String((err&&err.message)||""); ferr(/failed to fetch|load failed|network|upload/i.test(em)||!em?"Your connection dropped while uploading. Nothing was lost. Tap Submit again.":em,[]); return false; }
     }
+    box.__lvSubmit=function(){ var b=box.querySelector("[data-go]"); return b?submit(b):Promise.resolve(true); };
     load();
   }
 
