@@ -250,7 +250,7 @@ async function renderSearchPageSuggestions(forceWithTerm) {
   // the same already-popular handful of listings owns this slot forever,
   // and everything else never gets a turn at it.
   const { data } = await sb.from("products")
-    .select("id,name,photos,sale_price,discount_price,rental_rate,rental_rate_unit,is_service,listing_type,service_price_unit,category:categories(sector_id),vendor:vendors!inner(id,business_name,logo_url,verification_status,is_active,lat,lng,avg_rating,review_count)")
+    .select("id,name,photos,sale_price,discount_price,rental_rate,rental_rate_unit,is_service,listing_type,service_price_unit,category:categories(name,sector_id),vendor:vendors!inner(id,business_name,logo_url,verification_status,is_active,lat,lng,avg_rating,review_count)")
     .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true)
     .order("view_count", { ascending: false }).limit(60);
   if (!stillCurrent()) return; // typing moved on while this was in flight

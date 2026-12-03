@@ -9983,3 +9983,56 @@ window.lvNoImageHtml = function (seed) {
   function run() { wrap("submitVendorApply"); wrap("submitVendorEditProfile"); }
   run(); setInterval(run, 1500);
 })();
+
+/* ===== Search page: products grouped under their category (Fashion, Beauty, ...), same square tiles, three in a row.
+   Products that arrive later (endless list) are grouped as they come in and added at the bottom, so nothing above
+   what you are looking at moves. ===== */
+(function () {
+  "use strict";
+  var names = {}, asked = {}, busy = false, raf = 0;
+  var E = function (s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function catOf(id) {
+    if (names[id] !== undefined) return names[id];
+    var m = window.__searchResultProducts, p = m && m.get ? m.get(String(id)) : null;
+    var n = p && p.category && p.category.name;
+    if (n) names[id] = String(n);
+    return n ? names[id] : undefined;
+  }
+  function loose(sec) { return [].slice.call(sec.querySelectorAll(":scope > .search-result-row[data-product-id]:not([data-lvcat])")); }
+  function group(sec, rows) {
+    var order = [], by = {};
+    rows.forEach(function (r) {
+      var c = catOf(r.getAttribute("data-product-id")) || "More for you";
+      if (!by[c]) { by[c] = []; order.push(c); }
+      by[c].push(r);
+    });
+    // the first time, the biggest categories come first; later batches keep the order they arrive in
+    if (!sec.querySelector(":scope > .lv-scat-h")) order.sort(function (a, b) { return (a === "More for you") - (b === "More for you") || by[b].length - by[a].length; });
+    var anchor = rows[rows.length - 1].nextSibling, parent = sec;
+    order.forEach(function (c) {
+      var heads = sec.querySelectorAll(":scope > .lv-scat-h"), last = heads[heads.length - 1];
+      var frag = document.createDocumentFragment();
+      // same category as the group right above: carry on under the same heading
+      if (!last || last.getAttribute("data-cat") !== c) {
+        var h = document.createElement("h4"); h.className = "lv-scat-h"; h.setAttribute("data-cat", c); h.innerHTML = E(c);
+        frag.appendChild(h);
+      }
+      by[c].forEach(function (r) { r.setAttribute("data-lvcat", c); frag.appendChild(r); });
+      parent.insertBefore(frag, anchor);
+    });
+  }
+  function run() {
+    if (busy) return;
+    var secs = [].slice.call(document.querySelectorAll("#searchPageResults .search-page-section:not(.sr-skel)")).filter(function (s) { return loose(s).length; });
+    if (!secs.length) return;
+    var need = [];
+    secs.forEach(function (s) { loose(s).forEach(function (r) { var id = r.getAttribute("data-product-id"); if (catOf(id) === undefined && !asked[id]) need.push(id); }); });
+    var done = function () { busy = false; secs.forEach(function (s) { var r = loose(s); if (r.length) group(s, r); }); };
+    if (!need.length || typeof sb === "undefined") return done();
+    busy = true; need.forEach(function (id) { asked[id] = 1; });
+    Promise.resolve(sb.from("products").select("id,category:categories(name)").in("id", need.slice(0, 100))).then(function (r) {
+      ((r && r.data) || []).forEach(function (p) { names[p.id] = (p.category && p.category.name) || null; });
+    }, function () {}).then(done, done);
+  }
+  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { run(); } catch (_) { busy = false; } }); }).observe(document.body, { childList: true, subtree: true });
+})();
