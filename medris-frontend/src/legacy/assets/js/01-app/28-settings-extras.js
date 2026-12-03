@@ -19,10 +19,10 @@ async function resetLevromartPreferences() {
     { title: "Reset preferences", okLabel: "Reset", danger: true }
   );
   if (!confirmed) return;
-  ["medris-theme", "medris-accent", "medris-install-dismissed", "medris-notif-dismissed", "medris-ai-chat-expanded", "medris-levi-fab-size", "medris-levi-visible", "medris-ai-voice", "levromart-font-scale", "levromart-horizontal-browse", "levromart-interface-defaults-v2", "levromart_ai_fab_pos", "levromart_cart_fab_pos", "levromart_ai_panel_pos"].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+  ["medris-theme", "medris-theme-picked", "medris-theme-auto", "medris-accent", "medris-install-dismissed", "medris-notif-dismissed", "medris-ai-chat-expanded", "medris-levi-fab-size", "medris-levi-visible", "medris-ai-voice", "levromart-font-scale", "levromart-horizontal-browse", "levromart-interface-defaults-v2", "levromart_ai_fab_pos", "levromart_cart_fab_pos", "levromart_ai_panel_pos"].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
   currentAccentIndex = DEFAULT_ACCENT_INDEX;
   leviVisible = true;
-  setTheme("light");
+  setTheme(typeof lvSystemTheme === "function" ? lvSystemTheme() : "light", true);
   setAccent(DEFAULT_ACCENT_INDEX);
   applyLeviFabSize();
   applyLevromartFontScale();

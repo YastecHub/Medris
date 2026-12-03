@@ -10651,3 +10651,22 @@ html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .
 /* ===== Search: a heading for each category above its tiles ===== */
 html:root:root:root:root body #searchPageResults .search-page-section > .lv-scat-h{grid-column:1/-1;margin:.9rem 0 -.2rem;font-size:.98rem;font-weight:800;color:var(--text);letter-spacing:-.01em}
 html:root:root:root:root body #searchPageResults .search-page-section > h3 + .lv-scat-h{margin-top:.1rem}
+/* Storefront: the follow button says just "Following" (no tick) */
+html:root:root:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn[aria-pressed="true"] .follow-btn-label::before{content:none!important;display:none!important}
+
+/* Map: layer and locate buttons are neutral grey with white icons
+   (a medium grey in light mode so the white icon stays readable) */
+html:root:root:root:root:root body #app#app .vmpage .vmp-fab,html:root:root:root:root:root body #app#app .vmpage .vmp-fab.lvm-layers,html:root:root:root:root:root body #app#app .vmpage .vmp-locate{background:#6b7280!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:0 2px 8px rgba(15,23,42,.22)!important}
+html:root:root:root:root:root:is([data-theme="dark"],[data-theme="black"]) body #app#app .vmpage .vmp-fab,html:root:root:root:root:root:is([data-theme="dark"],[data-theme="black"]) body #app#app .vmpage .vmp-fab.lvm-layers,html:root:root:root:root:root:is([data-theme="dark"],[data-theme="black"]) body #app#app .vmpage .vmp-locate,html:root:root:root:root:root body #app#app .vmpage[data-style="night"] .vmp-fab{background:#2a2f36!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important}
+html:root:root:root:root:root body #app#app .vmpage .vmp-fab i,html:root:root:root:root:root body #app#app .vmpage .vmp-fab svg,html:root:root:root:root:root body #app#app .vmpage .vmp-locate .lvm-loc,html:root:root:root:root:root body #app#app .vmpage .vmp-locate.on .lvm-loc{color:#fff!important}
+html:root:root:root:root:root body #app#app .vmpage .vmp-locate .lv-loc-logo,html:root:root:root:root:root body #app#app .vmpage .vmp-locate.on .lv-loc-logo,html:root:root:root:root:root body #app#app .vmpage .vmp-locate.is-loading .lv-loc-logo{background:#fff!important}
+
+/* Product / package editor: keep the back button and title below the phone's clock and battery */
+html:root:root:root:root:root body :is(#productModal,#packageModal).lf-page .lf-top,html:root:root:root:root:root body :is(#productModal,#packageModal) .lm-subtop{padding-top:calc(env(safe-area-inset-top,0px) + .8rem)!important}
+/* no line above Cancel / Save */
+html:root:root:root:root:root body :is(#productModal,#packageModal) .lm-actions,html:root:root:root:root:root body .lf-page .lm-actions{border-top:0!important}
+/* Cancel: a clear red outline button in light mode instead of pale pink */
+html:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body :is(#productModal,#packageModal,.lf-page) .lf-cancel{background:#fff!important;background-image:none!important;color:#b91c1c!important;-webkit-text-fill-color:#b91c1c!important;border:1.5px solid #dc2626!important;font-weight:700!important;opacity:1!important}
+
+/* Add to cart: the tick shows dark on light mode (it was white on a see-through button) */
+html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added i,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added i::before,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added svg,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .sr-cart.added,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .sr-cart.added i{color:#111827!important;-webkit-text-fill-color:#111827!important;fill:#111827!important}
