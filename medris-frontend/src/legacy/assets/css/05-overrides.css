@@ -10520,15 +10520,6 @@ html:root:root:root:root body #profilePanel .lv-pp-become .lv-pp-become-t small,
 /* Post request buttons: the same purple as the Request an item icon and Add photos */
 html:root:root:root:root:root body #app#app #postEquipmentRequestBtn,html:root:root:root:root:root body #app#app .vr-cta,html:root:root:root:root:root body #app#app .rqf #postEquipmentRequestBtn{background:#7c3aed!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(124,58,237,.3)!important}
 
-/* ===== Edge-to-edge top: the status bar is see-through, so on the installed iPhone app (light theme) a soft shade keeps the white clock readable ===== */
-@supports (-webkit-touch-callout: none) { @media (display-mode: standalone) {
-  :root:root:not([data-theme="dark"]):not([data-theme="black"]) body::after {
-    content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 2147483000; pointer-events: none;
-    height: calc(env(safe-area-inset-top, 0px) + 22px);
-    background: linear-gradient(rgba(0, 0, 0, .34), rgba(0, 0, 0, 0));
-  }
-} }
-
 /* ===== Product page: laid out smoothly (space, not lines) + "You may also like" as a sideways row ===== */
 html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > p,
 html:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card .product-detail-info > .pd-condition,
@@ -10558,10 +10549,6 @@ html:root:root:root:root:root:root:root:root:root body #app#app .pd-summary .pri
 /* full-screen sub pages (category page, cart pages): the sticky header carries the safe-area padding, so nothing shows above it */
 html:root:root:root .lv-cart-page{padding-top:0!important}
 html:root:root:root .lv-cart-page .lv-cart-page-head{position:sticky;top:0;z-index:5;background:var(--bg,#f5f7fa);padding-top:max(.8rem,env(safe-area-inset-top,0px));padding-bottom:.5rem;margin-bottom:0}
-/* normal pages: a soft fade right under the clock instead of text being cut by it */
-@supports (-webkit-touch-callout: none) { @media (display-mode: standalone) {
-  html:root:root:root body:not(.lv-home-hero):not(.lv-store-top):not(.lv-wallet-top):not(.lv-lb-top):not(.lv-pd-top)::before{height:calc(env(safe-area-inset-top,0px) + 18px)!important;background:linear-gradient(180deg,var(--system-bar-shade,#f5f7fa) calc(100% - 18px),transparent)!important}
-} }
 /* Browse columns and category tiles: pictures always fill their square, and a tapped row never turns into a grey block */
 html:root:root:root body .pg-ic{position:relative;display:block!important}
 html:root:root:root body .pg-ic img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
@@ -10575,3 +10562,67 @@ html:root:root:root:root body #searchPageResults .search-page-section{display:gr
 html:root:root:root:root body #searchPageResults .search-page-section>:not(.search-result-row[data-product-id]){grid-column:1/-1}
 html:root:root:root:root body #searchPageResults .search-result-row[data-product-id] .sr-side{display:block!important;width:100%;text-align:left!important;margin:0!important}
 html:root:root:root:root body #searchPageResults .search-result-row[data-product-id] .sr-price{font-size:.84rem!important;font-weight:500!important;color:var(--text-muted,#6b7280)!important;text-align:left!important;position:static!important}
+
+/* ===== No bar at the top of the phone: nothing is painted behind the clock, on every page. Pages and banners simply run up to the top ===== */
+html:root:root:root:root body:not(.lvqr-wm)::before,html:root:root:root:root body::after{content:none!important;display:none!important;background:none!important}
+
+/* ===== Become a vendor: one clean, flat, continuous form. One button at the end sends everything (including the verification block) ===== */
+html:root:root:root body #app .lv-sv.lv-sv-merged button.go,html:root:root:root body #app .lv-sv.lv-sv-merged .btn.go{display:none!important}
+html:root:root:root body #app .va-page{max-width:520px;margin:0 auto;padding:0 .3rem 2.5rem}
+/* header: plain words, no coloured box, no pictures */
+html:root:root:root body #app .va-page .va-hero{background:transparent!important;border:0!important;box-shadow:none!important;padding:.6rem 0 0!important;margin:0!important;text-align:left}
+html:root:root:root body #app .va-page .va-hero::before,html:root:root:root body #app .va-page .va-bg,html:root:root:root body #app .va-page .va-art{display:none!important}
+html:root:root:root body #app .va-page .va-hero-grid{display:block!important}
+html:root:root:root body #app .va-page .va-eyebrow{margin:0 0 .35rem;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#12a35f}
+html:root:root:root body #app .va-page .va-hero h2{margin:0 0 .5rem;font-size:2.1rem;line-height:1.08;letter-spacing:-.03em;color:var(--text)}
+html:root:root:root body #app .va-page .va-hero h2 em{font-style:normal;color:#12a35f}
+html:root:root:root body #app .va-page .va-lead{margin:0;color:var(--text-muted);font-size:.98rem;line-height:1.5}
+html:root:root:root body #app .va-page .va-perks{display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:.9rem 0 0;padding:0;background:transparent;border:0}
+html:root:root:root body #app .va-page .va-perks span{display:inline-flex;align-items:center;gap:.4rem;background:transparent!important;border:0!important;padding:0!important;font-size:.82rem;font-weight:600;color:var(--text-muted)}
+html:root:root:root body #app .va-page .va-perks i{color:#12a35f}
+/* sections: space between them instead of boxes and lines */
+html:root:root:root body #app .va-page .va-sec{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:2.6rem 0 0!important}
+html:root:root:root body #app .va-page .va-sec::before,html:root:root:root body #app .va-page .va-sec::after{display:none!important}
+html:root:root:root body #app .va-page .va-sec-h{display:flex;align-items:center;gap:.8rem;margin:0 0 .4rem;padding:0;background:transparent;border:0}
+html:root:root:root body #app .va-page .va-sec-h .va-ico{display:none!important}
+html:root:root:root body #app .va-page .va-sec-h .va-step{order:-1;flex:none;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#05b97f,#0a9bd0 55%,#2556e8);box-shadow:none;border:0}
+html:root:root:root body #app .va-page .va-sec-h strong{display:block;font-size:1.2rem;font-weight:800;letter-spacing:-.015em;color:var(--text)}
+html:root:root:root body #app .va-page .va-sec-h small{display:block;margin-top:.1rem;font-size:.82rem;color:var(--text-muted)}
+/* fields: flat, one underline, small label above */
+html:root:root:root body #app .va-page label{display:block;margin:1.25rem 0 0;font-size:.8rem;font-weight:700;letter-spacing:.01em;color:var(--text-muted)}
+html:root:root:root body #app .va-page input:not([type=checkbox]):not([type=radio]):not([type=file]),html:root:root:root body #app .va-page select,html:root:root:root body #app .va-page textarea,html:root:root:root body #app .va-page .vendor-application-sector-trigger,html:root:root:root body #app .va-page .bank-picker-trigger{width:100%;background:transparent!important;border:0!important;border-bottom:1.5px solid color-mix(in srgb,var(--text) 22%,transparent)!important;border-radius:0!important;box-shadow:none!important;padding:.6rem 0!important;font-size:1.05rem;color:var(--text);outline:none}
+html:root:root:root body #app .va-page input:focus,html:root:root:root body #app .va-page select:focus,html:root:root:root body #app .va-page textarea:focus{border-bottom-color:#12a35f!important}
+html:root:root:root body #app .va-page .vendor-application-sector-trigger,html:root:root:root body #app .va-page .bank-picker-trigger{display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer}
+html:root:root:root body #app .va-page .vendor-application-payout-section{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+html:root:root:root body #app .va-page .vendor-application-payout-heading{margin:.2rem 0 0}
+html:root:root:root body #app .va-page .vendor-application-payout-heading span{display:block;margin-top:.15rem;font-size:.82rem;color:var(--text-muted)}
+/* the file box */
+html:root:root:root body #app .va-page .va-drop{display:flex;align-items:center;gap:.8rem;margin-top:.5rem;padding:.9rem 0;background:transparent!important;border:0!important;border-bottom:1.5px dashed color-mix(in srgb,var(--text) 25%,transparent)!important;border-radius:0!important;box-shadow:none!important}
+/* the "I'm not a student" tick and the seller verification block become one more section of the same form */
+html:root:root:root body #app .va-page .lvv{margin:2.6rem 0 0!important;padding:0!important}
+html:root:root:root body #app .va-page .lvv-notstudent{display:flex;gap:.8rem;align-items:flex-start;margin:0!important;padding:.2rem 0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html:root:root:root body #app .va-page .lvv-notstudent b{display:block;font-size:1.05rem}
+html:root:root:root body #app .va-page .lvv-notstudent small{display:block;color:var(--text-muted);font-size:.84rem;line-height:1.4;margin-top:.15rem}
+html:root:root:root body #app .va-page .lv-sv{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:2rem 0 0!important}
+html:root:root:root body #app .va-page .lv-sv h4{font-size:1.2rem;font-weight:800;letter-spacing:-.015em;margin:0 0 .2rem}
+html:root:root:root body #app .va-page .lv-sv .sub{font-size:.84rem;color:var(--text-muted);margin:0 0 .5rem}
+html:root:root:root body #app .va-page .lv-sv .sv-nostudent,html:root:root:root body #app .va-page .lv-sv .sv-nodocs{display:flex;gap:.8rem;align-items:flex-start;margin:1.1rem 0 0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html:root:root:root body #app .va-page .lv-sv .sv-nostudent b,html:root:root:root body #app .va-page .lv-sv .sv-nodocs b{display:block;font-size:1rem;color:var(--text)}
+html:root:root:root body #app .va-page .lv-sv .sv-nostudent small,html:root:root:root body #app .va-page .lv-sv .sv-nodocs small{display:block;font-size:.82rem;font-weight:500;color:var(--text-muted);line-height:1.4;margin-top:.15rem}
+html:root:root:root body #app .va-page .lv-sv .up button,html:root:root:root body #app .va-page .lv-sv .face-btn{background:transparent!important;border:1.5px dashed color-mix(in srgb,var(--text) 28%,transparent)!important;box-shadow:none!important;border-radius:16px}
+html:root:root:root body #app .va-page .lv-sv .st{margin:.3rem 0 .2rem}
+/* ONE button at the end */
+html:root:root:root body #app .va-page .vendor-application-actions{margin:2.8rem 0 0!important;padding:0!important;background:transparent!important;border:0!important}
+html:root:root:root body #app .va-page #vendorApplySubmitBtn{display:flex!important;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.4rem;border:0!important;border-radius:999px!important;font-size:1.08rem;font-weight:800;color:#fff!important;background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;box-shadow:0 10px 24px rgba(10,120,200,.28)!important}
+html:root:root:root:root body #app#app .va-page .va-sec-h .va-step{background:linear-gradient(135deg,#05b97f,#0a9bd0 55%,#2556e8)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;box-shadow:none!important;opacity:1!important}
+/* the shop-location row: flat, no dashed box */
+html:root:root:root:root body #app#app .va-page .va-loc{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:.4rem 0 0!important;margin:1.25rem 0 0!important}
+html:root:root:root:root body #app#app .va-page .va-loc .va-loc-t strong{font-size:1rem}
+html:root:root:root:root body #app#app .va-page .va-loc .va-loc-ic{background:color-mix(in srgb,#12a35f 14%,transparent)!important;color:#12a35f!important;width:2.4rem;height:2.4rem}
+html:root:root:root:root body #app#app .va-page .va-loc button{background:transparent!important;color:#12a35f!important;border:1.5px solid #12a35f!important;box-shadow:none!important}
+html:root:root:root body #app .va-page input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:0!important;height:auto!important}
+/* dark and black: the same flat fields (older dark rules were drawing boxes) */
+html[data-theme="dark"]:root:root:root body #app#app .va-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]),html[data-theme="black"]:root:root:root body #app#app .va-page :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=file]){background:transparent!important;border:0!important;border-bottom:1.5px solid rgba(255,255,255,.26)!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme="dark"]:root:root:root body #app#app .va-page :is(.lv-sv,.lvv) label,html[data-theme="black"]:root:root:root body #app#app .va-page :is(.lv-sv,.lvv) label{background:transparent!important;border:0!important;box-shadow:none!important}
+html:root:root:root body #app#app .va-page .lv-sv .sv-nomatric{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+html:root:root:root body #app#app .va-page .lvv-seg{background:color-mix(in srgb,var(--text) 7%,transparent)!important}

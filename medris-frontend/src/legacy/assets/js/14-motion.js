@@ -9967,3 +9967,19 @@ window.lvNoImageHtml = function (seed) {
   function run() { try { var g = document.querySelector("#app #productGrid"); if (g) build(g); } catch (_) {} }
   var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ===== Vendor apply / edit pages: ONE button. It sends the verification block first, then the page itself ===== */
+(function () {
+  "use strict";
+  function wrap(name) {
+    var orig = window[name]; if (typeof orig !== "function" || orig.__lvsv) return;
+    var w = async function () {
+      var self = this, args = arguments;
+      if (window.lvSvSubmitAll) { var ok = await window.lvSvSubmitAll(); if (!ok) return; }
+      return orig.apply(self, args);
+    };
+    w.__lvsv = 1; w.__lvd = 1; window[name] = w;
+  }
+  function run() { wrap("submitVendorApply"); wrap("submitVendorEditProfile"); }
+  run(); setInterval(run, 1500);
+})();
