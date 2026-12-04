@@ -236,7 +236,7 @@ function emailShell({ preheader, heading, bodyHtml, ctaLabel, ctaUrl }) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
           <tr><td style="background:#0d8a5f;background-image:linear-gradient(135deg,#0b7a55 0%,#16a06a 60%,#2fc58a 100%);border-radius:22px 22px 0 0;padding:34px 28px 54px;text-align:center;">
             <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#ffffff;border-radius:20px;padding:10px;box-shadow:0 8px 22px rgba(0,60,40,0.28);">
-              <img src="${LOGO_URL}" width="60" height="60" alt="Levromart" style="display:block;border-radius:14px;">
+              <img src="${MEDRIS_LOGO_URL}" width="60" height="60" alt="Levromart" style="display:block;border-radius:14px;">
             </td></tr></table>
             <div style="margin-top:14px;color:#ffffff;font-size:24px;font-weight:800;letter-spacing:-0.02em;">Levromart</div>
             <div style="margin-top:4px;color:#d7f5e7;font-size:13px;letter-spacing:0.04em;">Shop. Sell. Pay safely.</div>

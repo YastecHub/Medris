@@ -139,9 +139,12 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    // Automatic order nudges (not the "Order reminder" a person sends themselves) are paused: no push, no email.
+    // Automatic order nudges (not the "Order reminder" a person sends themselves): push stays paused to protect
+    // Vercel, but the reminder still reaches the person's inbox, at most once per order per 6 hours so a stuck
+    // order does not fill it (the nudges themselves repeat every 30 minutes).
     if (n.type === "order_reminder" && n.title !== "Order reminder" && !orderReminderPushOn) {
-      res.status(200).json({ email: { sent: false, reason: "order reminders paused" }, push: { sent: 0 } });
+      const email = await sendReminderEmailOncePerWindow(SUPABASE_URL, svcHeaders, n).catch((e) => ({ sent: false, reason: String((e && e.message) || e) }));
+      res.status(200).json({ email, push: { sent: 0 }, note: "order reminder push paused" });
       return;
     }
 
@@ -238,6 +241,22 @@ async function sendWhatsApp(SUPABASE_URL, svcHeaders, n) {
     }),
   });
   return r.ok ? { sent: true } : { sent: false, reason: `WhatsApp responded ${r.status}` };
+}
+
+// Order reminder emails: the first reminder for an order in each 6-hour window is emailed, the rest are skipped.
+const REMINDER_EMAIL_WINDOW_MS = 6 * 60 * 60 * 1000;
+async function sendReminderEmailOncePerWindow(SUPABASE_URL, svcHeaders, n) {
+  const orderId = n.target_params && n.target_params.orderId;
+  const createdMs = new Date(n.created_at || Date.now()).getTime();
+  if (orderId && /^[0-9a-f-]{36}$/i.test(String(orderId))) {
+    const windowStart = new Date(Math.floor(createdMs / REMINDER_EMAIL_WINDOW_MS) * REMINDER_EMAIL_WINDOW_MS).toISOString();
+    const q = `${SUPABASE_URL}/rest/v1/notifications?user_id=eq.${n.user_id}&type=eq.order_reminder` +
+      `&title=neq.${encodeURIComponent("Order reminder")}&target_params->>orderId=eq.${orderId}` +
+      `&created_at=gte.${encodeURIComponent(windowStart)}&created_at=lt.${encodeURIComponent(new Date(createdMs).toISOString())}&select=id&limit=1`;
+    const earlier = await (await fetch(q, { headers: svcHeaders })).json();
+    if (Array.isArray(earlier) && earlier.length) return { sent: false, reason: "already emailed in this 6-hour window" };
+  }
+  return sendEmail(SUPABASE_URL, svcHeaders, n);
 }
 
 async function sendEmail(SUPABASE_URL, svcHeaders, n) {
