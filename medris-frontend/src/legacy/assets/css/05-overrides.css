@@ -10709,3 +10709,11 @@ html:root:root:root:root:root:root:root body #app#app#app .storefront-profile .s
 /* Storefront: Follow button is neutral (dark on white in light mode, white on dark in dark / black mode) instead of teal-blue */
 html:root:root:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn,html:root:root:root:root:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-public-actions .follow-btn.follow-btn-icon.btn-outline{background:var(--bg,#fff)!important;background-image:none!important;border:2px solid var(--text,#111)!important;box-shadow:none!important;color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
 html:root:root:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn *{color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
+
+/* Home carousel, calmer: no dark haze at the top (the photo shows right up to the status bar), more room between the
+   few things that are left. The fade at the bottom is unchanged. */
+html:root:root:root:root:root body.lv-home-hero .lvh-s:after{background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 56%,color-mix(in srgb,var(--bg,#f5f7fa) 30%,transparent) 68%,color-mix(in srgb,var(--bg,#f5f7fa) 78%,transparent) 80%,var(--bg,#f5f7fa) 89%)!important}
+html:root:root:root:root:root body.lv-home-hero .lvh-tag{margin-bottom:.65rem}
+html:root:root:root:root:root body.lv-home-hero .lvh-s p{margin-top:.4rem}
+html:root:root:root:root:root body.lv-home-hero .lvh-price{margin-top:.5rem}
+html:root:root:root:root:root body.lv-home-hero .lvh-btns{margin-top:1.1rem;gap:.7rem}
