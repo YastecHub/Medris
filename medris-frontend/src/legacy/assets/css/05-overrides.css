@@ -10699,3 +10699,13 @@ html:root:root:root body #aiChatFab.lv-has-badge::before,html:root:root:root bod
 html:root:root:root body #aiChatFab.lv-has-badge .lv-fab-badge{opacity:1;border-radius:28%;background:transparent;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
 html:root:root:root body #aiChatFab.lv-has-badge.directing .lv-fab-badge{opacity:0}
 html:root:root:root body #aiChatFab.lv-has-badge .ai-chat-fab-logo{display:none!important}
+
+/* Storefront: one line under the Products / Services / Packages tabs (the products section had a second one) */
+html:root:root:root:root body #app#app .storefront-products-shell{border-top:0!important}
+
+/* Storefront: Follow button sits a little lower, clear of the banner */
+html:root:root:root:root:root:root:root body #app#app#app .storefront-profile .storefront-public-actions{transform:translate(.6rem,.9rem)!important}
+
+/* Storefront: Follow button is neutral (dark on white in light mode, white on dark in dark / black mode) instead of teal-blue */
+html:root:root:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn,html:root:root:root:root:root:root:root:root body #app#app .storefront-profile.sf-snap .storefront-public-actions .follow-btn.follow-btn-icon.btn-outline{background:var(--bg,#fff)!important;background-image:none!important;border:2px solid var(--text,#111)!important;box-shadow:none!important;color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
+html:root:root:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn *{color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
