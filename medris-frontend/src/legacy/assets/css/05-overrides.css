@@ -10626,3 +10626,76 @@ html[data-theme="dark"]:root:root:root body #app#app .va-page :is(input,select,t
 html[data-theme="dark"]:root:root:root body #app#app .va-page :is(.lv-sv,.lvv) label,html[data-theme="black"]:root:root:root body #app#app .va-page :is(.lv-sv,.lvv) label{background:transparent!important;border:0!important;box-shadow:none!important}
 html:root:root:root body #app#app .va-page .lv-sv .sv-nomatric{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
 html:root:root:root body #app#app .va-page .lvv-seg{background:color-mix(in srgb,var(--text) 7%,transparent)!important}
+
+/* ===== Home carousel: the white fade only sits low, behind the words. The product photo above it stays sharp and clear ===== */
+html:root:root:root:root body.lv-home-hero .lvh-s:after{inset:-2px;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 15%,rgba(0,0,0,0) 56%,color-mix(in srgb,var(--bg,#f5f7fa) 30%,transparent) 68%,color-mix(in srgb,var(--bg,#f5f7fa) 78%,transparent) 80%,var(--bg,#f5f7fa) 89%)!important}
+html:root:root:root:root body.lv-home-hero .lvh-bg{filter:none!important;-webkit-filter:none!important}
+/* the words keep a soft glow of the page colour so they read on any photo, without washing the photo out */
+html:root:root:root:root body.lv-home-hero .lvh-s h2,html:root:root:root:root body.lv-home-hero .lvh-s p,html:root:root:root:root body.lv-home-hero .lvh-price,html:root:root:root:root body.lv-home-hero .lvh-tag{text-shadow:0 0 2px color-mix(in srgb,var(--bg,#f5f7fa) 90%,transparent),0 0 12px color-mix(in srgb,var(--bg,#f5f7fa) 85%,transparent),0 0 22px color-mix(in srgb,var(--bg,#f5f7fa) 60%,transparent)!important}
+
+/* ===== Trending products / Trending services: app-store tiles that slide sideways (square picture, name, price under it) ===== */
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;grid-template-rows:none!important;grid-auto-flow:initial!important;gap:.85rem!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 1rem .6rem!important;margin:0 -1rem!important;scroll-snap-type:x proximity!important;scroll-padding-left:1rem!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll::-webkit-scrollbar{display:none}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll > .product-card-wrap{flex:0 0 40%!important;width:40%!important;max-width:11rem!important;min-width:0!important;margin:0!important;padding:0!important;scroll-snap-align:start!important;scroll-snap-stop:normal!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .card{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;margin:0!important;height:auto!important;min-height:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;background-image:none!important;overflow:visible!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .card::before,html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .card::after{content:none!important;display:none!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-img{order:0;position:relative!important;width:100%!important;height:auto!important;aspect-ratio:1/1;margin:0!important;border-radius:18px!important;overflow:hidden!important;background:color-mix(in srgb,var(--text,#111) 6%,transparent)!important;border:0!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-img img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:18px!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .card > h4{order:1;margin:.5rem 0 0!important;padding:0!important;font-size:.92rem!important;font-weight:700!important;line-height:1.25!important;color:var(--text)!important;grid-area:auto!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .pc-vlogo-wrap{display:none!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .pc-name{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;text-overflow:clip}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-card-compact-footer{order:2;display:block!important;margin:.15rem 0 0!important;padding:0!important;grid-area:auto!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-card-compact-price{font-size:.86rem!important;font-weight:500!important;color:var(--text-muted,#6b7280)!important}
+html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-card-meta,html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-card-total-line,html:root:root:root:root:root:root:root body #app#app .hscroll.trending-scroll .product-card-wrap .product-card-dist{display:none!important}
+
+/* ===== Search: a heading for each category above its tiles ===== */
+html:root:root:root:root body #searchPageResults .search-page-section > .lv-scat-h{grid-column:1/-1;margin:.9rem 0 -.2rem;font-size:.98rem;font-weight:800;color:var(--text);letter-spacing:-.01em}
+html:root:root:root:root body #searchPageResults .search-page-section > h3 + .lv-scat-h{margin-top:.1rem}
+/* Storefront: the follow button says just "Following" (no tick) */
+html:root:root:root:root:root:root:root:root body #app#app .storefront-profile .follow-btn[aria-pressed="true"] .follow-btn-label::before{content:none!important;display:none!important}
+
+/* Map: layer and locate buttons are neutral grey with white icons
+   (a medium grey in light mode so the white icon stays readable) */
+html:root:root:root:root:root body #app#app .vmpage .vmp-fab,html:root:root:root:root:root body #app#app .vmpage .vmp-fab.lvm-layers,html:root:root:root:root:root body #app#app .vmpage .vmp-locate{background:#6b7280!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:0 2px 8px rgba(15,23,42,.22)!important}
+html:root:root:root:root:root:is([data-theme="dark"],[data-theme="black"]) body #app#app .vmpage .vmp-fab,html:root:root:root:root:root:is([data-theme="dark"],[data-theme="black"]) body #app#app .vmpage .vmp-fab.lvm-layers,html:root:root:root:root:root:is([data-theme="dark"],[data-theme="black"]) body #app#app .vmpage .vmp-locate,html:root:root:root:root:root body #app#app .vmpage[data-style="night"] .vmp-fab{background:#2a2f36!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important}
+html:root:root:root:root:root body #app#app .vmpage .vmp-fab i,html:root:root:root:root:root body #app#app .vmpage .vmp-fab svg,html:root:root:root:root:root body #app#app .vmpage .vmp-locate .lvm-loc,html:root:root:root:root:root body #app#app .vmpage .vmp-locate.on .lvm-loc{color:#fff!important}
+html:root:root:root:root:root body #app#app .vmpage .vmp-locate .lv-loc-logo,html:root:root:root:root:root body #app#app .vmpage .vmp-locate.on .lv-loc-logo,html:root:root:root:root:root body #app#app .vmpage .vmp-locate.is-loading .lv-loc-logo{background:#fff!important}
+
+/* Product / package editor: keep the back button and title below the phone's clock and battery */
+html:root:root:root:root:root body :is(#productModal,#packageModal).lf-page .lf-top,html:root:root:root:root:root body :is(#productModal,#packageModal) .lm-subtop{padding-top:calc(env(safe-area-inset-top,0px) + .8rem)!important}
+/* no line above Cancel / Save */
+html:root:root:root:root:root body :is(#productModal,#packageModal) .lm-actions,html:root:root:root:root:root body .lf-page .lm-actions{border-top:0!important}
+/* Cancel: a clear red outline button in light mode instead of pale pink */
+html:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body :is(#productModal,#packageModal,.lf-page) .lf-cancel{background:#fff!important;background-image:none!important;color:#b91c1c!important;-webkit-text-fill-color:#b91c1c!important;border:1.5px solid #dc2626!important;font-weight:700!important;opacity:1!important}
+
+/* Add to cart: the tick shows dark on light mode (it was white on a see-through button) */
+html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added i,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added i::before,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added svg,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .sr-cart.added,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .sr-cart.added i{color:#111827!important;-webkit-text-fill-color:#111827!important;fill:#111827!important}
+/* App tour: Levi explains each step in a white speech bubble next to the highlighted element.
+   tourPlace() sets --lvt-x / --lvt-y (where the bubble goes) and --lvt-tail (where its tail points). */
+html:root:root body #lvTour{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html:root:root body #lvTour .lvt-sheet.lvt-bubble{left:0!important;top:0!important;right:auto!important;bottom:auto!important;transform:translate3d(var(--lvt-x,12px),var(--lvt-y,40vh),0)!important;width:min(330px,calc(100vw - 20px))!important;max-height:none!important;overflow:visible!important;padding:.75rem .85rem .8rem!important;border-radius:20px!important;border:0!important;transition:transform .32s cubic-bezier(.22,.9,.3,1)!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-sheet.lvt-bubble{background:#fff!important;color:#111827!important;box-shadow:0 14px 34px rgba(0,0,0,.35)!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble h3{color:#111827!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-body{color:#374151!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-says,html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-skip{color:#6b7280!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-dot{background:rgba(17,24,39,.18)}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-dot.on{background:linear-gradient(90deg,#19c486,#0f9d6a)}
+/* the tail: a small rotated square in the bubble's colour, pointing at the element */
+html:root:root body #lvTour .lvt-bubble::before{content:"";position:absolute;left:calc(var(--lvt-tail,50%) - 8px);width:16px;height:16px;background:inherit;transform:rotate(45deg);border-radius:3px;display:none}
+html:root:root body #lvTour .lvt-bubble.below::before{display:block;top:-7px}
+html:root:root body #lvTour .lvt-bubble.above::before{display:block;bottom:-7px}
+html:root:root body #lvTour .lvt-bubble .lvt-mascot{flex-basis:44px;width:44px;height:44px;opacity:1!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root body #lvTour .lvt-bubble .lvt-body{margin-top:.45rem!important;font-size:.9rem!important}
+html:root:root body #lvTour .lvt-bubble .lvt-dots{margin:.55rem 0!important}
+html:root:root body #lvTour .lvt-bubble .lvt-btn{min-height:42px!important}
+@media (prefers-reduced-motion:reduce){html:root:root body #lvTour .lvt-sheet.lvt-bubble{transition:none!important}}
+
+/* Levi's button: always the full-colour rounded-square badge. Uses a plain class (not :has()) so older
+   Android browsers get it too, with explicit opacity, background and shape, and no blur/compositing layer
+   that some Android phones draw faded */
+html:root:root:root body #aiChatFab.lv-has-badge{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;overflow:visible!important;border-radius:28%!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root body #aiChatFab.lv-has-badge:not(.lv-levi-away):not(.scroll-faded):not(.dragging){opacity:1!important;will-change:auto!important}
+html:root:root:root body #aiChatFab.lv-has-badge::before,html:root:root:root body #aiChatFab.lv-has-badge::after{display:none!important;content:none!important}
+html:root:root:root body #aiChatFab.lv-has-badge .lv-fab-badge{opacity:1;border-radius:28%;background:transparent;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
+html:root:root:root body #aiChatFab.lv-has-badge.directing .lv-fab-badge{opacity:0}
+html:root:root:root body #aiChatFab.lv-has-badge .ai-chat-fab-logo{display:none!important}
