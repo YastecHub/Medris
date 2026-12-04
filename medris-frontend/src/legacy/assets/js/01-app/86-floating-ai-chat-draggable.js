@@ -1030,8 +1030,11 @@ async function reactToAiMessage(evt, msgId, emoji) {
   function put() {
     var fab = document.getElementById("aiChatFab");
     if (!fab) return false;
-    if (fab.querySelector(".lv-fab-badge")) return true;
+    // a plain class as well as the CSS :has() check: older Android browsers do not understand :has(), and then
+    // drew Levi as a faded green circle instead of the badge
+    if (fab.querySelector(".lv-fab-badge")) { fab.classList.add("lv-has-badge"); return true; }
     if (!window.lvMascotSvg) return false;
+    fab.classList.add("lv-has-badge");
     var b = document.createElement("span");
     b.className = "lv-fab-badge";
     b.setAttribute("aria-hidden", "true");

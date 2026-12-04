@@ -10670,3 +10670,32 @@ html:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-
 
 /* Add to cart: the tick shows dark on light mode (it was white on a see-through button) */
 html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added i,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added i::before,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .card-cart-btn.added svg,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .sr-cart.added,html:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]):not([data-theme="black"]) body #app#app .sr-cart.added i{color:#111827!important;-webkit-text-fill-color:#111827!important;fill:#111827!important}
+/* App tour: Levi explains each step in a white speech bubble next to the highlighted element.
+   tourPlace() sets --lvt-x / --lvt-y (where the bubble goes) and --lvt-tail (where its tail points). */
+html:root:root body #lvTour{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html:root:root body #lvTour .lvt-sheet.lvt-bubble{left:0!important;top:0!important;right:auto!important;bottom:auto!important;transform:translate3d(var(--lvt-x,12px),var(--lvt-y,40vh),0)!important;width:min(330px,calc(100vw - 20px))!important;max-height:none!important;overflow:visible!important;padding:.75rem .85rem .8rem!important;border-radius:20px!important;border:0!important;transition:transform .32s cubic-bezier(.22,.9,.3,1)!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-sheet.lvt-bubble{background:#fff!important;color:#111827!important;box-shadow:0 14px 34px rgba(0,0,0,.35)!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble h3{color:#111827!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-body{color:#374151!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-says,html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-skip{color:#6b7280!important}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-dot{background:rgba(17,24,39,.18)}
+html:root:root body #lvTour:not(.lvt-news) .lvt-bubble .lvt-dot.on{background:linear-gradient(90deg,#19c486,#0f9d6a)}
+/* the tail: a small rotated square in the bubble's colour, pointing at the element */
+html:root:root body #lvTour .lvt-bubble::before{content:"";position:absolute;left:calc(var(--lvt-tail,50%) - 8px);width:16px;height:16px;background:inherit;transform:rotate(45deg);border-radius:3px;display:none}
+html:root:root body #lvTour .lvt-bubble.below::before{display:block;top:-7px}
+html:root:root body #lvTour .lvt-bubble.above::before{display:block;bottom:-7px}
+html:root:root body #lvTour .lvt-bubble .lvt-mascot{flex-basis:44px;width:44px;height:44px;opacity:1!important;will-change:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root body #lvTour .lvt-bubble .lvt-body{margin-top:.45rem!important;font-size:.9rem!important}
+html:root:root body #lvTour .lvt-bubble .lvt-dots{margin:.55rem 0!important}
+html:root:root body #lvTour .lvt-bubble .lvt-btn{min-height:42px!important}
+@media (prefers-reduced-motion:reduce){html:root:root body #lvTour .lvt-sheet.lvt-bubble{transition:none!important}}
+
+/* Levi's button: always the full-colour rounded-square badge. Uses a plain class (not :has()) so older
+   Android browsers get it too, with explicit opacity, background and shape, and no blur/compositing layer
+   that some Android phones draw faded */
+html:root:root:root body #aiChatFab.lv-has-badge{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;overflow:visible!important;border-radius:28%!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root body #aiChatFab.lv-has-badge:not(.lv-levi-away):not(.scroll-faded):not(.dragging){opacity:1!important;will-change:auto!important}
+html:root:root:root body #aiChatFab.lv-has-badge::before,html:root:root:root body #aiChatFab.lv-has-badge::after{display:none!important;content:none!important}
+html:root:root:root body #aiChatFab.lv-has-badge .lv-fab-badge{opacity:1;border-radius:28%;background:transparent;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
+html:root:root:root body #aiChatFab.lv-has-badge.directing .lv-fab-badge{opacity:0}
+html:root:root:root body #aiChatFab.lv-has-badge .ai-chat-fab-logo{display:none!important}
