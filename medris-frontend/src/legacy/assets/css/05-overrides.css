@@ -11229,3 +11229,11 @@ html:root:root body #app .lvo-empty .lvo-empty-ico svg.lv-origami,html:root:root
 html:root:root:root:root body #app#app .va-page .va-sec-h .va-step{background:#12a35f!important;background-image:none!important;color:#fff!important}
 html:root:root:root:root body #app#app .va-page #vendorApplySubmitBtn{background:#12a35f!important;background-image:none!important}
 html:root body #app .lv3d-empty .lv-origami,html:root body #app .lv-empty-illus .lv-origami,html:root body #app .vd-empty-ico .lv-origami{display:block;margin:0 auto;color:var(--text,#111);width:7rem;height:5.25rem;animation:sfCraneFloat 4.5s ease-in-out infinite}
+/* ---- settings: just the title, nothing above it ---- */
+html:root:root:root:root:root:root:root:root body[data-view="settings"] > header .header-left,html:root:root:root:root:root:root:root:root body[data-view="settings"] > header .header-search-row,html:root:root:root:root:root:root:root:root body[data-view="settings"] > header #lvRailBtn{display:none!important;visibility:hidden!important}
+html:root:root:root:root:root:root:root:root body[data-view="settings"] > header{min-height:0!important;height:0!important;padding:0!important;border:0!important;overflow:hidden}
+html:root:root:root:root:root:root body[data-view="settings"] #app .settings-page-header{padding-top:.4rem;margin-top:0}
+html:root:root:root:root:root:root body[data-view="settings"] #app .settings-page{padding-top:0}
+html:root:root:root:root:root:root:root body[data-view="settings"] #app,html:root:root:root:root:root:root:root body[data-view="settings"] #app.container{padding-top:0!important;margin-top:0!important}
+html:root:root:root:root:root:root:root body[data-view="settings"] main,html:root:root:root:root:root:root:root body[data-view="settings"] .main-content{padding-top:0!important;margin-top:0!important}
+html:root:root:root:root:root:root:root:root body[data-view="settings"] #app .settings-page-header{margin-top:-2.4rem!important}
