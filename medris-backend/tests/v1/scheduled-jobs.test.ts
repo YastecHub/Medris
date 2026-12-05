@@ -39,7 +39,7 @@ describe("/api/v1/jobs", () => {
     expect(list.status).toBe(200);
     const { data } = (await list.json()) as { data: { name: string; schedule: string }[] };
     expect(data).toHaveLength(13);
-    expect(data).toContainEqual(expect.objectContaining({ name: "bg-reminders", schedule: "* * * * *" }));
+    expect(data).toContainEqual(expect.objectContaining({ name: "bg-reminders", schedule: "0 */5 * * *" }));
     expect((await call(app, "POST", "/api/v1/jobs/drop-everything", withSecret())).status).toBe(400);
   });
 });

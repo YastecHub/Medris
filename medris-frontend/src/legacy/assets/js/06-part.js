@@ -430,7 +430,7 @@
     }catch(_){/* straight-line fallback */}
     const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     const glowLine=window.L.polyline(coords, {color:'#39ff88',weight:7,opacity:0.12,lineCap:'round',lineJoin:'round'}).addTo(vendorsMap);
-    const finalLine=window.L.polyline([], {color:'#22c55e',weight:3.2,opacity:.72,lineCap:'round',lineJoin:'round',className:'levro-route-neon-core'}).addTo(vendorsMap);
+    const finalLine=window.L.polyline([], {color:'#0f9d6a',weight:3.2,opacity:.72,lineCap:'round',lineJoin:'round',className:'levro-route-neon-core'}).addTo(vendorsMap);
     finalLine.setStyle({dashArray:reducedMotion ? null : '12 9'});
     routeLayer={glow:glowLine,core:finalLine};
     routeEndpoints=[];

@@ -39,7 +39,7 @@ export type JobName = (typeof JOB_NAMES)[number];
 export const JOBS: readonly ScheduledJob[] = [
   { name: "auto-cancel-unconfirmed-orders", schedule: "* * * * *", description: "Cancels orders the vendor has not confirmed within 30 minutes." },
   { name: "auto-complete-orders", schedule: "*/10 * * * *", description: "Completes paid orders the buyer has not confirmed or disputed within 48 hours." },
-  { name: "bg-reminders", schedule: "* * * * *", description: "Batched push reminders for unread messages and open orders." },
+  { name: "bg-reminders", schedule: "0 */5 * * *", description: "Batched push reminders for unread messages and open orders, at most once every 5 hours." },
   { name: "commission-deadline-reminders", schedule: "0 7 * * *", description: "Commission due in 5, 3, 2 or 1 day(s)." },
   { name: "levromart-finalize-points-week", schedule: "5 23 * * 0", description: "Closes finished points weeks and names the winners." },
   { name: "levromart-payment-unresolved-escalation", schedule: "*/5 * * * *", description: "Tells admins about payments left unresolved, or confirmed orders left unpaid, for 24 hours." },

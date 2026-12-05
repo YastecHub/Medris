@@ -17,7 +17,7 @@ function sanitizeToastMessage(message, type) {
 // Distinct icon + colour per notification type, replacing the generic "i".
 function notificationSystemIconHtml(n) {
   const T = String(n?.type || ""), title = String(n?.title || "");
-  const G = "#3fb97f", B = "#2563eb", R = "#dc2626", A = "#d97706", V = "#7c3aed", GR = "#64748b";
+  const G = "#3fb97f", B = "#2563eb", R = "#dc2626", A = "#d97706", V = "#0f9d6a", GR = "#64748b";
   const map = {
     order_placed: ["fa-bag-shopping", G], new_order: ["fa-cart-plus", G],
     order_cancelled_by_vendor: ["fa-ban", R], request_cancelled: ["fa-ban", R],

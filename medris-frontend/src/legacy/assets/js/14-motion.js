@@ -448,7 +448,9 @@
         }
         var buyer = q[1] && q[1].data && String(q[1].data.buyer_id) === String(session.user.id);
         var line = buyer ? "Paid with Paystack. Levromart holds the money until you confirm delivery." : "Paid. The money is held by Levromart and sent to your bank after the buyer confirms.";
-        return '<div class="lv-pm-note" role="status"><i class="fa-solid fa-shield-halved"></i><span>' + esc(line) + "</span></div>" + html;
+        var note = '<div class="lv-pm-note lv-pm-assure" role="status"><i class="fa-solid fa-shield-halved"></i><span>' + esc(line) + "</span></div>";
+        // Put the reassurance inside the Payment card when the page has a spot for it; otherwise keep the old top position.
+        return html.indexOf("<!--lv-assure-->") >= 0 ? html.replace("<!--lv-assure-->", note) : note + html;
       } catch (_) { return html; }
     };
   }
@@ -1224,12 +1226,13 @@
     try { navigator.serviceWorker.getRegistration().then(function (r) { r && r.update(); }).catch(function () {}); } catch (_) {}
     location.reload();
   }
-  async function check() {
+  var pendingNew = false;
+  async function check(applyNow) {
     if (!mine || document.hidden || !navigator.onLine) return;
     try {
       var r = await fetch("/?lvcheck=" + Date.now(), { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
       var t = await r.text(), m = /01-app\.js\?v=(\d+)/.exec(t);
-      if (m && m[1] !== mine && Number(m[1]) > Number(mine)) go();
+      if (m && m[1] !== mine && Number(m[1]) > Number(mine)) { pendingNew = true; if (applyNow === true) go(); }
     } catch (_) {}
   }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "LV_APP_UPDATED") go(); }); } catch (_) {}
@@ -1238,13 +1241,16 @@
   var leftAt = 0;
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { leftAt = Date.now(); return; }
-    check();
-    if (leftAt && Date.now() - leftAt > 60000 && !typing()) { leftAt = 0; go(true); }
+    // Coming back never restarts the app: you stay exactly where you were. The newest version is fetched quietly in the
+    // background and only takes over after a long break (over 30 minutes away), so nothing flashes or jumps back to the start.
+    var away = leftAt ? Date.now() - leftAt : 0;
+    check(away > 1800000);
+    if (away > 1800000 && !typing()) { leftAt = 0; pendingNew && go(true); }
   });
-  window.addEventListener("online", check);
-  window.addEventListener("pageshow", function (e) { if (e.persisted) go(true); });
-  setTimeout(check, 1500);
-  setInterval(check, 180000);
+  window.addEventListener("online", function () { check(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  setTimeout(function () { check(true); }, 1500);   // just opened: switch to the newest version straight away
+  setInterval(function () { check(); }, 180000);
 })();
 
 /* ===== Maps follow the app theme: dark mode gives a dark map, light mode a light map (you can still pick another style on the map) ===== */
@@ -1411,7 +1417,7 @@
   function esc2(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function hueOf(id) { var h = 2166136261; String(id).split("").forEach(function (ch) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }); return (h >>> 0) % 360; }
   // hand-picked pairs (no greens, no blues): the banners cycle through these, each one a step apart, and fade between them
-  var PAL = [["#8438e8", "#6a22c9"], ["#6d28d9", "#be185d"], ["#e11d48", "#f97316"], ["#c2410c", "#9d174d"], ["#d946ef", "#7c3aed"], ["#be123c", "#6d28d9"], ["#f59e0b", "#ea580c"]];
+  var PAL = [["#34d399", "#0f9d6a"], ["#0f9d6a", "#be185d"], ["#e11d48", "#f97316"], ["#c2410c", "#9d174d"], ["#0f9d6a", "#0f9d6a"], ["#be123c", "#0f9d6a"], ["#f59e0b", "#ea580c"]];
   var palStep = 0, logoPal = null;
   function pickPal(offset) { var list = logoPal ? [logoPal].concat(PAL) : PAL; return list[(palStep + offset) % list.length]; }
   function palette(offset) { var c = pickPal(offset); return "--wv-a:" + c[0] + ";--wv-b:" + c[1] + ";--wv-ink:" + c[0]; }
@@ -1693,7 +1699,7 @@
 /* ===== Home strips: the "Shop from your campus / Follow us / ..." banners fade through nicer colours and their icons wiggle now and then ===== */
 (function () {
   "use strict";
-  var P = [["#6d28d9", "#be185d"], ["#1d4ed8", "#7c3aed"], ["#e11d48", "#f97316"], ["#0e7490", "#1e3a8a"], ["#c2410c", "#9d174d"], ["#4338ca", "#0ea5e9"], ["#be123c", "#6d28d9"]];
+  var P = [["#0f9d6a", "#be185d"], ["#1d4ed8", "#0f9d6a"], ["#e11d48", "#f97316"], ["#0e7490", "#1e3a8a"], ["#c2410c", "#9d174d"], ["#4338ca", "#0ea5e9"], ["#be123c", "#0f9d6a"]];
   var step = 0;
   function paint() {
     document.querySelectorAll(".lv-b3-slide").forEach(function (sl, i) {
@@ -1711,8 +1717,8 @@
 (function () {
   "use strict";
   var SETS = [
-    { re: /^Nothing saved yet/i, acts: [["fa-bag-shopping", "Browse products", "home"], ["fa-store", "Find vendors", "vendors"]], steps: [["fa-heart", "Save it", "Tap the heart on anything you like", "#e11d48"], ["fa-bell", "Stay tuned", "Come back when you are ready", "#6d28d9"], ["fa-bag-shopping", "Buy it", "Order straight from your saved list", "#0e7490"]] },
-    { re: /not following/i, acts: [["fa-store", "Find vendors", "vendors"], ["fa-trophy", "See who is winning", "leaderboard"]], steps: [["fa-store", "Pick a vendor", "Open a storefront you like", "#6d28d9"], ["fa-user-plus", "Follow", "One tap on the follow button", "#e11d48"], ["fa-bell", "Get updates", "New drops and deals reach you first", "#0e7490"]] }
+    { re: /^Nothing saved yet/i, acts: [["fa-bag-shopping", "Browse products", "home"], ["fa-store", "Find vendors", "vendors"]], steps: [["fa-heart", "Save it", "Tap the heart on anything you like", "#e11d48"], ["fa-bell", "Stay tuned", "Come back when you are ready", "#0f9d6a"], ["fa-bag-shopping", "Buy it", "Order straight from your saved list", "#0e7490"]] },
+    { re: /not following/i, acts: [["fa-store", "Find vendors", "vendors"], ["fa-trophy", "See who is winning", "leaderboard"]], steps: [["fa-store", "Pick a vendor", "Open a storefront you like", "#0f9d6a"], ["fa-user-plus", "Follow", "One tap on the follow button", "#e11d48"], ["fa-bell", "Get updates", "New drops and deals reach you first", "#0e7490"]] }
   ];
   function dress() {
     document.querySelectorAll("#app .empty-state:not([data-lv-live])").forEach(function (el) {
@@ -1821,11 +1827,10 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
-    if (hiddenAt && Date.now() - hiddenAt > 15000) check(true);
+    if (hiddenAt && Date.now() - hiddenAt > 1800000) check(true);   // only after a long break; short breaks never restart the app
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) check(true); });
   setTimeout(function () { check(true); }, 4000);          // shortly after opening
-  setInterval(function () { if (!document.hidden) check(false); }, 300000);
 })();
 
 /* ---- Vendor-of-the-week banners: the products come up one after another when the banner slides into view ---- */
@@ -3238,7 +3243,7 @@ window.lvAskCancel = async function (orderId) {
   var PIN = '<svg class="mf-pin" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
   function levi() { return document.getElementById("aiChatFab"); }
   // Levi turns into a pin on the Vendors page and into a magnifying glass (still carrying the Levromart mark) on the Search page
-  var LENS = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true"><defs><linearGradient id="lvLensA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c486"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="lvLensB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#19c486"/></linearGradient></defs><g class="mf-lens-ring"><path d="M13.7 31.9A13.5 13.5 0 0 1 13.7 8.1" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><path d="M26.3 8.1A13.5 13.5 0 0 1 26.3 31.9" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><circle cx="20" cy="20" r="3.6" fill="url(#lvLensB)"/></g><path d="M34.5 34.5 42 42" stroke="url(#lvLensB)" stroke-width="6" stroke-linecap="round"/></svg>';
+  var LENS = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true"><defs><linearGradient id="lvLensA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c486"/><stop offset="1" stop-color="#0f9d6a"/></linearGradient><linearGradient id="lvLensB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f9d6a"/><stop offset="1" stop-color="#19c486"/></linearGradient></defs><g class="mf-lens-ring"><path d="M13.7 31.9A13.5 13.5 0 0 1 13.7 8.1" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><path d="M26.3 8.1A13.5 13.5 0 0 1 26.3 31.9" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><circle cx="20" cy="20" r="3.6" fill="url(#lvLensB)"/></g><path d="M34.5 34.5 42 42" stroke="url(#lvLensB)" stroke-width="6" stroke-linecap="round"/></svg>';
   function modeNow() { try { var v = typeof currentView !== "undefined" ? currentView : ""; return v === "vendors" ? "vendors" : v === "search" ? "search" : ""; } catch (_) { return ""; } }
   // the 3D magnifier (Search) and the 3D map pin (Vendors), floating on their own: no tile behind them
   function core(mode) { return '<span class="mf-core mf-3dcore"><img class="mf-3d" src="/icons3d/lv/' + (mode === "search" ? "search" : "map-pin") + '.webp" alt="" width="64" height="64" draggable="false" decoding="async"></span>'; }
@@ -3406,7 +3411,7 @@ window.lvAskCancel = async function (orderId) {
 (function () {
   "use strict";
   var KEY = "lv-swipe-hint-v1", shownFor = null;
-  function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } }
+  function seen() { return true; } // the swipe-to-next-product hint is off: swiping between products was removed
   function show() {
     if (seen() || document.getElementById("lvSwipeHint")) return;
     var d = document.createElement("div");
@@ -5363,8 +5368,40 @@ window.lvAskCancel = async function (orderId) {
   };
   // empty states drawn by lvIllus (orders, cart, messages)
   var illus0 = window.lvIllus;
+  // origami paper boat for empty order lists (drawn, no 3D)
+  var ORI = {
+    plane: '<polygon points="12,58 148,16 84,98" fill="#a7f3d0"/><polygon points="12,58 84,98 70,66" fill="#6ee7b7"/><polygon points="70,66 84,98 96,84" fill="#0b6b4a"/><polygon points="148,16 84,98 96,84" fill="#19b585"/><polygon points="148,16 70,66 12,58" fill="#d1fae5"/>',
+    bell: '<polygon points="80,16 56,34 104,34" fill="#d1fae5"/><polygon points="56,34 104,34 124,86 36,86" fill="#34d399"/><polygon points="80,34 104,34 124,86 80,86" fill="#0f9d6a"/><polygon points="56,34 80,34 80,86 36,86" fill="#6ee7b7"/><polygon points="30,86 130,86 142,96 18,96" fill="#0b6b4a"/><polygon points="68,96 92,96 80,108" fill="#19b585"/>',
+    bag: '<polygon points="30,44 130,44 140,100 20,100" fill="#34d399"/><polygon points="80,44 130,44 140,100 80,100" fill="#0f9d6a"/><polygon points="30,44 80,44 80,100 20,100" fill="#6ee7b7"/><polygon points="52,44 60,22 100,22 108,44" fill="#a7f3d0"/><polygon points="60,22 100,22 96,30 64,30" fill="#0b6b4a"/>',
+    boat: '<polygon points="80,12 80,62 34,62" fill="#a7f3d0"/><polygon points="80,12 126,62 80,62" fill="#6ee7b7"/><polygon points="80,12 80,62 100,62" fill="#34d399"/><polygon points="18,64 80,64 80,94 40,94" fill="#0b6b4a"/><polygon points="80,64 142,64 120,94 80,94" fill="#0f9d6a"/><polygon points="18,64 142,64 134,70 26,70" fill="#19b585"/>'
+  };
+  window.lvOrigami = function (kind, px) {
+    var w = px || 120;
+    return '<svg class="lv-origami" width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="48" ry="5" fill="currentColor" opacity=".1"/>' + (ORI[kind] || ORI.boat) + '</svg>';
+  };
+  (function () {
+    var prev = window.lv3dIcon;
+    window.lv3dIcon = function (name, px) {
+      var n = String(name || "");
+      if (n.indexOf("empty-") === 0) {
+        var k = /notif/.test(n) ? "bell" : /message|chat/.test(n) ? "plane" : /cart/.test(n) ? "bag" : "boat";
+        return window.lvOrigami(k, Math.max(104, px || 104));
+      }
+      return prev ? prev.apply(this, arguments) : "";
+    };
+  })();
+  window.lvOrigamiBoat = function (px) {
+    var w = px || 120;
+    return '<svg class="lv-origami" width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 160 120" aria-hidden="true">' +
+      '<ellipse cx="80" cy="108" rx="48" ry="6" fill="currentColor" opacity=".1"/>' +
+      '<polygon points="80,12 80,62 34,62" fill="#a7f3d0"/><polygon points="80,12 126,62 80,62" fill="#6ee7b7"/><polygon points="80,12 80,62 100,62" fill="#34d399"/>' +
+      '<polygon points="18,64 80,64 80,94 40,94" fill="#0b6b4a"/><polygon points="80,64 142,64 120,94 80,94" fill="#0f9d6a"/><polygon points="18,64 142,64 134,70 26,70" fill="#19b585"/></svg>';
+  };
   window.lvIllus = function (kind, px) {
     var map = { box: "empty-orders", cart: "empty-cart", chat: "empty-messages" };
+    if (kind === "box") return window.lvOrigamiBoat(Math.max(104, px || 64));
+    if (kind === "chat") return window.lvOrigami("plane", Math.max(104, px || 76));
+    if (kind === "cart") return window.lvOrigami("bag", Math.max(104, px || 76));
     if (map[kind]) return window.lv3dIcon(map[kind], Math.max(96, Math.round((px || 64) * 1.6)));
     return typeof illus0 === "function" ? illus0.apply(this, arguments) : "";
   };
@@ -5556,7 +5593,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Revenue chart: a small palette button next to its title lets the shop pick the chart's colour (kept on this phone) ===== */
 (function () {
   "use strict";
-  var KEY = "lv-chart-colour", COLS = ["#16a06a", "#2563eb", "#7c3aed", "#db2777", "#ea580c", "#0891b2", "#ca8a04", "#475569"];
+  var KEY = "lv-chart-colour", COLS = ["#16a06a", "#2563eb", "#0f9d6a", "#0f9d6a", "#ea580c", "#0f9d6a", "#ca8a04", "#475569"];
   function saved() { try { return localStorage.getItem(KEY) || ""; } catch (_) { return ""; } }
   function paint(wrap, c) { if (c) wrap.style.setProperty("--primary", c); else wrap.style.removeProperty("--primary"); }
   var orig = window.buildRevenueChart;
@@ -7381,9 +7418,9 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
   var RTHEMES = [
     { id: "classic", name: "Classic", a: "#0f9a69", b: "#06402e", ink: "#ffffff", tint: "#e8f7f0" },
     { id: "midnight", name: "Midnight", a: "#1e293b", b: "#0b1220", ink: "#ffffff", tint: "#e8edf5" },
-    { id: "royal", name: "Royal", a: "#6d4aff", b: "#2a1a78", ink: "#ffffff", tint: "#eeeaff" },
+    { id: "royal", name: "Royal", a: "#34d399", b: "#065f46", ink: "#ffffff", tint: "#eeeaff" },
     { id: "sunset", name: "Sunset", a: "#ff8a3d", b: "#c2410c", ink: "#ffffff", tint: "#fff0e6" },
-    { id: "rose", name: "Rose", a: "#ec4899", b: "#9d174d", ink: "#ffffff", tint: "#fde8f2" },
+    { id: "rose", name: "Rose", a: "#0f9d6a", b: "#9d174d", ink: "#ffffff", tint: "#fde8f2" },
     { id: "urgent", name: "Urgent", a: "#ef4444", b: "#991b1b", ink: "#ffffff", tint: "#fee9e9", tag: "URGENT" },
     { id: "festive", name: "Merry Christmas", a: "#15803d", m: "#14532d", b: "#b91c1c", ink: "#ffffff", tint: "#eaf6ec", tag: "MERRY CHRISTMAS", deco: "snow" }
   ];
@@ -7598,19 +7635,19 @@ window.lvGoToNewOrder = function (orderId) {
   var SLIDES = {
     send: [
       ["3 free order payments every day", "Pay for orders with your wallet: your first three each day are on us.", "cash", "#0f9a69,#06402e"],
-      ["Instant, to any @tag", "Money arrives in their wallet the moment you send it.", "tx-paid", "#5b3fe0,#2a1a78"],
+      ["Instant, to any @tag", "Money arrives in their wallet the moment you send it.", "tx-paid", "#34d399,#065f46"],
       ["Protected by your PIN", "Nothing leaves your wallet without your 6-digit PIN.", "withdrawal-approved", "#2f6bff,#1a3fa8"],
       ["Save your favourites", "Tap the heart on a receipt to send again in one tap.", "points", "#f59e0b,#b45309"]
     ],
     history: [
       ["Share any receipt", "Open a transaction and tap Share receipt to send it on WhatsApp or anywhere.", "moved-up", "#0f9a69,#06402e"],
-      ["See where your money goes", "Tap Analysis for a clear picture of your month.", "stat-views", "#5b3fe0,#2a1a78"],
+      ["See where your money goes", "Tap Analysis for a clear picture of your month.", "stat-views", "#34d399,#065f46"],
       ["Your wallet is protected", "Every payment, transfer and withdrawal needs your 6-digit PIN.", "withdrawal-approved", "#2f6bff,#1a3fa8"]
     ],
     withdraw: [
       ["To any Nigerian bank", "Send your money to your own account, any time.", "payout-sent", "#0f9a69,#06402e"],
       ["Usually in minutes", "Most withdrawals arrive within minutes.", "tx-onway", "#2f6bff,#1a3fa8"],
-      ["Protected by your PIN", "Every withdrawal needs your 6-digit PIN.", "withdrawal-approved", "#5b3fe0,#2a1a78"]
+      ["Protected by your PIN", "Every withdrawal needs your 6-digit PIN.", "withdrawal-approved", "#34d399,#065f46"]
     ]
   };
   window.lvPayCarousel = function (kind) {
@@ -7636,7 +7673,7 @@ window.lvGoToNewOrder = function (orderId) {
   "use strict";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var CAT = { topup: "Money added", transfer_in: "Received", transfer_out: "Transfers", order_payment: "Order payments", refund_in: "Refunds", refund_out: "Refunds to buyers", earnings_in: "Shop earnings", withdrawal: "Withdrawals", withdrawal_return: "Returned" };
-  var COLORS = ["#10a36d", "#7c4dff", "#2f6bff", "#f59e0b", "#ef4444", "#14b8a6", "#ec4899"];
+  var COLORS = ["#10a36d", "#34d399", "#2f6bff", "#f59e0b", "#ef4444", "#0f9d6a", "#0f9d6a"];
   function N(k) { return "₦" + (Number(k || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function E(v) { return typeof esc === "function" ? esc(v) : String(v); }
   // Levi's Analysis mode for the month on screen: what he is told (figures, categories, the month's transactions) and the
@@ -8225,7 +8262,7 @@ window.lvNoImageHtml = function (seed) {
 
 /* ===== The chat's three-dots menu is a bottom drawer with coloured icons (tap outside to close) ===== */
 (function () {
-  var COL = [[/thumbtack|pin/, "#f59e0b"], [/list|folder|plus|bookmark/, "#3b82f6"], [/box-archive|archive|inbox/, "#8b5cf6"], [/user-slash|ban|block/, "#ef4444"], [/trash/, "#e11d48"], [/user|profile|store|eye/, "#14b8a6"], [/flag|exclamation|triangle/, "#f97316"], [/envelope|unread|circle-dot/, "#0ea5e9"]];
+  var COL = [[/thumbtack|pin/, "#f59e0b"], [/list|folder|plus|bookmark/, "#3b82f6"], [/box-archive|archive|inbox/, "#0f9d6a"], [/user-slash|ban|block/, "#ef4444"], [/trash/, "#e11d48"], [/user|profile|store|eye/, "#0f9d6a"], [/flag|exclamation|triangle/, "#f97316"], [/envelope|unread|circle-dot/, "#0ea5e9"]];
   function colorFor(cls) { for (var i = 0; i < COL.length; i++) if (COL[i][0].test(cls)) return COL[i][1]; return "#64748b"; }
   function close() {
     var s = document.getElementById("lvChatSheet"); if (!s) return;
@@ -8311,7 +8348,8 @@ window.lvNoImageHtml = function (seed) {
     loading = (async function () {
       for (var tries = 0; tries < 3; tries++) {
         try {
-          var r = await sb.from("vendor_statuses").select("id,vendor_id,product_id,caption,show_price,animation,created_at,expires_at,vendor:vendors(id,business_name,logo_url,verification_status),product:products(id,name,photos,sale_price,discount_price,is_service)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true }).limit(200);
+          var qs = function (withMusic) { return sb.from("vendor_statuses").select("id,vendor_id,product_id,caption,show_price,animation," + (withMusic ? "music_id," : "") + "created_at,expires_at,vendor:vendors(id,business_name,logo_url,verification_status),product:products(id,name,photos,sale_price,discount_price,is_service)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true }).limit(200); };
+          var r = await qs(true); if (r && r.error && /music_id/i.test(r.error.message || "")) r = await qs(false);
           if (r && !r.error && Array.isArray(r.data)) { cache = { at: Date.now(), rows: r.data }; try { localStorage.setItem(KEEP, JSON.stringify({ rows: r.data })); } catch (_) {} return cache.rows; }
         } catch (_) {}
         await new Promise(function (ok) { setTimeout(ok, 700 * (tries + 1)); });
@@ -8338,7 +8376,7 @@ window.lvNoImageHtml = function (seed) {
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(true).then(function () { paintNavBadge(); paintStrip(); }); });
   var nbT = 0;
   new MutationObserver(function () { if (nbT) return; nbT = setTimeout(function () { nbT = 0; paintNavBadge(); }, 150); }).observe(document.body, { childList: true, subtree: true });
-  var NOSTATUS = '<svg class="lvst-noic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="32" cy="32" r="17" fill="currentColor" fill-opacity=".1"/><path d="M26 32h12M32 26v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="14" r="4" fill="#22c55e"/></svg>';
+  var NOSTATUS = '<svg class="lvst-noic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="32" cy="32" r="17" fill="currentColor" fill-opacity=".1"/><path d="M26 32h12M32 26v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="14" r="4" fill="#0f9d6a"/></svg>';
   // people only see updates from the shops they follow (and their own shop's)
   function followed(vid) {
     try { var f = typeof window.followedVendorSet === "function" ? window.followedVendorSet() : null; return !!(f && f.has(String(vid))); } catch (_) { return false; }
@@ -8422,6 +8460,64 @@ window.lvNoImageHtml = function (seed) {
 
   /* ---- the full-screen viewer (WhatsApp-style: bars + header on top, the picture, a compact product card and a slim like row) ---- */
   var V = null, DUR = 6000;
+  /* ---- Music for updates: a built-in library of original, royalty-free clips (files in public/music/<id>.mp3).
+          To add a clip: put the file there and add one line to MUSIC (a new category needs one line in MUSIC_CATS too). ---- */
+  var MUSIC_CATS = [["afrobeats", "Afrobeats", "fa-drum"], ["gospel", "Gospel", "fa-hands-praying"], ["chill", "Chill", "fa-mug-hot"]];
+  var MUSIC = [
+    { id: "afro-1", cat: "afrobeats", name: "Lagos Sunshine", note: "Upbeat, feel-good", dur: "0:14" },
+    { id: "gospel-1", cat: "gospel", name: "Morning Light", note: "Hopeful, peaceful", dur: "0:12" },
+    { id: "chill-1", cat: "chill", name: "Slow Evening", note: "Mellow, lo-fi", dur: "0:12" }
+  ];
+  function musicById(id) { for (var i = 0; i < MUSIC.length; i++) if (MUSIC[i].id === id) return MUSIC[i]; return null; }
+  function musicCatName(c) { for (var i = 0; i < MUSIC_CATS.length; i++) if (MUSIC_CATS[i][0] === c) return MUSIC_CATS[i][1]; return ""; }
+  var tune = null;
+  function tuneMuted() { try { return localStorage.getItem("lvStMute") === "1"; } catch (_) { return false; } }
+  function tunePlay(id, muted) {
+    var m = musicById(id); if (!m) return;
+    if (!tune) { tune = new Audio(); tune.preload = "auto"; tune.loop = true; }
+    if (tune.getAttribute("data-id") !== m.id) { tune.setAttribute("data-id", m.id); tune.src = "/music/" + m.id + ".mp3"; }
+    tune.muted = !!muted;
+    try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {}
+  }
+  function tuneStop() { if (!tune) return; try { tune.pause(); tune.removeAttribute("data-id"); tune.removeAttribute("src"); tune.load(); } catch (_) {} }
+  function musicPill(m) { var off = tuneMuted(); return '<button type="button" class="lvst-mu' + (off ? " off" : "") + '" data-mute aria-pressed="' + off + '" aria-label="Music: ' + E(m.name) + '. Tap to turn the sound on or off"><i class="fa-solid fa-music"></i><span>' + E(m.name) + '</span><i class="lvst-mu-v fa-solid ' + (off ? "fa-volume-xmark" : "fa-volume-high") + '"></i></button>'; }
+  function toggleMute() {
+    var on = !tuneMuted(); try { localStorage.setItem("lvStMute", on ? "1" : "0"); } catch (_) {}
+    if (tune) { tune.muted = on; if (!on && tune.paused && V && !Object.keys(V.holds).length) { try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {} } }
+    var b = V && V.el.querySelector("[data-mute]"); if (!b) return;
+    b.classList.toggle("off", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    var ic = b.querySelector(".lvst-mu-v"); if (ic) ic.className = "lvst-mu-v fa-solid " + (on ? "fa-volume-xmark" : "fa-volume-high");
+  }
+  // the picker: categories on top, a list of clips below; tap the round button to listen, tap the name to choose it
+  function openMusic(cur, onPick) {
+    var old = document.getElementById("lvMusic"); if (old) old.remove();
+    var cats = MUSIC_CATS.filter(function (c) { return MUSIC.some(function (m) { return m.cat === c[0]; }); }), cat = "all", playing = "", mq = "", sel = cur || "";
+    var w = document.createElement("div"); w.id = "lvMusic"; w.className = "lvmu";
+    w.innerHTML = '<div class="lvmu-bd" data-mclose></div><div class="lvmu-card" role="dialog" aria-label="Choose music"><span class="lvmu-handle"></span><div class="lvmu-h"><b>Choose music</b><button type="button" class="lvmu-x" data-mclose aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><label class="lvmu-q"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="lvmuQ" inputmode="search" enterkeyhint="search" placeholder="Search songs or moods" aria-label="Search music" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="lvmu-cats" id="lvmuCats"></div><div class="lvmu-list" id="lvmuList"></div><div class="lvmu-ft"><button type="button" class="lvmu-use" id="lvmuUse" data-use>Use this song</button></div></div>';
+    document.body.appendChild(w);
+    var catsEl = w.querySelector("#lvmuCats"), listEl = w.querySelector("#lvmuList");
+    function draw() {
+      catsEl.innerHTML = [["all", "All", "fa-music"]].concat(cats).map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (cat === c[0] ? "on" : "") + '"><i class="fa-solid ' + c[2] + '"></i>' + E(c[1]) + "</button>"; }).join("");
+      var rows = MUSIC.filter(function (m) { return (cat === "all" || m.cat === cat) && (!mq || (m.name + " " + (m.note || "") + " " + musicCatName(m.cat)).toLowerCase().indexOf(mq) >= 0); });
+      var wv = '<span class="lve-wave" aria-hidden="true"><i style="height:38%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:44%"></i><i style="height:72%"></i><i style="height:96%"></i><i style="height:50%"></i><i style="height:34%"></i></span>';
+      listEl.innerHTML = rows.map(function (m) {
+          var pl = playing === m.id, on = sel === m.id;
+          return '<button type="button" class="lvmu-r2' + (on ? " on" : "") + '" data-sel="' + E(m.id) + '" aria-pressed="' + on + '"><span class="lvmu-ic lve-g-' + m.cat + '"><i class="fa-solid ' + (pl ? "fa-stop" : "fa-play") + '"></i></span><span class="lvmu-t"><b>' + E(m.name) + "</b><small>" + E(musicCatName(m.cat)) + " · " + E(m.dur || "") + "</small></span>" + (on || pl ? wv : "") + (on ? '<i class="fa-solid fa-check lvmu-ck2"></i>' : "") + "</button>";
+        }).join("") + (rows.length ? "" : '<p class="lvmu-none">No songs match “' + E(mq) + '”. More music is coming soon.</p>');
+      var use = w.querySelector("#lvmuUse"); if (use) use.disabled = !sel;
+    }
+    w.querySelector("#lvmuQ").addEventListener("input", function (e) { mq = e.target.value.trim().toLowerCase(); draw(); });
+    function close() { tuneStop(); w.remove(); document.removeEventListener("keydown", key); }
+    function key(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", key);
+    w.addEventListener("click", function (e) {
+      if (e.target.closest("[data-mclose]")) return close();
+      var c = e.target.closest("[data-c]"); if (c) { cat = c.getAttribute("data-c"); return draw(); }
+      var sr = e.target.closest("[data-sel]"); if (sr) { var sid = sr.getAttribute("data-sel"); if (sel === sid && playing === sid) { playing = ""; tuneStop(); } else { sel = sid; playing = sid; tunePlay(sid, false); } return draw(); }
+      if (e.target.closest("[data-use]")) { if (!sel) return; var pid = sel; close(); onPick(pid); }
+    });
+    draw();
+  }
   async function openViewer(vendorId) {
     var gs = groups(await load(false)), gi = gs.findIndex(function (g) { return g.id === vendorId; }); if (gi < 0) return;
     closeViewer();
@@ -8435,7 +8531,7 @@ window.lvNoImageHtml = function (seed) {
     show();
   }
   function closeViewer(fromPop, then) {
-    if (!V) return; clearTimeout(V.timer); V.el.remove();
+    if (!V) return; clearTimeout(V.timer); V.el.remove(); tuneStop();
     try { window.removeEventListener("popstate", V.pop); } catch (_) {} try { document.removeEventListener("keydown", V.key); } catch (_) {}
     V = null;
     var back = !fromPop && history.state && history.state.lvStatus;
@@ -8449,8 +8545,8 @@ window.lvNoImageHtml = function (seed) {
   }
   // the 6-second timer can be paused by several things at once (finger held, menu open, sheet open, button pressed)
   function runTimer() { if (!V) return; clearTimeout(V.timer); V.t0 = Date.now(); V.timer = setTimeout(function () { step(1); }, Math.max(50, V.left)); }
-  function pause(why) { if (!V) return; if (!Object.keys(V.holds).length) { clearTimeout(V.timer); V.left = Math.max(50, V.left - (Date.now() - V.t0)); V.el.classList.add("lvst-paused"); barState("paused"); } V.holds[why] = 1; }
-  function resume(why) { if (!V || !V.holds[why]) return; delete V.holds[why]; if (!Object.keys(V.holds).length) { V.el.classList.remove("lvst-paused"); barState("running"); runTimer(); } }
+  function pause(why) { if (!V) return; if (!Object.keys(V.holds).length) { clearTimeout(V.timer); V.left = Math.max(50, V.left - (Date.now() - V.t0)); V.el.classList.add("lvst-paused"); barState("paused"); if (tune) { try { tune.pause(); } catch (_) {} } } V.holds[why] = 1; }
+  function resume(why) { if (!V || !V.holds[why]) return; delete V.holds[why]; if (!Object.keys(V.holds).length) { V.el.classList.remove("lvst-paused"); barState("running"); runTimer(); if (tune && V.tuneId) { try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {} } } }
   // the progress bar is drawn by script on every frame (not by a CSS animation), so nothing in the page can switch it off
   function barLoop() {
     if (!V) return; var v = V; cancelAnimationFrame(v.raf);
@@ -8601,6 +8697,7 @@ window.lvNoImageHtml = function (seed) {
         else if (a === "shop") { var vid = s.vendor_id; closeViewer(false, function () { try { navigate("storefront", { vendorId: vid }); } catch (_) {} }); }
         return;
       }
+      if (t.closest("[data-mute]")) { e.stopPropagation(); return toggleMute(); }
       if (t.closest("[data-x]")) return closeViewer();
       if (t.closest("[data-dots]")) { openMenu(s, V.gs[V.gi].own); return; }
       // the shop's picture or name at the top opens its shop, like WhatsApp
@@ -8628,11 +8725,13 @@ window.lvNoImageHtml = function (seed) {
     var like = own
       ? '<div class="lvst-likes"><button type="button" id="lvStViews" data-views aria-label="See who viewed"><i class="fa-regular fa-eye"></i> <span>…</span><i class="fa-solid fa-chevron-up lvst-up" aria-hidden="true"></i></button></div>'
       : '<button type="button" class="lvst-lk" id="lvStLike" data-like aria-pressed="false"><i class="fa-regular fa-heart"></i><span>Like</span></button>';
+    var mu = s.music_id ? musicById(s.music_id) : null;
+    if (mu) { if (V.tuneId !== mu.id) { V.tuneId = mu.id; tunePlay(mu.id, tuneMuted()); } } else if (V.tuneId) { V.tuneId = ""; tuneStop(); }
     var oldStage = V.cube ? V.el.querySelector(".lvst-stage") : null, cubeDir = V.cube, cubeKind = V.cubeKind; V.cube = 0;
     var markup = '<div class="lvst-stage">' + '<div class="lvst-media"><div class="lvst-bg lvst-a-' + anim + '" style="background-image:url(' + E(ph || "") + ')"></div></div><div class="lvst-shade"></div>' +
       '<div class="lvst-bars">' + g.items.map(function (_, k) { return '<i class="' + (k < V.i ? "d" : k === V.i ? "run" : "") + '">' + (k === V.i ? "<b></b>" : "") + "</i>"; }).join("") + "</div>" +
       '<div class="lvst-top"><button type="button" class="lvst-shop" data-shop aria-label="Open ' + E(g.vendor.business_name) + '\'s shop">' + avatar(g.vendor.logo_url, g.vendor.business_name, "lvst-av sm") + '<span class="lvst-who"><b>' + E(g.vendor.business_name) + vtick(g.vendor) + "</b><small>" + ago(s.created_at) + '</small></span></button><button type="button" class="lvst-ib" data-dots aria-label="More options" aria-haspopup="menu"><i class="fa-solid fa-ellipsis-vertical"></i></button></div>' +
-      '<button type="button" class="lvst-tap l" data-p aria-label="Previous"></button><button type="button" class="lvst-tap r" data-n aria-label="Next"></button>' +
+      (mu ? musicPill(mu) : "") + '<button type="button" class="lvst-tap l" data-p aria-label="Previous"></button><button type="button" class="lvst-tap r" data-n aria-label="Next"></button>' +
       '<div class="lvst-bottom"><div class="lvst-card' + (anim === "advert" ? " lvst-adv" : "") + '">' + (s.caption ? '<p class="lvst-cap">' + E(s.caption) + "</p>" : "") + '<div class="lvst-line"><h4>' + E(gone ? "This product is no longer available" : p.name) + "</h4>" + (price && !gone ? '<div class="lvst-pr">' + price + "</div>" : "") + "</div>" + acts + "</div>" + like + "</div></div>";
     if (oldStage) cubeSwap(markup, oldStage, cubeDir, cubeKind); else { V.el.innerHTML = markup; V.stage = V.el.firstChild; }
     V.ready = false;
@@ -8674,17 +8773,17 @@ window.lvNoImageHtml = function (seed) {
   }
 
   /* ---- Add a status (the shop's owner): one flat page. Preview and edits on top, your products in a grid underneath ---- */
-  var STYLES = [["none", "Standard", "fa-image"], ["zoom", "Zoom", "fa-magnifying-glass-plus"], ["pan", "Drift", "fa-arrows-left-right"], ["advert", "Advert", "fa-bullhorn"], ["random", "Surprise me", "fa-shuffle"]];
+  var STYLES = [["none", "Standard", "fa-image"], ["zoom", "Zoom", "fa-magnifying-glass-plus"], ["pan", "Drift", "fa-arrows-left-right"], ["advert", "Advert", "fa-bullhorn"], ["random", "Surprise", "fa-shuffle"]];
   async function openAdd() {
     var vid = myVendorId(); if (!vid) { showToast("Only shops can add a status.", "info"); return; }
-    var el = lvTeamOverlay("lvStAdd", "New status", '<p class="muted">Loading your products…</p>', "Pick products, then make it yours");
+    var el = lvTeamOverlay("lvStAdd", "New status", '<p class="muted">Loading your products…</p>', "Make it yours, then post");
     var body = el.querySelector("[data-lv-body]");
     var r = await sb.from("products").select("id,name,photos,sale_price,is_service").eq("vendor_id", vid).eq("status", "active").order("created_at", { ascending: false }).limit(200);
     var list = (r && r.data) || [];
     if (!list.length) { body.innerHTML = '<div class="tm-empty"><i class="fa-solid fa-box-open"></i><b>No products yet</b>Add a product first, then share it as a status.</div>'; return; }
     try { await load(true); } catch (_) {}
     var live = {}, liveN = 0; cache.rows.forEach(function (x) { if (x.vendor_id === vid && new Date(x.expires_at) > new Date()) { liveN++; if (x.product_id) live[x.product_id] = 1; } });
-    var room = Math.max(0, 10 - liveN), picks = [], caps = {}, active = null, showPrice = true, anim = "none", q = "";
+    var room = Math.max(0, 10 - liveN), picks = [], caps = {}, active = null, showPrice = true, anim = "none", music = "", q = "";
     var byId = function (id) { return list.find(function (x) { return x.id === id; }); };
     body.innerHTML = '<div class="lve"><div class="lve-prev" id="lvePrev"></div><div class="lve-edit" id="lveEdit"></div>' +
       '<h3 class="lve-h">Your products</h3><div class="lve-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="lvPkQ" inputmode="search" enterkeyhint="search" placeholder="Search your products" aria-label="Search your products" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
@@ -8692,26 +8791,36 @@ window.lvNoImageHtml = function (seed) {
       '<div class="lve-bar"><span id="lveN"></span><button type="button" class="lve-go" id="lveGo" disabled>Post</button></div>';
     var $ = function (id) { return document.getElementById(id); };
     var prev = $("lvePrev"), edit = $("lveEdit"), grid = $("lvPkGrid"), cnt = $("lveN"), go = $("lveGo"), inp = $("lvPkQ");
+    var capOpen = false;
+    function wave(n) { var h = [38, 70, 100, 55, 30, 62, 88, 44, 72, 96, 50, 34, 80, 60, 40, 28], o = ""; for (var i = 0; i < n; i++) o += '<i style="height:' + h[i % h.length] + '%"></i>'; return '<span class="lve-wave" aria-hidden="true">' + o + "</span>"; }
     function drawPrev() {
       var p = byId(active);
       if (!p) { prev.className = "lve-prev"; prev.innerHTML = '<div class="lve-empty"><i class="fa-regular fa-image"></i><b>Your status preview</b><span>Pick a product below to start</span></div>'; return; }
       var ph = p.photos && p.photos[0], an = anim === "random" ? "zoom" : anim;
       prev.className = "lve-prev on";
-      prev.innerHTML = '<div class="lve-bg lve-a-' + an + '"' + (ph ? ' style="background-image:url(' + E(ph) + ')"' : "") + '></div><span class="lve-sh"></span><span class="lve-who">' + avatar(vendor.logo_url, vendor.business_name, "lvu-av") + "<b>" + E(vendor.business_name) + '</b></span>' +
-        '<div class="lve-tx' + (anim === "advert" ? " lve-adv" : "") + '"><p class="lve-cap"' + (caps[active] ? "" : " hidden") + ">" + E(caps[active] || "") + '</p><div class="lve-line"><b>' + E(p.name) + "</b>" + (showPrice && p.sale_price ? '<em class="lve-pr">' + naira(p.sale_price) + "</em>" : "") + "</div></div>";
+      var mp = musicById(music);
+      prev.innerHTML = '<div class="lve-bg lve-a-' + an + '"' + (ph ? ' style="background-image:url(' + E(ph) + ')"' : "") + '></div><span class="lve-sh"></span><span class="lve-tools"><button type="button" data-t-music class="' + (mp ? "on" : "") + '" aria-label="Music"><i class="fa-solid fa-music"></i>' + (mp ? "<em></em>" : "") + '</button><button type="button" data-t-style aria-label="Change how it moves"><i class="fa-solid fa-wand-magic-sparkles"></i></button><button type="button" data-t-price class="' + (showPrice ? "on" : "") + '" aria-label="Show or hide the price"><b>₦</b></button><button type="button" data-t-cap class="' + (capOpen || caps[active] ? "on" : "") + '" aria-label="Write a caption"><b>Aa</b></button></span><span class="lve-who">' + avatar(vendor.logo_url, vendor.business_name, "lvu-av") + "<b>" + E(vendor.business_name) + '</b></span>' + (mp ? '<span class="lve-mus"><i class="fa-solid fa-music"></i>' + E(mp.name) + "</span>" : "") +
+        '<div class="lve-tx' + (anim === "advert" ? " lve-adv" : "") + '">' + (capOpen ? '<input class="lve-capin" data-cap="' + E(active) + '" maxlength="140" placeholder="Add a caption" value="' + E(caps[active] || "") + '">' : '<p class="lve-cap"' + (caps[active] ? "" : " hidden") + ">" + E(caps[active] || "") + "</p>") + '<div class="lve-line"><b>' + E(p.name) + "</b>" + (showPrice && p.sale_price ? '<em class="lve-pr">' + naira(p.sale_price) + "</em>" : "") + "</div></div>";
+      if (capOpen) { var ci = prev.querySelector(".lve-capin"); if (ci) setTimeout(function () { try { ci.focus(); } catch (_) {} }, 30); }
     }
     function drawEdit() {
       if (!picks.length) { edit.innerHTML = ""; return; }
-      var rows = picks.map(function (id) {
+      var cur = byId(active), th = cur && cur.photos && cur.photos[0], mp = musicById(music);
+      var rows = picks.length > 1 ? '<div class="lve-rows">' + picks.map(function (id) {
         var x = byId(id), ph = x && x.photos && x.photos[0];
         return '<div class="lve-row' + (id === active ? " on" : "") + '" data-row="' + E(id) + '"><span class="lve-rt">' + (ph ? '<img src="' + E(ph) + '" alt="">' : '<i class="fa-solid fa-image"></i>') + '</span><span class="lve-rc"><b>' + E(x ? x.name : "") + '</b><input class="lve-in" data-cap="' + E(id) + '" maxlength="140" placeholder="Add a caption (optional)" value="' + E(caps[id] || "") + '"></span><button type="button" class="lve-rm" data-rm="' + E(id) + '" aria-label="Remove ' + E(x ? x.name : "") + '"><i class="fa-solid fa-xmark"></i></button></div>';
-      }).join("");
-      edit.innerHTML = '<div class="lve-rows">' + rows + "</div>" +
-        '<label class="lve-sw"><span>Show the price</span><button type="button" data-price class="' + (showPrice ? "on" : "") + '" role="switch" aria-checked="' + showPrice + '"><i></i></button></label>' +
-        '<p class="lve-l">Style</p><div class="lve-anims">' + STYLES.map(function (a) { return '<button type="button" data-anim="' + a[0] + '" class="' + (anim === a[0] ? "on" : "") + '"><i class="fa-solid ' + a[2] + '"></i>' + a[1] + "</button>"; }).join("") + "</div>" +
-        '<p class="lve-note"><i class="fa-regular fa-clock"></i> Stays up for 24 hours. Followers who allow it get an alert.</p>';
+      }).join("") + "</div>" : "";
+      edit.innerHTML = '<div class="lve-lh"><b>Style</b><span>How it moves</span></div><div class="lve-anims">' + STYLES.map(function (a) {
+        return '<button type="button" data-anim="' + a[0] + '" class="' + (anim === a[0] ? "on" : "") + '"><span class="lve-th"' + (th ? ' style="background-image:url(' + E(th) + ')"' : "") + '>' + (a[0] === "advert" ? "<u>NEW</u>" : a[0] === "random" ? '<i class="fa-solid fa-shuffle"></i>' : "") + "</span><b>" + a[1] + "</b></button>";
+      }).join("") + "</div>" +
+        (mp ? '<div class="lve-mcard on"><button type="button" class="lve-mc-main" data-music><span class="lve-mi lve-g-' + mp.cat + '"><i class="fa-solid fa-music"></i></span><span class="lve-mt"><b>' + E(mp.name) + "</b><small>" + E(musicCatName(mp.cat)) + " · plays with your status</small></span>" + wave(10) + '</button><button type="button" class="lve-mx" data-music-x aria-label="Remove music"><i class="fa-solid fa-xmark"></i></button></div>'
+          : '<div class="lve-mcard"><button type="button" class="lve-mc-main" data-music><span class="lve-mi"><i class="fa-solid fa-music"></i></span><span class="lve-mt"><b>Add music</b><small>Pick a song to play with your status</small></span><i class="fa-solid fa-chevron-right"></i></button></div>') + rows;
     }
-    function drawBar() { cnt.innerHTML = picks.length ? "<b>" + picks.length + "</b> selected" : "Select products"; go.disabled = !picks.length; go.textContent = picks.length > 1 ? "Post " + picks.length : "Post"; }
+    function drawBar() {
+      var cur = byId(active), th = cur && cur.photos && cur.photos[0];
+      cnt.innerHTML = picks.length ? '<span class="lve-bt"' + (th ? ' style="background-image:url(' + E(th) + ')"' : "") + '></span><span class="lve-bx"><b>' + picks.length + (picks.length > 1 ? " products" : " product") + '</b><small><i class="fa-regular fa-clock"></i> Live for 24 hours</small></span>' : '<span class="lve-bx"><b>Select products</b><small><i class="fa-regular fa-clock"></i> Live for 24 hours</small></span>';
+      go.disabled = !picks.length; go.textContent = picks.length > 1 ? "Post " + picks.length : "Post";
+    }
     function drawGrid() {
       var f = list.filter(function (x) { return !q || String(x.name || "").toLowerCase().indexOf(q) >= 0; });
       grid.innerHTML = f.length ? f.map(function (x) {
@@ -8727,8 +8836,18 @@ window.lvNoImageHtml = function (seed) {
       b.classList.toggle("sel", at < 0); b.setAttribute("aria-pressed", at < 0 ? "true" : "false"); all();
     };
     inp.oninput = function () { q = inp.value.trim().toLowerCase(); drawGrid(); };
+    prev.onclick = function (e) {
+      if (e.target.closest("[data-t-music]")) { openMusic(music, function (id) { music = id; drawPrev(); drawEdit(); }); return; }
+      if (e.target.closest("[data-t-style]")) { var ks = STYLES.map(function (x) { return x[0]; }); anim = ks[(ks.indexOf(anim) + 1) % ks.length]; drawPrev(); drawEdit(); showToast("Style: " + STYLES[ks.indexOf(anim)][1], "info"); return; }
+      if (e.target.closest("[data-t-price]")) { showPrice = !showPrice; drawPrev(); drawEdit(); return; }
+      if (e.target.closest("[data-t-cap]")) { capOpen = !capOpen; drawPrev(); }
+    };
+    prev.oninput = function (e) { var c = e.target.closest && e.target.closest("[data-cap]"); if (c) caps[c.getAttribute("data-cap")] = c.value; };
+    prev.addEventListener("focusout", function (e) { if (capOpen && e.target.closest && e.target.closest(".lve-capin")) { capOpen = false; setTimeout(drawPrev, 120); } });
     edit.onclick = function (e) {
       var rm = e.target.closest("[data-rm]"); if (rm) { var id = rm.getAttribute("data-rm"); picks.splice(picks.indexOf(id), 1); if (active === id) active = picks[picks.length - 1] || null; drawGrid(); all(); return; }
+      if (e.target.closest("[data-music-x]")) { music = ""; drawPrev(); drawEdit(); return; }
+      if (e.target.closest("[data-music]")) { openMusic(music, function (id) { music = id; drawPrev(); drawEdit(); }); return; }
       var an = e.target.closest("[data-anim]"); if (an) { anim = an.getAttribute("data-anim"); drawPrev(); drawEdit(); return; }
       if (e.target.closest("[data-price]")) { showPrice = !showPrice; drawPrev(); drawEdit(); return; }
       var row = e.target.closest("[data-row]"); if (row && row.getAttribute("data-row") !== active && !e.target.closest("input")) { active = row.getAttribute("data-row"); drawPrev(); edit.querySelectorAll(".lve-row").forEach(function (n) { n.classList.toggle("on", n === row); }); }
@@ -8737,11 +8856,12 @@ window.lvNoImageHtml = function (seed) {
     edit.oninput = function (e) { var c = e.target.closest && e.target.closest("[data-cap]"); if (!c) return; var id = c.getAttribute("data-cap"); caps[id] = c.value; if (id !== active) return; var cp = prev.querySelector(".lve-cap"); if (cp) { cp.textContent = c.value; cp.hidden = !c.value; } };
     go.onclick = async function () {
       if (!picks.length) return; go.disabled = true; go.textContent = "Posting…";
-      var rowsA = picks.map(function (id) { return { vendor_id: vid, product_id: id, caption: (caps[id] || "").trim() || null, show_price: showPrice, animation: anim }; });
-      var ins = await sb.from("vendor_statuses").insert(rowsA);
+      var rowsA = picks.map(function (id) { return { vendor_id: vid, product_id: id, caption: (caps[id] || "").trim() || null, show_price: showPrice, animation: anim, music_id: music || null }; });
+      var ins = await sb.from("vendor_statuses").insert(rowsA), noMusic = false;
+      if (ins.error && /music_id/i.test(ins.error.message || "")) { noMusic = !!music; ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: x.caption, show_price: x.show_price, animation: x.animation }; })); }
       if (ins.error && /animation|column/i.test(ins.error.message || "")) ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: x.caption, show_price: x.show_price }; }));
       if (ins.error) { drawBar(); showToast(/not valid|does not exist|relation/i.test(ins.error.message || "") ? "Status is not switched on yet. Please try again shortly." : (ins.error.message || "Could not post it."), "error"); return; }
-      cache.at = 0; showToast(picks.length > 1 ? picks.length + " statuses are live for 24 hours." : "Your status is live for 24 hours.", "success"); try { history.back(); } catch (_) { el.remove(); } setTimeout(paintStrip, 300);
+      cache.at = 0; showToast((picks.length > 1 ? picks.length + " statuses are live for 24 hours." : "Your status is live for 24 hours.") + (noMusic ? " Music is not switched on yet, so it went up without it." : ""), "success"); try { history.back(); } catch (_) { el.remove(); } setTimeout(paintStrip, 300);
     };
     drawGrid(); all();
   }
@@ -8803,6 +8923,12 @@ window.lvNoImageHtml = function (seed) {
   function decorateSearch() {
     document.querySelectorAll("#app [data-vendor-id], #app [onclick*=\"storefront\"]").forEach(function (row) {
       if (row.closest("#lvStStrip,.vd-page,.lvst-v")) return;
+      if (row.hasAttribute("data-product-id") || row.closest("[data-product-id]") || row.querySelector("[data-product-id]") || row.closest(".search-result-row,.product-card,.sr-row,.product-detail-card,#productModal") || (typeof currentView !== "undefined" && currentView === "productDetail")) {
+        // a product (or the vendor line on a product page) is not a shop: no ring, and clear any ring already drawn
+        row.querySelectorAll(".lvst-chat-live,.lvst-sf-live").forEach(function (x) { x.classList.remove("lvst-chat-live", "lvst-sf-live", "lvst-sf-seen"); x.removeAttribute("data-lvst"); });
+        row.classList.remove("lvst-chat-live", "lvst-sf-live", "lvst-sf-seen");
+        return;
+      }
       var vid = row.getAttribute("data-vendor-id"); if (!vid) { var m = /vendorId:'([0-9a-f-]{36})'/.exec(row.getAttribute("onclick") || ""); vid = m && m[1]; }
       if (!vid) return;
       var av = row.querySelector(".avatar-circle, img, [class*='avatar'], [class*='logo'], .vd-initials"); if (!av) return;
@@ -8998,7 +9124,7 @@ window.lvNoImageHtml = function (seed) {
 (function () {
   "use strict";
   function E(s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var TONES = ["#16a34a", "#2563eb", "#7c3aed", "#ea580c", "#db2777", "#0891b2", "#ca8a04", "#4f46e5"];
+  var TONES = ["#16a34a", "#2563eb", "#0f9d6a", "#ea580c", "#0f9d6a", "#0f9d6a", "#ca8a04", "#0f9d6a"];
   function tone(k) { var h = 0, s = String(k || "?"); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return TONES[h % TONES.length]; }
   var ICONS = [[/fashion|cloth|beauty|hair|jewel|perfume|bag/i, "fa-shirt"], [/food|grocer|snack|drink|bever|bak/i, "fa-utensils"], [/tech|phone|gadget|electr|laptop/i, "fa-laptop"], [/book|stationer|school|educat/i, "fa-book"], [/service|repair|clean|tutor/i, "fa-screwdriver-wrench"], [/home|furnit|kitchen|decor/i, "fa-couch"], [/health|pharm|care/i, "fa-heart-pulse"], [/gift|art|craft/i, "fa-gift"]];
   function iconFor(name) { for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(name || "")) return ICONS[i][1]; return "fa-box"; }
@@ -9202,13 +9328,35 @@ window.lvNoImageHtml = function (seed) {
     var inp = document.getElementById("lvVdSearch"), box = document.getElementById("lvNfChips");
     if (!onNotifs() || !inp) { if (box) box.remove(); nfTime = nfKind = ""; return; }
     var inBox = box && box.contains(document.activeElement);
-    var show = document.activeElement === inp || inp.value || inBox;
+    var show = document.activeElement === inp || inp.value || inBox || (box && box.querySelector(".lv-nf-dd.open"));
     if (!show) { if (box) box.remove(); if (nfTime || nfKind) { nfTime = nfKind = ""; filterNotifs(); } return; }
     if (box) return;
     box = document.createElement("div"); box.id = "lvNfChips"; box.className = "lv-nf-chips";
-    var sel = function (id, label, list, cur) { return '<label class="lv-nf-sel"><span>' + label + '</span><select id="' + id + '"><option value="">Any</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (cur === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>"; };
-    box.innerHTML = sel("lvNfT", "When", NF_TIME, nfTime) + sel("lvNfK", "Kind", NF_KIND, nfKind);
-    box.addEventListener("change", function () { nfTime = (box.querySelector("#lvNfT") || {}).value || ""; nfKind = (box.querySelector("#lvNfK") || {}).value || ""; filterNotifs(); });
+    // two dropdowns drawn by the app (a phone's own picker takes the focus away from the search box, which used to close the whole row)
+    var dd = function (key, label, list, cur) {
+      var opts = [["", "Any"]].concat(list), now = (opts.filter(function (x) { return x[0] === cur; })[0] || opts[0])[1];
+      return '<div class="lv-nf-dd" data-dd="' + key + '"><span class="lv-nf-l">' + label + '</span><button type="button" class="lv-nf-btn" aria-haspopup="listbox" aria-expanded="false"><b>' + now + '</b><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="lv-nf-menu" role="listbox" hidden>' +
+        opts.map(function (x) { return '<button type="button" role="option" data-v="' + x[0] + '" class="' + (cur === x[0] ? "on" : "") + '" aria-selected="' + (cur === x[0]) + '"><span>' + x[1] + '</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>'; }).join("") + "</div></div>";
+    };
+    box.innerHTML = dd("t", "When", NF_TIME, nfTime) + dd("k", "Kind", NF_KIND, nfKind);
+    var closeMenus = function (except) { box.querySelectorAll(".lv-nf-dd").forEach(function (d) { if (d === except) return; d.classList.remove("open"); d.querySelector(".lv-nf-menu").hidden = true; d.querySelector(".lv-nf-btn").setAttribute("aria-expanded", "false"); }); };
+    box.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keep the search box focused while choosing
+    box.addEventListener("click", function (e) {
+      var d = e.target.closest(".lv-nf-dd"); if (!d) return;
+      var opt = e.target.closest(".lv-nf-menu [data-v]");
+      if (opt) {
+        var v = opt.getAttribute("data-v"), isT = d.getAttribute("data-dd") === "t";
+        if (isT) nfTime = v; else nfKind = v;
+        d.querySelector(".lv-nf-btn b").textContent = opt.querySelector("span").textContent;
+        d.querySelectorAll(".lv-nf-menu [data-v]").forEach(function (o) { var on = o === opt; o.classList.toggle("on", on); o.setAttribute("aria-selected", on ? "true" : "false"); });
+        closeMenus(); filterNotifs(); return;
+      }
+      if (e.target.closest(".lv-nf-btn")) {
+        var open = !d.classList.contains("open"); closeMenus(d);
+        d.classList.toggle("open", open); d.querySelector(".lv-nf-menu").hidden = !open; d.querySelector(".lv-nf-btn").setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    });
+    document.addEventListener("pointerdown", function (e) { if (box.isConnected && !e.target.closest("#lvNfChips")) closeMenus(); }, true);
     var host = document.querySelector("#app .notifications-page-shell") || document.getElementById("app");
     if (host) host.insertBefore(box, host.firstChild);
   }
@@ -9341,11 +9489,21 @@ window.lvNoImageHtml = function (seed) {
     return shuffle(out);
   }
 
+  // Vendor of the Week: three of the shop's products as a small grid that pops in one by one
+  function vowGrid(s) {
+    var its = (s.items || []).filter(function (x) { return x && x.photos && x.photos[0]; }).slice(0, 3);
+    if (its.length < 2) return "";
+    return '<div class="lvh-grid">' + its.map(function (x, k) { return '<button type="button" class="lvh-gt" style="--k:' + k + ';background-image:url(' + E(x.photos[0]) + ')" aria-label="' + E(x.name || "Product") + '" onclick="event.stopPropagation();navigate(\'productDetail\',{productId:\'' + E(x.id) + '\'})"></button>'; }).join("") + '</div>';
+  }
+
   function slideHtml(s, i) {
     var p = s.p, v = p.vendor, img = E(p.photos[0]);
     var BG = '<div class="lvh-bg" style="background-image:url(' + img + ')"></div>';
     if (s.kind === "vow") {
-      return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag"><img class="lvh-sh" src="/icons/leaderboard-shields.svg" alt="" draggable="false">VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
+      // the picture behind Vendor of the Week melts from one of the shop's products to the next (see the timer at the end of this file)
+      var imgs = [img]; (s.items || []).forEach(function (x) { var u = x && x.photos && x.photos[0]; if (u && imgs.indexOf(E(u)) < 0) imgs.push(E(u)); });
+      BG = imgs.slice(0, 6).map(function (u, k) { return '<div class="lvh-bg lvh-bgl' + (k === 0 ? " on" : "") + '" style="background-image:url(' + u + ')"></div>'; }).join("");
+      return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag"><img class="lvh-sh" src="/icons/leaderboard-shields.svg" alt="" draggable="false">VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div>' + vowGrid(s) + '<div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
     }
     if (s.kind === "package") {
       return '<div class="lvh-s" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag">PACKAGE</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + '</p><div class="lvh-price">' + money(p.price) + '</div><div class="lvh-btns"><button type="button" class="lvh-b1" data-pkg="' + E(p.id) + '">View package</button></div></div></div>';
@@ -9690,7 +9848,7 @@ window.lvNoImageHtml = function (seed) {
     var im = card.querySelector(".product-gallery-slide img"); adaptBar(null, im && (im.currentSrc || im.src));
   }
   // banners without a photo take a colour that is different for every shop and changes from day to day
-  var PAL = [["#7c3aed", "#2563eb", "#06b6d4"], ["#f97316", "#ec4899", "#8b5cf6"], ["#10b981", "#0ea5e9", "#6366f1"], ["#f59e0b", "#ef4444", "#ec4899"], ["#a78bfa", "#f0abfc", "#93c5fd"], ["#fdba74", "#fb923c", "#f472b6"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#14b8a6", "#84cc16", "#facc15"], ["#6366f1", "#a855f7", "#ec4899"]];
+  var PAL = [["#0f9d6a", "#2563eb", "#0f9d6a"], ["#f97316", "#0f9d6a", "#0f9d6a"], ["#10b981", "#0ea5e9", "#0f9d6a"], ["#f59e0b", "#ef4444", "#0f9d6a"], ["#0f9d6a", "#0f9d6a", "#93c5fd"], ["#fdba74", "#fb923c", "#34d399"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#0f9d6a", "#84cc16", "#facc15"], ["#0f9d6a", "#0f9d6a", "#0f9d6a"]];
   function palette(cv) {
     try {
       var seed = String((typeof currentViewParams !== "undefined" && currentViewParams && currentViewParams.vendorId) || (session && session.user && session.user.id) || "x") + ":" + Math.floor(Date.now() / 86400000);
@@ -9934,14 +10092,20 @@ window.lvNoImageHtml = function (seed) {
     var want = []; var pick = {};
     cats.forEach(function (c) { pick[c] = shuffle(by[c].slice()).slice(0, PER); want = want.concat(pick[c]); });
     var rows = await fetchProductsByIds(want), byId = {}; rows.forEach(function (r) { byId[String(r.id)] = r; });
-    var html = "", ads = 0;
+    var html = "", ads = 0, seenShop = {}, shopCards = [];
+    shuffle(rows.slice()).forEach(function (r) { var v = r.vendor || {}, id = String(v.id || r.vendor_id || ""); if (!id || seenShop[id] || !(r.photos && r.photos[0])) return; seenShop[id] = 1; shopCards.push({ p: r, v: v }); });
     cats.forEach(function (c, gi) {
       var items = pick[c].map(function (i) { return byId[i]; }).filter(Boolean); if (items.length < 3) return;
       var cols = ""; for (var i = 0; i < items.length; i += 3) cols += '<div class="pg-col">' + items.slice(i, i + 3).map(row).join("") + "</div>";
       html += '<section class="pg-grp"><div class="pg-hd"><h3>' + E(catName(c)) + '</h3><button type="button" class="pg-arr" aria-label="See everything in ' + E(catName(c)) + '" onclick="lvOpenCategory(\'' + E(c) + '\',this.dataset.t)" data-t="' + E(catName(c)) + '"><i class="fa-solid fa-arrow-right"></i></button></div><div class="pg-strip">' + cols + "</div></section>";
       if ((gi === 1 || gi === 5 || gi === 9) && ads < 3) {
-        var p = items[0], v = p.vendor || {}; ads++;
-        html += '<section class="pg-ad"><div class="pg-ad-card" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')" onclick="navigate(\'storefront\',{vendorId:\'' + E(v.id || p.vendor_id) + '\'})"><span class="pg-ad-tag">Popular shop</span><b>' + E(v.business_name || p.name) + '</b></div><div class="pg-ad-bar"><span>' + E(v.business_name || "") + '</span><button type="button" onclick="navigate(\'storefront\',{vendorId:\'' + E(v.id || p.vendor_id) + '\'})">View shop</button></div></section>';
+        ads++;
+        var cards = shopCards.splice(0, 5);
+        if (!cards.length) { var p0 = items[0], v0 = p0.vendor || {}; cards = [{ p: p0, v: v0 }]; }
+        html += '<section class="pg-ad"><div class="pg-ad-row">' + cards.map(function (c) {
+          var v = c.v || {}, p = c.p, go = "navigate('storefront',{vendorId:'" + E(v.id || p.vendor_id) + "'})";
+          return '<div class="pg-ad-card" onclick="' + go + '"><i class="pg-ad-bg" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')"></i><span class="pg-ad-tag">Popular shop</span><b>' + E(v.business_name || p.name) + '</b><button type="button" class="pg-ad-btn" onclick="event.stopPropagation();' + go + '">View shop <i class="fa-solid fa-arrow-right"></i></button></div>';
+        }).join("") + '</div></section>';
       }
     });
     html += '<section class="pg-review" id="pgReview" hidden></section>';
@@ -9998,26 +10162,84 @@ window.lvNoImageHtml = function (seed) {
     return n ? names[id] : undefined;
   }
   function loose(sec) { return [].slice.call(sec.querySelectorAll(":scope > .search-result-row[data-product-id]:not([data-lvcat])")); }
+  function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function group(sec, rows) {
-    var order = [], by = {};
+    var MORE = "More for you", order = [], by = {};
+    var firstBatch = !sec.querySelector(":scope > .lv-scat-h");
     rows.forEach(function (r) {
-      var c = catOf(r.getAttribute("data-product-id")) || "More for you";
+      // later batches carry on under the last heading
+      var c = firstBatch ? (catOf(r.getAttribute("data-product-id")) || MORE) : MORE;
       if (!by[c]) { by[c] = []; order.push(c); }
       by[c].push(r);
     });
-    // the first time, the biggest categories come first; later batches keep the order they arrive in
-    if (!sec.querySelector(":scope > .lv-scat-h")) order.sort(function (a, b) { return (a === "More for you") - (b === "More for you") || by[b].length - by[a].length; });
+    if (firstBatch) {
+      // categories with plenty of products first (mixed up, not ranked); the ones with only one or two share "More for you" at the bottom
+      order.slice().forEach(function (c) {
+        if (c === MORE || by[c].length >= 3) return;
+        if (!by[MORE]) { by[MORE] = []; order.push(MORE); }
+        by[MORE] = by[MORE].concat(by[c]); by[c] = [];
+      });
+      order = order.filter(function (c) { return by[c].length; });
+      var big = shuffleArr(order.filter(function (c) { return c !== MORE; }));
+      order = by[MORE] ? big.concat([MORE]) : big;
+    }
     var anchor = rows[rows.length - 1].nextSibling, parent = sec;
     order.forEach(function (c) {
       var heads = sec.querySelectorAll(":scope > .lv-scat-h"), last = heads[heads.length - 1];
       var frag = document.createDocumentFragment();
-      // same category as the group right above: carry on under the same heading
       if (!last || last.getAttribute("data-cat") !== c) {
         var h = document.createElement("h4"); h.className = "lv-scat-h"; h.setAttribute("data-cat", c); h.innerHTML = E(c);
         frag.appendChild(h);
       }
       by[c].forEach(function (r) { r.setAttribute("data-lvcat", c); frag.appendChild(r); });
       parent.insertBefore(frag, anchor);
+    });
+    fill(sec);
+  }
+  // A row that would end with one or two empty slots gets a "Featured" picture tile in them, so the grid never has holes.
+  function naira2(n) { return typeof naira === "function" ? naira(n) : "\u20A6" + Number(n || 0).toLocaleString(); }
+  function adFor(sec, groupRows, span) {
+    var map = window.__searchResultProducts, used = {}, pool = [];
+    groupRows.forEach(function (r) { used[r.getAttribute("data-product-id")] = 1; });
+    sec.querySelectorAll(".lv-ad-fill[data-pid]").forEach(function (x) { used[x.getAttribute("data-pid")] = 1; });
+    if (map && map.forEach) map.forEach(function (p, id) { if (!used[id] && p && p.photos && p.photos[0]) pool.push(p); });
+    if (!pool.length) return null;
+    var p = pool[Math.floor(Math.random() * pool.length)];
+    // every other tile advertises a shop (its logo, name, rating and a product picture) instead of one product
+    window.__lvAdN = (window.__lvAdN || 0) + 1;
+    var v = p.vendor;
+    if (window.__lvAdN % 2 === 0 && v && v.id && v.business_name) {
+      var gv = {}; groupRows.forEach(function (r) { gv[r.getAttribute("data-vendor-id")] = 1; });
+      var pv = pool.filter(function (x) { return x.vendor && x.vendor.id && x.vendor.business_name && !gv[x.vendor.id]; });
+      if (pv.length) { p = pv[Math.floor(Math.random() * pv.length)]; v = p.vendor; }
+      var rating = Number(v.avg_rating || 0), rv = Number(v.review_count || 0);
+      var dv = document.createElement("div");
+      dv.className = "lv-ad-fill lv-ad-shop"; dv.setAttribute("data-pid", String(p.id)); dv.style.gridColumn = "span " + span;
+      dv.setAttribute("role", "link"); dv.setAttribute("aria-label", "Featured shop: " + v.business_name);
+      dv.onclick = function () { if (typeof navigate === "function") navigate("storefront", { vendorId: v.id }); };
+      dv.innerHTML = '<div class="lv-ad-bg" style="background-image:url(' + E(p.photos[0]) + ')"></div><div class="lv-ad-shade"></div><span class="lv-ad-tag">Featured shop</span>' +
+        '<div class="lv-ad-txt"><span class="lv-ad-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" loading="lazy" decoding="async">' : E(String(v.business_name).slice(0, 1).toUpperCase())) + '</span><b>' + E(v.business_name) + '</b>' +
+        '<em>' + (rv ? "\u2605 " + rating.toFixed(1) + " (" + rv + ")" : "New shop") + '</em><span class="lv-ad-go">Visit shop \u2192</span></div>';
+      return dv;
+    }
+    var price = p.sale_price != null ? (p.discount_price > 0 && p.discount_price < p.sale_price ? p.discount_price : p.sale_price) : p.rental_rate;
+    var d = document.createElement("div");
+    d.className = "lv-ad-fill"; d.setAttribute("data-pid", String(p.id)); d.style.gridColumn = "span " + span;
+    d.setAttribute("role", "link"); d.setAttribute("aria-label", "Featured: " + (p.name || "product"));
+    d.onclick = function () { if (typeof navigate === "function") navigate("productDetail", { productId: p.id }); };
+    d.innerHTML = '<div class="lv-ad-bg" style="background-image:url(' + E(p.photos[0]) + ')"></div><div class="lv-ad-shade"></div><span class="lv-ad-tag">Featured</span><div class="lv-ad-txt"><b>' + E(p.name || "") + '</b>' + (price != null ? '<em>' + E(naira2(price)) + '</em>' : "") + '</div>';
+    return d;
+  }
+  function fill(sec) {
+    sec.querySelectorAll(":scope > .lv-ad-fill").forEach(function (x) { x.remove(); });
+    var heads = [].slice.call(sec.querySelectorAll(":scope > .lv-scat-h"));
+    heads.forEach(function (h) {
+      var rows = [], el = h.nextElementSibling;
+      while (el && !el.classList.contains("lv-scat-h") && el.matches(".search-result-row[data-product-id]")) { rows.push(el); el = el.nextElementSibling; }
+      var rest = rows.length % 3;
+      if (!rows.length || rest === 0) return;
+      var ad = adFor(sec, rows, 3 - rest);
+      if (ad) sec.insertBefore(ad, el || null);
     });
   }
   function run() {
@@ -10034,4 +10256,172 @@ window.lvNoImageHtml = function (seed) {
     }, function () {}).then(done, done);
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { run(); } catch (_) { busy = false; } }); }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* Vendor of the Week: the picture behind the shop changes from product to product, smoothly */
+(function () {
+  setInterval(function () {
+    if (document.hidden) return;
+    document.querySelectorAll(".lvh-vow").forEach(function (sl) {
+      var L = sl.querySelectorAll(".lvh-bgl"); if (L.length < 2) return;
+      var at = 0; L.forEach(function (x, k) { if (x.classList.contains("on")) at = k; });
+      L[at].classList.remove("on"); L[(at + 1) % L.length].classList.add("on");
+    });
+  }, 4200);
+})();
+
+
+/* ===== Shop cards between the rows come alive when they scroll into view: the picture drifts and zooms, the words and button rise in ===== */
+(function () {
+  "use strict";
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var el = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) { el.classList.remove("pg-live"); void el.offsetWidth; el.classList.add("pg-live"); }
+      else if (!e.isIntersecting) el.classList.remove("pg-live");
+    });
+  }, { threshold: [0, 0.6] });
+  function scan() { document.querySelectorAll(".pg-ad-card:not([data-live])").forEach(function (c) { c.setAttribute("data-live", "1"); io.observe(c); }); }
+  var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  scan();
+})();
+
+/* ---- Business profile as a settings hub: short list of rows, each opens its own full page ---- */
+(function () {
+  var ROWS = [
+    ["details", "fa-store", "Business details", "Name, sector, address, about"],
+    ["contact", "fa-phone", "Contact and alerts", "Phone, WhatsApp, order alerts"],
+    ["campus", "fa-graduation-cap", "School and where you sell", "Campus and student status"],
+    ["hours", "fa-clock", "Working hours and orders", "Opening times, confirm window"],
+    ["loc", "fa-location-dot", "Shop location", "Where customers find you on the map"],
+    ["pay", "fa-money-bill-transfer", "Payout details", "Bank account for your payments"]
+  ];
+  var TITLES = {}; ROWS.forEach(function (r) { TITLES[r[0]] = r[2]; });
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function setSec(s) {
+    if (s) document.body.setAttribute("data-ve-sec", s); else document.body.removeAttribute("data-ve-sec");
+    var t = $(".ve-bar h1"); if (t) t.textContent = s ? TITLES[s] : "Business profile";
+    if (!s) summaries();
+    try { window.scrollTo(0, 0); } catch (_) {}
+    if (s === "loc") { setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (_) {} }, 120); }
+  }
+  function tagMain(c1) {
+    var kids = [].slice.call(c1.children), cur = "";
+    kids.forEach(function (k, i) {
+      var g = "";
+      if (k.matches(".vendor-cover-editor,.vendor-edit-avatar-area,#vendorEditError")) g = "head";
+      else if (k.matches(".lvv,.lv-sv")) g = "campus";
+      else if (k.tagName === "H2") g = "title";
+      else if (k.tagName === "LABEL") { var n = kids[i + 1]; var id = n && n.id; g = /^(vePhone|veWhatsapp)$/.test(id || "") ? "contact" : "details"; cur = g; }
+      else if (/^(vePersonalName|veBusinessName|veSector|veAddress|veCity|veBio)$/.test(k.id || "")) g = "details";
+      else if (/^(vePhone|veWhatsapp)$/.test(k.id || "")) g = "contact";
+      else if (k.matches(".switch-row,p.muted")) g = "contact";
+      else if (k.matches("small.muted")) g = "details";
+      else if (k.matches(".flex")) g = "details contact";
+      else g = cur || "details";
+      if (k.getAttribute("data-g") !== g) k.setAttribute("data-g", g);
+    });
+  }
+  function summaries() {
+    var v = function (id) { var e = document.getElementById(id); return e ? (e.value || "").trim() : ""; };
+    var sector = ""; try { var s = document.getElementById("veSector"); sector = s && s.value ? s.options[s.selectedIndex].text : ""; } catch (_) {}
+    var camp = ""; try { var m = window.lvMyCampusId && window.lvMyCampusId(); if (m === "none") camp = "Not a student"; else if (m && window.lvCampusById) { var r = window.lvCampusById(m); camp = r ? r.name : ""; } } catch (_) {}
+    var hours = $(".ve-c-hours > p.muted"), loc = $(".ve-c-loc > p.muted"), pay = $("#payoutLegacy strong");
+    var map = {
+      details: [v("veBusinessName"), sector].filter(Boolean).join(" · "),
+      contact: v("vePhone") || v("veWhatsapp"),
+      campus: camp,
+      hours: hours ? hours.textContent.trim() : "",
+      loc: loc ? (/Location set/i.test(loc.textContent) ? "Location set" : "Not set yet") : "",
+      pay: pay ? pay.textContent.trim() : "Not set up yet"
+    };
+    [].forEach.call(document.querySelectorAll(".ve-row"), function (r) {
+      var t = map[r.getAttribute("data-s")], sub = r.querySelector("small");
+      if (sub && t) sub.textContent = t;
+    });
+  }
+  function build() {
+    if (!document.getElementById("veBusinessName")) return;
+    var c1 = document.getElementById("veBusinessName").closest(".ve-card"); if (!c1) return;
+    var cards = [].slice.call(document.querySelectorAll(".ve-card"));
+    if (!c1.classList.contains("ve-c-main")) {
+      c1.classList.add("ve-c-main");
+      var cls = ["ve-c-hours", "ve-c-loc", "ve-c-pay"]; cards.filter(function (c) { return c !== c1; }).forEach(function (c, i) { c.classList.add(cls[i] || ""); });
+      if (!$(".ve-bar")) {
+        var bar = document.createElement("div"); bar.className = "ve-bar";
+        bar.innerHTML = '<button type="button" class="ve-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h1>Business profile</h1>';
+        c1.parentNode.insertBefore(bar, c1.parentNode.firstChild);
+        bar.querySelector(".ve-back").addEventListener("click", function () {
+          if (document.body.getAttribute("data-ve-sec")) setSec(""); else { try { navigate("vendorDashboard"); } catch (_) { history.back(); } }
+        });
+      }
+      var list = document.createElement("div"); list.className = "ve-hub-list";
+      list.innerHTML = ROWS.map(function (r) { return '<button type="button" class="ve-row" data-s="' + r[0] + '"><span class="ve-row-ico"><i class="fa-solid ' + r[1] + '"></i></span><span class="ve-row-txt"><b>' + r[2] + '</b><small>' + esc2(r[3]) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>'; }).join("");
+      list.addEventListener("click", function (e) { var b = e.target.closest(".ve-row"); if (b) setSec(b.getAttribute("data-s")); });
+      c1.parentNode.insertBefore(list, c1.nextSibling);
+      setSec("");
+    }
+    tagMain(c1);
+    if (!document.body.getAttribute("data-ve-sec")) summaries();
+  }
+  var t = null;
+  function sched() { if (t) return; t = setTimeout(function () { t = null; try { if (document.body.getAttribute("data-view") === "vendorEditProfile") build(); else if (document.body.hasAttribute("data-ve-sec")) document.body.removeAttribute("data-ve-sec"); } catch (_) {} }, 60); }
+  new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* ===== Instant response: one tap is one action, and the button shows it the moment it is tapped =====
+   Share, Place order, Book, Checkout and "I have received it" wait for the server before anything appears.
+   Tapping again while they wait used to start the same thing twice (two share cards, two order prompts).
+   Now the first tap shows a spinner straight away and further taps are ignored until it is done. */
+(function () {
+  "use strict";
+  var busy = {};
+  function pickBtn(name) {
+    try {
+      var sel = '[onclick*="' + name + '("]', a = document.activeElement;
+      if (a && a.matches && a.matches(sel)) return a;
+      return document.querySelector("#app " + sel) || document.querySelector(sel);
+    } catch (_) { return null; }
+  }
+  function guard(name, pick) {
+    var orig = window[name];
+    if (typeof orig !== "function" || orig.__lvGuard) return;
+    var g = async function () {
+      if (busy[name]) return;
+      busy[name] = 1;
+      var el = null; try { el = pick ? pick.apply(null, arguments) : pickBtn(name); } catch (_) {}
+      if (el) { el.classList.add("lv-busy"); el.setAttribute("aria-busy", "true"); }
+      try { return await orig.apply(this, arguments); }
+      finally { busy[name] = 0; if (el) { el.classList.remove("lv-busy"); el.removeAttribute("aria-busy"); } }
+    };
+    g.__lvGuard = 1; window[name] = g;
+  }
+  ["buyNow", "confirmRental", "checkoutCartAll", "checkoutCartVendor", "confirmReceivedOrder"].forEach(function (n) { guard(n); });
+
+  // Share card: show a loader at once, never stack two cards, and drop a card that was closed while it was loading
+  var origShare = window.lvOpenProfileShare;
+  if (typeof origShare === "function" && !origShare.__lvGuard) {
+    var cur = null, seq = 0;
+    var wrapped = async function (kind, id) {
+      var key = kind + ":" + id;
+      if (cur && cur.key === key && Date.now() - cur.t < 20000) return;
+      var my = ++seq; cur = { key: key, t: Date.now() };
+      document.getElementById("lvqrSheet")?.remove();
+      var ld = document.getElementById("lvqrLoading");
+      if (!ld) {
+        ld = document.createElement("div"); ld.id = "lvqrLoading"; ld.className = "lvqr-wrap lvqr-loading"; ld.setAttribute("role", "status"); ld.setAttribute("aria-label", "Opening share card");
+        ld.innerHTML = '<span class="lvqr-spin"></span>';
+        ld.addEventListener("click", function () { seq++; cur = null; ld.remove(); });
+        document.body.appendChild(ld);
+      }
+      try { return await origShare.apply(this, arguments); }
+      finally {
+        if (my !== seq) document.getElementById("lvqrSheet")?.remove();
+        if (my === seq) { cur = null; document.getElementById("lvqrLoading")?.remove(); }
+      }
+    };
+    wrapped.__lvGuard = 1; window.lvOpenProfileShare = wrapped;
+  }
 })();

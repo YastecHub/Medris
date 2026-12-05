@@ -1,4 +1,4 @@
-// Runs every 30 minutes via an external scheduler (GitHub Actions — see
+// Checked every 30 minutes (each order is reminded at most every 5 hours) via an external scheduler (GitHub Actions — see
 // .github/workflows/order-reminders.yml), not Vercel Cron: the Hobby plan
 // only allows Vercel's own cron jobs to fire once a day, so a genuinely
 // 30-minute cadence has to come from outside Vercel. Same CRON_SECRET
@@ -9,13 +9,13 @@
 // grace period: the vendor if they haven't confirmed/handed over yet, the
 // buyer if they haven't confirmed receipt or returned a rental yet.
 // Disputed orders are skipped — those are already in the admin queue, not
-// something buyer/vendor action fixes. Reminders repeat every 30 minutes
+// something buyer/vendor action fixes. Reminders repeat every 5 hours
 // for as long as the order stays unfinished, exactly like the badge on the
 // Orders tab that only clears on completed/cancelled.
 const { env } = require("./_util");
 
 const GRACE_MINUTES = 120; // don't nag a brand-new order in its first 2 hours
-const REPEAT_MINUTES = 30;
+const REPEAT_MINUTES = 300; // remind again only every 5 hours
 
 module.exports = async function handler(req, res) {
   try {

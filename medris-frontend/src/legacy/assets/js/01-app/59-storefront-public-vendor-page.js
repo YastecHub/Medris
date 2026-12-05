@@ -406,7 +406,6 @@ async function renderStorefrontInner(vendorId) {
       <div class="lv-cover-actions sf-cover-actions">
         ${isOwnStorefront ? `<button type="button" class="lv-cover-btn" onclick="navigate('vendorEditProfile')" aria-label="Edit profile" title="Edit profile">${LV_EDIT_PROFILE_ICON}</button>` : ""}
         ${!isOwnStorefront ? `<button type="button" class="lv-cover-btn sf-bell" id="sfBannerBell" onclick="lvSfBell(event)" aria-label="Notifications from this shop" title="Notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>` : ""}
-        <button type="button" class="lv-cover-btn" onclick="lvOpenProfileShare('vendor','${v.id}')" aria-label="Share this shop" title="Share">${LV_SHARE_ICON}</button>
         ${storefrontMoreItems ? `<button type="button" class="lv-cover-btn" onclick="openStorefrontMoreSheet(event)" aria-label="More options" title="More">${SF_DOTS}</button>` : ""}
       </div>
     </div>
@@ -462,9 +461,9 @@ async function renderStorefrontInner(vendorId) {
   html += `<section class="storefront-packages storefront-tab-panel-hidden" id="storefrontPackagesSection">${storefrontPackagesLoadingInnerHtml()}</section>`;
 
   html += `<section class="storefront-products-shell" id="storefrontProductsShell">
-    <div class="storefront-section-head"><h3>Products & services</h3></div>
+    ${allProducts.length ? `<div class="storefront-section-head"><h3>Products & services</h3></div>` : ""}
     ${allProducts.length ? `<div class="storefront-products-toolbar"><div class="storefront-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="storefrontSearch" placeholder="Search this shop" oninput="filterStorefrontProducts()" /></div></div><div class="storefront-category-chips" id="storefrontCategoryChips"></div>` : ""}
-    <div id="storefrontGrid" class="grid">${allProducts.length ? "<p class='muted'>Loading…</p>" : '<div class="empty-state">No products or services listed yet.</div>'}</div>
+    <div id="storefrontGrid" class="grid">${allProducts.length ? "<p class='muted'>Loading…</p>" : `<div class="empty-state sf-empty"><span class="sf-empty-ico"><svg class="sf-crane" viewBox="0 0 160 120" width="150" height="112" aria-hidden="true"><ellipse cx="80" cy="108" rx="40" ry="5" fill="currentColor" opacity=".13"/><polygon points="14,40 56,76 72,66" fill="#6ee7b7"/><polygon points="56,76 72,66 86,98" fill="#0b6b4a"/><polygon points="72,66 112,80 86,98" fill="#0f9d6a"/><polygon points="72,66 112,80 100,60" fill="#19b585"/><polygon points="100,60 112,80 124,28" fill="#34d399"/><polygon points="124,28 142,34 128,40" fill="#0b6b4a"/><polygon points="76,64 98,12 108,62" fill="#a7f3d0"/><polygon points="72,66 44,16 100,62" fill="#d1fae5"/><polygon points="72,66 44,16 60,58" fill="#6ee7b7"/></svg></span><strong>Not listed yet</strong></div>`}</div>
     <div class="storefront-view-more" id="storefrontViewMoreWrap"></div>
   </section>`;
 

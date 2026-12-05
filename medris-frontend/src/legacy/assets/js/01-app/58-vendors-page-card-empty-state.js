@@ -43,15 +43,15 @@ function lvVendorPic(v) {
 
 // Hand-picked gradients for banners (and QR codes): h is the hue each one stands for, so a picture's colour can find its match.
 const LV_GRADIENTS = [
-  { h: 255, c: ["#4f46e5", "#7c3aed", "#c026d3"] },   // indigo, violet, fuchsia
+  { h: 255, c: ["#4f46e5", "#6366f1", "#f472b6"] },   // indigo to pink
   { h: 330, c: ["#be185d", "#ec4899", "#f97316"] },   // pink to orange
   { h: 200, c: ["#0369a1", "#0ea5e9", "#22d3ee"] },   // ocean
-  { h: 160, c: ["#047857", "#10b981", "#5eead4"] },   // emerald and mint
+  { h: 160, c: ["#0e7490", "#0ea5e9", "#a5f3fc"] },   // deep blue to ice (no green banners)
   { h: 25, c: ["#c2410c", "#f97316", "#facc15"] },    // sunset
-  { h: 285, c: ["#6d28d9", "#a855f7", "#f472b6"] },   // grape to pink
-  { h: 222, c: ["#1e3a8a", "#3b82f6", "#a78bfa"] },   // royal blue
+  { h: 285, c: ["#7e22ce", "#c084fc", "#f472b6"] },   // grape to pink
+  { h: 222, c: ["#1e3a8a", "#3b82f6", "#f9a8d4"] },   // royal blue with a pink glow
   { h: 350, c: ["#9f1239", "#f43f5e", "#fb923c"] },   // rose
-  { h: 180, c: ["#0f766e", "#14b8a6", "#38bdf8"] },   // teal to sky
+  { h: 180, c: ["#0284c7", "#38bdf8", "#fde047"] },   // sky to sunshine
   { h: 45, c: ["#b45309", "#f59e0b", "#fde047"] },    // gold
 ];
 function lvGradientFor(key, hue) {
@@ -142,7 +142,7 @@ function vendorPageCardHtml(v, feat) {
     : vdInitialsHtml(name, id);
  const coverSrc = v?.cover_url || v?.cover_image_url || "";
   let hue = 150; { const k = String(id || name); let h = 0; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; hue = h % 360; }
-  const BRAND = [["#19c486", "#0b6b47"], ["#6a3df0", "#4b2e83"], ["#ffc83d", "#ff9a3d"], ["#2f7df6", "#6a3df0"], ["#f2594a", "#c2379f"], ["#0f9d6a", "#4b2e83"]];
+  const BRAND = [["#19c486", "#0b6b47"], ["#34d399", "#0f9d6a"], ["#ffc83d", "#ff9a3d"], ["#2f7df6", "#34d399"], ["#f2594a", "#0f9d6a"], ["#0f9d6a", "#0f9d6a"]];
   const bc = BRAND[hue % BRAND.length];
   const tint = `style="background:radial-gradient(circle at 85% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(135deg,${bc[0]},${bc[1]})"`;
   const banner = coverSrc
@@ -182,7 +182,7 @@ function vc2OpenMenu(btn, vendorId) {
   setTimeout(() => ["pointerdown", "touchstart", "scroll", "wheel", "resize"].forEach((t) => window.addEventListener(t, vc2OutClose, { capture: true, passive: true })), 0);
 }
 // "All categories" picture: a small lilac badge with four tiles (same round picture style as the category pictures).
-const LV_ALL_CATS_ART = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9b8ff"/><stop offset="1" stop-color="#7c5cf0"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><rect x="15" y="15" width="15" height="15" rx="4.5" fill="#fff"/><rect x="34" y="15" width="15" height="15" rx="4.5" fill="#fff" opacity=".7"/><rect x="15" y="34" width="15" height="15" rx="4.5" fill="#fff" opacity=".7"/><rect x="34" y="34" width="15" height="15" rx="4.5" fill="#fff"/></svg>');
+const LV_ALL_CATS_ART = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><rect x="15" y="15" width="15" height="15" rx="4.5" fill="#fff"/><rect x="34" y="15" width="15" height="15" rx="4.5" fill="#fff" opacity=".7"/><rect x="15" y="34" width="15" height="15" rx="4.5" fill="#fff" opacity=".7"/><rect x="34" y="34" width="15" height="15" rx="4.5" fill="#fff"/></svg>');
 
 function renderVendorCatChips() {
   const host = byId("vendorCatChips"); if (!host) return;
