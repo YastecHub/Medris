@@ -772,7 +772,7 @@ function hideLeviFromPanel() {
     return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   };
   const TIERS = [[0, "Starter", "fa-seedling"], [250, "Rising", "fa-arrow-trend-up"], [1000, "Pro", "fa-bolt"], [2500, "Elite", "fa-gem"], [6000, "Legend", "fa-award"]];
-  const CAT = { sales: ["Sales", "#16a34a"], reputation: ["Reputation", "#e9a912"], referrals: ["Referrals", "#6d5ce8"], growth: ["Growth", "#2563eb"], shop: ["Your shop", "#0f9d6a"] };
+  const CAT = { sales: ["Sales", "#16a34a"], reputation: ["Reputation", "#e9a912"], referrals: ["Referrals", "#34d399"], growth: ["Growth", "#2563eb"], shop: ["Your shop", "#0f9d6a"] };
   const SOCIALS = [["instagram", "Instagram", "/social-instagram.jpg", "https://instagram.com/levromart"], ["tiktok", "TikTok", "/social-tiktok.jpg", "https://tiktok.com/@levromart"], ["linkedin", "LinkedIn", "/social-linkedin.png", "https://linkedin.com/company/levromart"]];
   const LB = (window.__lb = { tab: "ranking", period: "week", filter: "all", boards: {}, summary: null, rules: null, winners: null, spot: null, activity: [], activityDone: false, chartMode: "daily", bdMode: "week", channel: null, tick: null, poll: null, prev: null, token: 0 });
 
@@ -1090,7 +1090,7 @@ function hideLeviFromPanel() {
       bars += `<g class="lb-bar${i === n - 1 ? " today" : ""}" data-i="${i}" onclick="lbChartTap(${i})"><rect class="b" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5"/><rect class="hit" x="${(10 + i * slot).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${base + 20}"/></g>`;
     });
     const axis = labels.map((l, i) => `<text x="${(10 + i * slot + slot / 2).toFixed(1)}" y="${H - 8}">${esc(l)}</text>`).join("");
-    return `<svg class="lb-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Points over time"><defs><linearGradient id="lbBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f81f5"/><stop offset="1" stop-color="#4b9bf5"/></linearGradient></defs>
+    return `<svg class="lb-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Points over time"><defs><linearGradient id="lbBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#4b9bf5"/></linearGradient></defs>
       <g class="lb-grid"><line x1="10" x2="${W - 10}" y1="${top}" y2="${top}"/><line x1="10" x2="${W - 10}" y1="${(top + base) / 2}" y2="${(top + base) / 2}"/><line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" style="stroke-dasharray:none"/></g>${bars}<g class="lb-axis">${axis}</g></svg>`;
   }
   function chartData() {
@@ -1278,7 +1278,7 @@ function hideLeviFromPanel() {
     const c = document.createElement("canvas"); c.id = "lbConfetti"; document.body.appendChild(c);
     const ctx = c.getContext("2d"); const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
-    const cols = ["#fbd45a", "#e9a912", "#8f81f5", "#4b9bf5", "#34d399", "#f472b6"];
+    const cols = ["#fbd45a", "#e9a912", "#34d399", "#4b9bf5", "#34d399", "#34d399"];
     const ps = Array.from({ length: 110 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .35, vx: (Math.random() - .5) * 11, vy: -Math.random() * 11 - 3, s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0] }));
     const t0 = performance.now();
     (function frame(t) {

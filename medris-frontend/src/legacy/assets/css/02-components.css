@@ -3655,7 +3655,7 @@ body > footer.site-footer{flex:0 0 auto !important;margin-top:0 !important;paddi
 #app .storefront-profile .follow-mode-icon-relevant{
   color:#0f9d6a!important;
   background:#f2edff!important;
-  border-color:#d5c8f5!important;
+  border-color:#bbf7d0!important;
 }
 #app .storefront-profile .follow-mode-icon-relevant i{
   display:block!important;
@@ -3981,7 +3981,7 @@ body.follow-notification-sheet-open .bottom-nav{
 .follow-menu .follow-mode-icon-relevant{
   color:#0f9d6a!important;
   background:#f2edff!important;
-  border-color:#d6c8f4!important;
+  border-color:#bbf7d0!important;
 }
 .follow-menu .follow-mode-icon-off{
   color:#536174!important;

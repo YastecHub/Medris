@@ -29,7 +29,7 @@ const ACCENT_PALETTE = [
   { name: "Burnt Orange", group: "Oranges", base: "#9a3412", light: "#9a3412" },
   { name: "Terracotta", group: "Oranges", base: "#7c2d12", light: "#7c2d12" },
   { name: "Light Pink", group: "Pinks", base: "#0f9d6a", light: "#0f9d6a" },
-  { name: "Hot Pink", group: "Pinks", base: "#db2777", light: "#db2777" },
+  { name: "Hot Pink", group: "Pinks", base: "#0f9d6a", light: "#0f9d6a" },
   { name: "Fuchsia", group: "Pinks", base: "#0f9d6a", light: "#0f9d6a" },
   { name: "Rose", group: "Pinks", base: "#9f1239", light: "#9f1239" },
   { name: "Berry", group: "Pinks", base: "#831843", light: "#831843" },
@@ -37,7 +37,7 @@ const ACCENT_PALETTE = [
   { name: "Violet", group: "Purples", base: "#0f9d6a", light: "#0f9d6a" },
   { name: "Royal Purple", group: "Purples", base: "#0f9d6a", light: "#0f9d6a" },
   { name: "Indigo", group: "Purples", base: "#4338ca", light: "#4338ca" },
-  { name: "Deep Purple", group: "Purples", base: "#4c1d95", light: "#4c1d95" },
+  { name: "Deep Purple", group: "Purples", base: "#0f9d6a", light: "#0f9d6a" },
 ];
 const DEFAULT_ACCENT_INDEX = 1;
 let currentAccentIndex = DEFAULT_ACCENT_INDEX;

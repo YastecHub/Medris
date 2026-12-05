@@ -1415,7 +1415,7 @@
   function esc2(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function hueOf(id) { var h = 2166136261; String(id).split("").forEach(function (ch) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }); return (h >>> 0) % 360; }
   // hand-picked pairs (no greens, no blues): the banners cycle through these, each one a step apart, and fade between them
-  var PAL = [["#8438e8", "#6a22c9"], ["#0f9d6a", "#be185d"], ["#e11d48", "#f97316"], ["#c2410c", "#9d174d"], ["#0f9d6a", "#0f9d6a"], ["#be123c", "#0f9d6a"], ["#f59e0b", "#ea580c"]];
+  var PAL = [["#34d399", "#0f9d6a"], ["#0f9d6a", "#be185d"], ["#e11d48", "#f97316"], ["#c2410c", "#9d174d"], ["#0f9d6a", "#0f9d6a"], ["#be123c", "#0f9d6a"], ["#f59e0b", "#ea580c"]];
   var palStep = 0, logoPal = null;
   function pickPal(offset) { var list = logoPal ? [logoPal].concat(PAL) : PAL; return list[(palStep + offset) % list.length]; }
   function palette(offset) { var c = pickPal(offset); return "--wv-a:" + c[0] + ";--wv-b:" + c[1] + ";--wv-ink:" + c[0]; }
@@ -5559,7 +5559,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Revenue chart: a small palette button next to its title lets the shop pick the chart's colour (kept on this phone) ===== */
 (function () {
   "use strict";
-  var KEY = "lv-chart-colour", COLS = ["#16a06a", "#2563eb", "#0f9d6a", "#db2777", "#ea580c", "#0f9d6a", "#ca8a04", "#475569"];
+  var KEY = "lv-chart-colour", COLS = ["#16a06a", "#2563eb", "#0f9d6a", "#0f9d6a", "#ea580c", "#0f9d6a", "#ca8a04", "#475569"];
   function saved() { try { return localStorage.getItem(KEY) || ""; } catch (_) { return ""; } }
   function paint(wrap, c) { if (c) wrap.style.setProperty("--primary", c); else wrap.style.removeProperty("--primary"); }
   var orig = window.buildRevenueChart;
@@ -7384,7 +7384,7 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
   var RTHEMES = [
     { id: "classic", name: "Classic", a: "#0f9a69", b: "#06402e", ink: "#ffffff", tint: "#e8f7f0" },
     { id: "midnight", name: "Midnight", a: "#1e293b", b: "#0b1220", ink: "#ffffff", tint: "#e8edf5" },
-    { id: "royal", name: "Royal", a: "#6d4aff", b: "#2a1a78", ink: "#ffffff", tint: "#eeeaff" },
+    { id: "royal", name: "Royal", a: "#34d399", b: "#065f46", ink: "#ffffff", tint: "#eeeaff" },
     { id: "sunset", name: "Sunset", a: "#ff8a3d", b: "#c2410c", ink: "#ffffff", tint: "#fff0e6" },
     { id: "rose", name: "Rose", a: "#0f9d6a", b: "#9d174d", ink: "#ffffff", tint: "#fde8f2" },
     { id: "urgent", name: "Urgent", a: "#ef4444", b: "#991b1b", ink: "#ffffff", tint: "#fee9e9", tag: "URGENT" },
@@ -7601,19 +7601,19 @@ window.lvGoToNewOrder = function (orderId) {
   var SLIDES = {
     send: [
       ["3 free order payments every day", "Pay for orders with your wallet: your first three each day are on us.", "cash", "#0f9a69,#06402e"],
-      ["Instant, to any @tag", "Money arrives in their wallet the moment you send it.", "tx-paid", "#5b3fe0,#2a1a78"],
+      ["Instant, to any @tag", "Money arrives in their wallet the moment you send it.", "tx-paid", "#34d399,#065f46"],
       ["Protected by your PIN", "Nothing leaves your wallet without your 6-digit PIN.", "withdrawal-approved", "#2f6bff,#1a3fa8"],
       ["Save your favourites", "Tap the heart on a receipt to send again in one tap.", "points", "#f59e0b,#b45309"]
     ],
     history: [
       ["Share any receipt", "Open a transaction and tap Share receipt to send it on WhatsApp or anywhere.", "moved-up", "#0f9a69,#06402e"],
-      ["See where your money goes", "Tap Analysis for a clear picture of your month.", "stat-views", "#5b3fe0,#2a1a78"],
+      ["See where your money goes", "Tap Analysis for a clear picture of your month.", "stat-views", "#34d399,#065f46"],
       ["Your wallet is protected", "Every payment, transfer and withdrawal needs your 6-digit PIN.", "withdrawal-approved", "#2f6bff,#1a3fa8"]
     ],
     withdraw: [
       ["To any Nigerian bank", "Send your money to your own account, any time.", "payout-sent", "#0f9a69,#06402e"],
       ["Usually in minutes", "Most withdrawals arrive within minutes.", "tx-onway", "#2f6bff,#1a3fa8"],
-      ["Protected by your PIN", "Every withdrawal needs your 6-digit PIN.", "withdrawal-approved", "#5b3fe0,#2a1a78"]
+      ["Protected by your PIN", "Every withdrawal needs your 6-digit PIN.", "withdrawal-approved", "#34d399,#065f46"]
     ]
   };
   window.lvPayCarousel = function (kind) {
@@ -7639,7 +7639,7 @@ window.lvGoToNewOrder = function (orderId) {
   "use strict";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var CAT = { topup: "Money added", transfer_in: "Received", transfer_out: "Transfers", order_payment: "Order payments", refund_in: "Refunds", refund_out: "Refunds to buyers", earnings_in: "Shop earnings", withdrawal: "Withdrawals", withdrawal_return: "Returned" };
-  var COLORS = ["#10a36d", "#7c4dff", "#2f6bff", "#f59e0b", "#ef4444", "#0f9d6a", "#0f9d6a"];
+  var COLORS = ["#10a36d", "#34d399", "#2f6bff", "#f59e0b", "#ef4444", "#0f9d6a", "#0f9d6a"];
   function N(k) { return "₦" + (Number(k || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function E(v) { return typeof esc === "function" ? esc(v) : String(v); }
   // Levi's Analysis mode for the month on screen: what he is told (figures, categories, the month's transactions) and the
@@ -9085,7 +9085,7 @@ window.lvNoImageHtml = function (seed) {
 (function () {
   "use strict";
   function E(s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var TONES = ["#16a34a", "#2563eb", "#0f9d6a", "#ea580c", "#db2777", "#0f9d6a", "#ca8a04", "#0f9d6a"];
+  var TONES = ["#16a34a", "#2563eb", "#0f9d6a", "#ea580c", "#0f9d6a", "#0f9d6a", "#ca8a04", "#0f9d6a"];
   function tone(k) { var h = 0, s = String(k || "?"); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return TONES[h % TONES.length]; }
   var ICONS = [[/fashion|cloth|beauty|hair|jewel|perfume|bag/i, "fa-shirt"], [/food|grocer|snack|drink|bever|bak/i, "fa-utensils"], [/tech|phone|gadget|electr|laptop/i, "fa-laptop"], [/book|stationer|school|educat/i, "fa-book"], [/service|repair|clean|tutor/i, "fa-screwdriver-wrench"], [/home|furnit|kitchen|decor/i, "fa-couch"], [/health|pharm|care/i, "fa-heart-pulse"], [/gift|art|craft/i, "fa-gift"]];
   function iconFor(name) { for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(name || "")) return ICONS[i][1]; return "fa-box"; }
@@ -9802,7 +9802,7 @@ window.lvNoImageHtml = function (seed) {
     var im = card.querySelector(".product-gallery-slide img"); adaptBar(null, im && (im.currentSrc || im.src));
   }
   // banners without a photo take a colour that is different for every shop and changes from day to day
-  var PAL = [["#0f9d6a", "#2563eb", "#0f9d6a"], ["#f97316", "#0f9d6a", "#0f9d6a"], ["#10b981", "#0ea5e9", "#0f9d6a"], ["#f59e0b", "#ef4444", "#0f9d6a"], ["#0f9d6a", "#0f9d6a", "#93c5fd"], ["#fdba74", "#fb923c", "#f472b6"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#0f9d6a", "#84cc16", "#facc15"], ["#0f9d6a", "#0f9d6a", "#0f9d6a"]];
+  var PAL = [["#0f9d6a", "#2563eb", "#0f9d6a"], ["#f97316", "#0f9d6a", "#0f9d6a"], ["#10b981", "#0ea5e9", "#0f9d6a"], ["#f59e0b", "#ef4444", "#0f9d6a"], ["#0f9d6a", "#0f9d6a", "#93c5fd"], ["#fdba74", "#fb923c", "#34d399"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#0f9d6a", "#84cc16", "#facc15"], ["#0f9d6a", "#0f9d6a", "#0f9d6a"]];
   function palette(cv) {
     try {
       var seed = String((typeof currentViewParams !== "undefined" && currentViewParams && currentViewParams.vendorId) || (session && session.user && session.user.id) || "x") + ":" + Math.floor(Date.now() / 86400000);
@@ -10058,7 +10058,7 @@ window.lvNoImageHtml = function (seed) {
         if (!cards.length) { var p0 = items[0], v0 = p0.vendor || {}; cards = [{ p: p0, v: v0 }]; }
         html += '<section class="pg-ad"><div class="pg-ad-row">' + cards.map(function (c) {
           var v = c.v || {}, p = c.p, go = "navigate('storefront',{vendorId:'" + E(v.id || p.vendor_id) + "'})";
-          return '<div class="pg-ad-card" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')" onclick="' + go + '"><span class="pg-ad-tag">Popular shop</span><b>' + E(v.business_name || p.name) + '</b><button type="button" class="pg-ad-btn" onclick="event.stopPropagation();' + go + '">View shop <i class="fa-solid fa-arrow-right"></i></button></div>';
+          return '<div class="pg-ad-card" onclick="' + go + '"><i class="pg-ad-bg" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')"></i><span class="pg-ad-tag">Popular shop</span><b>' + E(v.business_name || p.name) + '</b><button type="button" class="pg-ad-btn" onclick="event.stopPropagation();' + go + '">View shop <i class="fa-solid fa-arrow-right"></i></button></div>';
         }).join("") + '</div></section>';
       }
     });
@@ -10164,4 +10164,21 @@ window.lvNoImageHtml = function (seed) {
       L[at].classList.remove("on"); L[(at + 1) % L.length].classList.add("on");
     });
   }, 4200);
+})();
+
+
+/* ===== Shop cards between the rows come alive when they scroll into view: the picture drifts and zooms, the words and button rise in ===== */
+(function () {
+  "use strict";
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var el = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.6) { el.classList.remove("pg-live"); void el.offsetWidth; el.classList.add("pg-live"); }
+      else if (!e.isIntersecting) el.classList.remove("pg-live");
+    });
+  }, { threshold: [0, 0.6] });
+  function scan() { document.querySelectorAll(".pg-ad-card:not([data-live])").forEach(function (c) { c.setAttribute("data-live", "1"); io.observe(c); }); }
+  var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  scan();
 })();
