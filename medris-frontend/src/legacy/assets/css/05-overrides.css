@@ -10717,3 +10717,40 @@ html:root:root:root:root:root body.lv-home-hero .lvh-tag{margin-bottom:.65rem}
 html:root:root:root:root:root body.lv-home-hero .lvh-s p{margin-top:.4rem}
 html:root:root:root:root:root body.lv-home-hero .lvh-price{margin-top:.5rem}
 html:root:root:root:root:root body.lv-home-hero .lvh-btns{margin-top:1.1rem;gap:.7rem}
+
+/* Music under an update (status): the picker sheet, the row in the composer, and the small music pill in the viewer */
+html body #lvStAdd .lve-mrow{display:flex;align-items:center;gap:.5rem}
+html body #lvStAdd .lve-music{flex:1;min-width:0;display:flex;align-items:center;gap:.7rem;border:0;border-radius:14px;padding:.75rem .9rem;font:inherit;font-weight:700;font-size:.9rem;text-align:left;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+html body #lvStAdd .lve-music>span{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #lvStAdd .lve-music small{font-weight:600;font-size:.74rem;color:var(--text-muted,#6b7280)}
+html body #lvStAdd .lve-music>i:last-child{font-size:.75rem;color:var(--text-muted,#6b7280)}
+html body #lvStAdd .lve-mrow.on .lve-music>i:first-child{color:var(--primary,#16a34a)}
+html body #lvStAdd .lve-mx{flex:none;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+html body #lvStAdd .lve-mus,html body .lvst-v .lvst-mu{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:.45rem;max-width:calc(100% - 1.8rem);padding:.38rem .75rem;border:0;border-radius:999px;font:inherit;font-size:.78rem;font-weight:700;color:#fff;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body #lvStAdd .lve-mus{left:.7rem;top:3.6rem}
+html body .lvst-v .lvst-mu{left:.9rem;top:calc(max(.8rem,env(safe-area-inset-top)) + 3.9rem)}
+html body .lvst-v .lvst-mu span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .lvst-v .lvst-mu.off .lvst-mu-v{opacity:.7}
+html body .lvst-v.lvst-zooming .lvst-mu{opacity:0;pointer-events:none}
+.lvmu{position:fixed;inset:0;z-index:2147483200;display:flex;align-items:flex-end;justify-content:center}
+.lvmu-bd{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.lvmu-card{position:relative;width:100%;max-width:34rem;max-height:78vh;display:flex;flex-direction:column;padding:.6rem 1rem calc(1rem + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--bg,#fff);color:var(--text,#111)}
+.lvmu-handle{align-self:center;width:2.6rem;height:.3rem;border-radius:99px;background:color-mix(in srgb,var(--text,#111) 22%,transparent);margin-bottom:.5rem}
+.lvmu-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.lvmu-h b{font-size:1.05rem}
+.lvmu-x{border:0;width:2.2rem;height:2.2rem;border-radius:50%;background:color-mix(in srgb,var(--text,#111) 8%,transparent);color:inherit}
+.lvmu-cats{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.6rem;scrollbar-width:none}
+.lvmu-cats::-webkit-scrollbar{display:none}
+.lvmu-cats button{flex:none;display:inline-flex;align-items:center;gap:.4rem;border:0;border-radius:999px;padding:.5rem .85rem;font:inherit;font-weight:700;font-size:.82rem;background:color-mix(in srgb,var(--text,#111) 8%,transparent);color:inherit}
+.lvmu-cats button.on{background:var(--primary,#16a34a);color:#fff}
+.lvmu-list{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:.15rem}
+.lvmu-r{display:flex;align-items:center;gap:.6rem;padding:.3rem .2rem;border-radius:14px}
+.lvmu-r.on{background:color-mix(in srgb,var(--primary,#16a34a) 12%,transparent)}
+.lvmu-pl,.lvmu-no{flex:none;width:2.7rem;height:2.7rem;border:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--text,#111) 10%,transparent);color:inherit}
+.lvmu-pl.pl{background:var(--primary,#16a34a);color:#fff}
+.lvmu-pk{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;border:0;background:none;padding:.4rem .2rem;font:inherit;color:inherit;text-align:left}
+.lvmu-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.lvmu-t b{font-size:.94rem}
+.lvmu-t small{font-size:.76rem;color:var(--text-muted,#6b7280)}
+.lvmu-ck{visibility:hidden;color:var(--primary,#16a34a)}
+.lvmu-r.on .lvmu-ck{visibility:visible}

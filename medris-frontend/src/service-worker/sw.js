@@ -50,6 +50,9 @@ self.addEventListener('fetch', event => {
   // the app's own "is there a newer version?" question always goes to the network
   if (url.searchParams.has('lvcheck')) return;
 
+  // Music clips for updates: the browser must ask for them itself (phones request audio in pieces, which a saved whole copy would break)
+  if (url.pathname.startsWith('/music/')) return;
+
   /*
    * Navigation requests:
    * Ask the network first, but only wait a short while (4 s). A normal

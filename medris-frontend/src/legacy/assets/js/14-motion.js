@@ -8311,7 +8311,8 @@ window.lvNoImageHtml = function (seed) {
     loading = (async function () {
       for (var tries = 0; tries < 3; tries++) {
         try {
-          var r = await sb.from("vendor_statuses").select("id,vendor_id,product_id,caption,show_price,animation,created_at,expires_at,vendor:vendors(id,business_name,logo_url,verification_status),product:products(id,name,photos,sale_price,discount_price,is_service)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true }).limit(200);
+          var qs = function (withMusic) { return sb.from("vendor_statuses").select("id,vendor_id,product_id,caption,show_price,animation," + (withMusic ? "music_id," : "") + "created_at,expires_at,vendor:vendors(id,business_name,logo_url,verification_status),product:products(id,name,photos,sale_price,discount_price,is_service)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true }).limit(200); };
+          var r = await qs(true); if (r && r.error && /music_id/i.test(r.error.message || "")) r = await qs(false);
           if (r && !r.error && Array.isArray(r.data)) { cache = { at: Date.now(), rows: r.data }; try { localStorage.setItem(KEEP, JSON.stringify({ rows: r.data })); } catch (_) {} return cache.rows; }
         } catch (_) {}
         await new Promise(function (ok) { setTimeout(ok, 700 * (tries + 1)); });
@@ -8422,6 +8423,62 @@ window.lvNoImageHtml = function (seed) {
 
   /* ---- the full-screen viewer (WhatsApp-style: bars + header on top, the picture, a compact product card and a slim like row) ---- */
   var V = null, DUR = 6000;
+  /* ---- Music for updates: a built-in library of original, royalty-free clips (files in public/music/<id>.mp3).
+          To add a clip: put the file there and add one line to MUSIC (a new category needs one line in MUSIC_CATS too). ---- */
+  var MUSIC_CATS = [["afrobeats", "Afrobeats", "fa-drum"], ["gospel", "Gospel", "fa-hands-praying"], ["chill", "Chill", "fa-mug-hot"]];
+  var MUSIC = [
+    { id: "afro-1", cat: "afrobeats", name: "Lagos Sunshine", note: "Upbeat, feel-good" },
+    { id: "gospel-1", cat: "gospel", name: "Morning Light", note: "Hopeful, peaceful" },
+    { id: "chill-1", cat: "chill", name: "Slow Evening", note: "Mellow, lo-fi" }
+  ];
+  function musicById(id) { for (var i = 0; i < MUSIC.length; i++) if (MUSIC[i].id === id) return MUSIC[i]; return null; }
+  function musicCatName(c) { for (var i = 0; i < MUSIC_CATS.length; i++) if (MUSIC_CATS[i][0] === c) return MUSIC_CATS[i][1]; return ""; }
+  var tune = null;
+  function tuneMuted() { try { return localStorage.getItem("lvStMute") === "1"; } catch (_) { return false; } }
+  function tunePlay(id, muted) {
+    var m = musicById(id); if (!m) return;
+    if (!tune) { tune = new Audio(); tune.preload = "auto"; tune.loop = true; }
+    if (tune.getAttribute("data-id") !== m.id) { tune.setAttribute("data-id", m.id); tune.src = "/music/" + m.id + ".mp3"; }
+    tune.muted = !!muted;
+    try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {}
+  }
+  function tuneStop() { if (!tune) return; try { tune.pause(); tune.removeAttribute("data-id"); tune.removeAttribute("src"); tune.load(); } catch (_) {} }
+  function musicPill(m) { var off = tuneMuted(); return '<button type="button" class="lvst-mu' + (off ? " off" : "") + '" data-mute aria-pressed="' + off + '" aria-label="Music: ' + E(m.name) + '. Tap to turn the sound on or off"><i class="fa-solid fa-music"></i><span>' + E(m.name) + '</span><i class="lvst-mu-v fa-solid ' + (off ? "fa-volume-xmark" : "fa-volume-high") + '"></i></button>'; }
+  function toggleMute() {
+    var on = !tuneMuted(); try { localStorage.setItem("lvStMute", on ? "1" : "0"); } catch (_) {}
+    if (tune) { tune.muted = on; if (!on && tune.paused && V && !Object.keys(V.holds).length) { try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {} } }
+    var b = V && V.el.querySelector("[data-mute]"); if (!b) return;
+    b.classList.toggle("off", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    var ic = b.querySelector(".lvst-mu-v"); if (ic) ic.className = "lvst-mu-v fa-solid " + (on ? "fa-volume-xmark" : "fa-volume-high");
+  }
+  // the picker: categories on top, a list of clips below; tap the round button to listen, tap the name to choose it
+  function openMusic(cur, onPick) {
+    var old = document.getElementById("lvMusic"); if (old) old.remove();
+    var cats = MUSIC_CATS.filter(function (c) { return MUSIC.some(function (m) { return m.cat === c[0]; }); }), cat = "all", playing = "";
+    var w = document.createElement("div"); w.id = "lvMusic"; w.className = "lvmu";
+    w.innerHTML = '<div class="lvmu-bd" data-mclose></div><div class="lvmu-card" role="dialog" aria-label="Choose music"><span class="lvmu-handle"></span><div class="lvmu-h"><b>Choose music</b><button type="button" class="lvmu-x" data-mclose aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="lvmu-cats" id="lvmuCats"></div><div class="lvmu-list" id="lvmuList"></div></div>';
+    document.body.appendChild(w);
+    var catsEl = w.querySelector("#lvmuCats"), listEl = w.querySelector("#lvmuList");
+    function draw() {
+      catsEl.innerHTML = [["all", "All", "fa-music"]].concat(cats).map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (cat === c[0] ? "on" : "") + '"><i class="fa-solid ' + c[2] + '"></i>' + E(c[1]) + "</button>"; }).join("");
+      var rows = MUSIC.filter(function (m) { return cat === "all" || m.cat === cat; });
+      listEl.innerHTML = '<div class="lvmu-r' + (!cur ? " on" : "") + '"><button type="button" class="lvmu-pk" data-pick=""><span class="lvmu-no"><i class="fa-solid fa-volume-xmark"></i></span><span class="lvmu-t"><b>No music</b><small>Post without sound</small></span><i class="fa-solid fa-check lvmu-ck"></i></button></div>' +
+        rows.map(function (m) {
+          var pl = playing === m.id;
+          return '<div class="lvmu-r' + (cur === m.id ? " on" : "") + '"><button type="button" class="lvmu-pl' + (pl ? " pl" : "") + '" data-play="' + E(m.id) + '" aria-label="' + (pl ? "Stop " : "Listen to ") + E(m.name) + '"><i class="fa-solid ' + (pl ? "fa-pause" : "fa-play") + '"></i></button><button type="button" class="lvmu-pk" data-pick="' + E(m.id) + '"><span class="lvmu-t"><b>' + E(m.name) + "</b><small>" + E(musicCatName(m.cat)) + " · " + E(m.note) + '</small></span><i class="fa-solid fa-check lvmu-ck"></i></button></div>';
+        }).join("");
+    }
+    function close() { tuneStop(); w.remove(); document.removeEventListener("keydown", key); }
+    function key(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", key);
+    w.addEventListener("click", function (e) {
+      if (e.target.closest("[data-mclose]")) return close();
+      var c = e.target.closest("[data-c]"); if (c) { cat = c.getAttribute("data-c"); return draw(); }
+      var pl = e.target.closest("[data-play]"); if (pl) { var id = pl.getAttribute("data-play"); if (playing === id) { playing = ""; tuneStop(); } else { playing = id; tunePlay(id, false); } return draw(); }
+      var pk = e.target.closest("[data-pick]"); if (pk) { var pid = pk.getAttribute("data-pick"); close(); onPick(pid); }
+    });
+    draw();
+  }
   async function openViewer(vendorId) {
     var gs = groups(await load(false)), gi = gs.findIndex(function (g) { return g.id === vendorId; }); if (gi < 0) return;
     closeViewer();
@@ -8435,7 +8492,7 @@ window.lvNoImageHtml = function (seed) {
     show();
   }
   function closeViewer(fromPop, then) {
-    if (!V) return; clearTimeout(V.timer); V.el.remove();
+    if (!V) return; clearTimeout(V.timer); V.el.remove(); tuneStop();
     try { window.removeEventListener("popstate", V.pop); } catch (_) {} try { document.removeEventListener("keydown", V.key); } catch (_) {}
     V = null;
     var back = !fromPop && history.state && history.state.lvStatus;
@@ -8449,8 +8506,8 @@ window.lvNoImageHtml = function (seed) {
   }
   // the 6-second timer can be paused by several things at once (finger held, menu open, sheet open, button pressed)
   function runTimer() { if (!V) return; clearTimeout(V.timer); V.t0 = Date.now(); V.timer = setTimeout(function () { step(1); }, Math.max(50, V.left)); }
-  function pause(why) { if (!V) return; if (!Object.keys(V.holds).length) { clearTimeout(V.timer); V.left = Math.max(50, V.left - (Date.now() - V.t0)); V.el.classList.add("lvst-paused"); barState("paused"); } V.holds[why] = 1; }
-  function resume(why) { if (!V || !V.holds[why]) return; delete V.holds[why]; if (!Object.keys(V.holds).length) { V.el.classList.remove("lvst-paused"); barState("running"); runTimer(); } }
+  function pause(why) { if (!V) return; if (!Object.keys(V.holds).length) { clearTimeout(V.timer); V.left = Math.max(50, V.left - (Date.now() - V.t0)); V.el.classList.add("lvst-paused"); barState("paused"); if (tune) { try { tune.pause(); } catch (_) {} } } V.holds[why] = 1; }
+  function resume(why) { if (!V || !V.holds[why]) return; delete V.holds[why]; if (!Object.keys(V.holds).length) { V.el.classList.remove("lvst-paused"); barState("running"); runTimer(); if (tune && V.tuneId) { try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {} } } }
   // the progress bar is drawn by script on every frame (not by a CSS animation), so nothing in the page can switch it off
   function barLoop() {
     if (!V) return; var v = V; cancelAnimationFrame(v.raf);
@@ -8601,6 +8658,7 @@ window.lvNoImageHtml = function (seed) {
         else if (a === "shop") { var vid = s.vendor_id; closeViewer(false, function () { try { navigate("storefront", { vendorId: vid }); } catch (_) {} }); }
         return;
       }
+      if (t.closest("[data-mute]")) { e.stopPropagation(); return toggleMute(); }
       if (t.closest("[data-x]")) return closeViewer();
       if (t.closest("[data-dots]")) { openMenu(s, V.gs[V.gi].own); return; }
       // the shop's picture or name at the top opens its shop, like WhatsApp
@@ -8628,11 +8686,13 @@ window.lvNoImageHtml = function (seed) {
     var like = own
       ? '<div class="lvst-likes"><button type="button" id="lvStViews" data-views aria-label="See who viewed"><i class="fa-regular fa-eye"></i> <span>…</span><i class="fa-solid fa-chevron-up lvst-up" aria-hidden="true"></i></button></div>'
       : '<button type="button" class="lvst-lk" id="lvStLike" data-like aria-pressed="false"><i class="fa-regular fa-heart"></i><span>Like</span></button>';
+    var mu = s.music_id ? musicById(s.music_id) : null;
+    if (mu) { if (V.tuneId !== mu.id) { V.tuneId = mu.id; tunePlay(mu.id, tuneMuted()); } } else if (V.tuneId) { V.tuneId = ""; tuneStop(); }
     var oldStage = V.cube ? V.el.querySelector(".lvst-stage") : null, cubeDir = V.cube, cubeKind = V.cubeKind; V.cube = 0;
     var markup = '<div class="lvst-stage">' + '<div class="lvst-media"><div class="lvst-bg lvst-a-' + anim + '" style="background-image:url(' + E(ph || "") + ')"></div></div><div class="lvst-shade"></div>' +
       '<div class="lvst-bars">' + g.items.map(function (_, k) { return '<i class="' + (k < V.i ? "d" : k === V.i ? "run" : "") + '">' + (k === V.i ? "<b></b>" : "") + "</i>"; }).join("") + "</div>" +
       '<div class="lvst-top"><button type="button" class="lvst-shop" data-shop aria-label="Open ' + E(g.vendor.business_name) + '\'s shop">' + avatar(g.vendor.logo_url, g.vendor.business_name, "lvst-av sm") + '<span class="lvst-who"><b>' + E(g.vendor.business_name) + vtick(g.vendor) + "</b><small>" + ago(s.created_at) + '</small></span></button><button type="button" class="lvst-ib" data-dots aria-label="More options" aria-haspopup="menu"><i class="fa-solid fa-ellipsis-vertical"></i></button></div>' +
-      '<button type="button" class="lvst-tap l" data-p aria-label="Previous"></button><button type="button" class="lvst-tap r" data-n aria-label="Next"></button>' +
+      (mu ? musicPill(mu) : "") + '<button type="button" class="lvst-tap l" data-p aria-label="Previous"></button><button type="button" class="lvst-tap r" data-n aria-label="Next"></button>' +
       '<div class="lvst-bottom"><div class="lvst-card' + (anim === "advert" ? " lvst-adv" : "") + '">' + (s.caption ? '<p class="lvst-cap">' + E(s.caption) + "</p>" : "") + '<div class="lvst-line"><h4>' + E(gone ? "This product is no longer available" : p.name) + "</h4>" + (price && !gone ? '<div class="lvst-pr">' + price + "</div>" : "") + "</div>" + acts + "</div>" + like + "</div></div>";
     if (oldStage) cubeSwap(markup, oldStage, cubeDir, cubeKind); else { V.el.innerHTML = markup; V.stage = V.el.firstChild; }
     V.ready = false;
@@ -8684,7 +8744,7 @@ window.lvNoImageHtml = function (seed) {
     if (!list.length) { body.innerHTML = '<div class="tm-empty"><i class="fa-solid fa-box-open"></i><b>No products yet</b>Add a product first, then share it as a status.</div>'; return; }
     try { await load(true); } catch (_) {}
     var live = {}, liveN = 0; cache.rows.forEach(function (x) { if (x.vendor_id === vid && new Date(x.expires_at) > new Date()) { liveN++; if (x.product_id) live[x.product_id] = 1; } });
-    var room = Math.max(0, 10 - liveN), picks = [], caps = {}, active = null, showPrice = true, anim = "none", q = "";
+    var room = Math.max(0, 10 - liveN), picks = [], caps = {}, active = null, showPrice = true, anim = "none", music = "", q = "";
     var byId = function (id) { return list.find(function (x) { return x.id === id; }); };
     body.innerHTML = '<div class="lve"><div class="lve-prev" id="lvePrev"></div><div class="lve-edit" id="lveEdit"></div>' +
       '<h3 class="lve-h">Your products</h3><div class="lve-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="lvPkQ" inputmode="search" enterkeyhint="search" placeholder="Search your products" aria-label="Search your products" autocomplete="off" autocapitalize="off" spellcheck="false"></div>' +
@@ -8697,7 +8757,8 @@ window.lvNoImageHtml = function (seed) {
       if (!p) { prev.className = "lve-prev"; prev.innerHTML = '<div class="lve-empty"><i class="fa-regular fa-image"></i><b>Your status preview</b><span>Pick a product below to start</span></div>'; return; }
       var ph = p.photos && p.photos[0], an = anim === "random" ? "zoom" : anim;
       prev.className = "lve-prev on";
-      prev.innerHTML = '<div class="lve-bg lve-a-' + an + '"' + (ph ? ' style="background-image:url(' + E(ph) + ')"' : "") + '></div><span class="lve-sh"></span><span class="lve-who">' + avatar(vendor.logo_url, vendor.business_name, "lvu-av") + "<b>" + E(vendor.business_name) + '</b></span>' +
+      var mp = musicById(music);
+      prev.innerHTML = '<div class="lve-bg lve-a-' + an + '"' + (ph ? ' style="background-image:url(' + E(ph) + ')"' : "") + '></div><span class="lve-sh"></span><span class="lve-who">' + avatar(vendor.logo_url, vendor.business_name, "lvu-av") + "<b>" + E(vendor.business_name) + '</b></span>' + (mp ? '<span class="lve-mus"><i class="fa-solid fa-music"></i>' + E(mp.name) + "</span>" : "") +
         '<div class="lve-tx' + (anim === "advert" ? " lve-adv" : "") + '"><p class="lve-cap"' + (caps[active] ? "" : " hidden") + ">" + E(caps[active] || "") + '</p><div class="lve-line"><b>' + E(p.name) + "</b>" + (showPrice && p.sale_price ? '<em class="lve-pr">' + naira(p.sale_price) + "</em>" : "") + "</div></div>";
     }
     function drawEdit() {
@@ -8709,6 +8770,7 @@ window.lvNoImageHtml = function (seed) {
       edit.innerHTML = '<div class="lve-rows">' + rows + "</div>" +
         '<label class="lve-sw"><span>Show the price</span><button type="button" data-price class="' + (showPrice ? "on" : "") + '" role="switch" aria-checked="' + showPrice + '"><i></i></button></label>' +
         '<p class="lve-l">Style</p><div class="lve-anims">' + STYLES.map(function (a) { return '<button type="button" data-anim="' + a[0] + '" class="' + (anim === a[0] ? "on" : "") + '"><i class="fa-solid ' + a[2] + '"></i>' + a[1] + "</button>"; }).join("") + "</div>" +
+        '<p class="lve-l">Music</p><div class="lve-mrow' + (musicById(music) ? " on" : "") + '"><button type="button" class="lve-music" data-music><i class="fa-solid fa-music"></i><span>' + (musicById(music) ? E(musicById(music).name) + "<small>" + E(musicCatName(musicById(music).cat)) + "</small>" : "Add music") + '</span><i class="fa-solid fa-chevron-right"></i></button>' + (musicById(music) ? '<button type="button" class="lve-mx" data-music-x aria-label="Remove music"><i class="fa-solid fa-xmark"></i></button>' : "") + "</div>" +
         '<p class="lve-note"><i class="fa-regular fa-clock"></i> Stays up for 24 hours. Followers who allow it get an alert.</p>';
     }
     function drawBar() { cnt.innerHTML = picks.length ? "<b>" + picks.length + "</b> selected" : "Select products"; go.disabled = !picks.length; go.textContent = picks.length > 1 ? "Post " + picks.length : "Post"; }
@@ -8729,6 +8791,8 @@ window.lvNoImageHtml = function (seed) {
     inp.oninput = function () { q = inp.value.trim().toLowerCase(); drawGrid(); };
     edit.onclick = function (e) {
       var rm = e.target.closest("[data-rm]"); if (rm) { var id = rm.getAttribute("data-rm"); picks.splice(picks.indexOf(id), 1); if (active === id) active = picks[picks.length - 1] || null; drawGrid(); all(); return; }
+      if (e.target.closest("[data-music-x]")) { music = ""; drawPrev(); drawEdit(); return; }
+      if (e.target.closest("[data-music]")) { openMusic(music, function (id) { music = id; drawPrev(); drawEdit(); }); return; }
       var an = e.target.closest("[data-anim]"); if (an) { anim = an.getAttribute("data-anim"); drawPrev(); drawEdit(); return; }
       if (e.target.closest("[data-price]")) { showPrice = !showPrice; drawPrev(); drawEdit(); return; }
       var row = e.target.closest("[data-row]"); if (row && row.getAttribute("data-row") !== active && !e.target.closest("input")) { active = row.getAttribute("data-row"); drawPrev(); edit.querySelectorAll(".lve-row").forEach(function (n) { n.classList.toggle("on", n === row); }); }
@@ -8737,11 +8801,12 @@ window.lvNoImageHtml = function (seed) {
     edit.oninput = function (e) { var c = e.target.closest && e.target.closest("[data-cap]"); if (!c) return; var id = c.getAttribute("data-cap"); caps[id] = c.value; if (id !== active) return; var cp = prev.querySelector(".lve-cap"); if (cp) { cp.textContent = c.value; cp.hidden = !c.value; } };
     go.onclick = async function () {
       if (!picks.length) return; go.disabled = true; go.textContent = "Posting…";
-      var rowsA = picks.map(function (id) { return { vendor_id: vid, product_id: id, caption: (caps[id] || "").trim() || null, show_price: showPrice, animation: anim }; });
-      var ins = await sb.from("vendor_statuses").insert(rowsA);
+      var rowsA = picks.map(function (id) { return { vendor_id: vid, product_id: id, caption: (caps[id] || "").trim() || null, show_price: showPrice, animation: anim, music_id: music || null }; });
+      var ins = await sb.from("vendor_statuses").insert(rowsA), noMusic = false;
+      if (ins.error && /music_id/i.test(ins.error.message || "")) { noMusic = !!music; ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: x.caption, show_price: x.show_price, animation: x.animation }; })); }
       if (ins.error && /animation|column/i.test(ins.error.message || "")) ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: x.caption, show_price: x.show_price }; }));
       if (ins.error) { drawBar(); showToast(/not valid|does not exist|relation/i.test(ins.error.message || "") ? "Status is not switched on yet. Please try again shortly." : (ins.error.message || "Could not post it."), "error"); return; }
-      cache.at = 0; showToast(picks.length > 1 ? picks.length + " statuses are live for 24 hours." : "Your status is live for 24 hours.", "success"); try { history.back(); } catch (_) { el.remove(); } setTimeout(paintStrip, 300);
+      cache.at = 0; showToast((picks.length > 1 ? picks.length + " statuses are live for 24 hours." : "Your status is live for 24 hours.") + (noMusic ? " Music is not switched on yet, so it went up without it." : ""), "success"); try { history.back(); } catch (_) { el.remove(); } setTimeout(paintStrip, 300);
     };
     drawGrid(); all();
   }
