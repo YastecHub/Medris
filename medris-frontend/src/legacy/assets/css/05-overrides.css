@@ -10905,3 +10905,4 @@ html:root:root:root body .lvmu-ft{padding:.9rem 0 calc(.4rem + env(safe-area-ins
 html:root:root:root body .lvmu-use{width:100%;height:3.3rem;border:0;border-radius:999px;background:linear-gradient(135deg,#27b982,#0f9d6a);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;box-shadow:0 8px 20px rgba(15,157,106,.35);cursor:pointer}
 html:root:root:root body .lvmu-use:disabled{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text-muted,#6b7280);box-shadow:none}
 html:root:root:root body #lvStAdd .lve-mt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:root:root:root body #app .pg-ad-row{scroll-padding-left:1rem}
