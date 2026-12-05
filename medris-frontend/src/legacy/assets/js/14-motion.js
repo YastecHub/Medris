@@ -448,7 +448,9 @@
         }
         var buyer = q[1] && q[1].data && String(q[1].data.buyer_id) === String(session.user.id);
         var line = buyer ? "Paid with Paystack. Levromart holds the money until you confirm delivery." : "Paid. The money is held by Levromart and sent to your bank after the buyer confirms.";
-        return '<div class="lv-pm-note" role="status"><i class="fa-solid fa-shield-halved"></i><span>' + esc(line) + "</span></div>" + html;
+        var note = '<div class="lv-pm-note lv-pm-assure" role="status"><i class="fa-solid fa-shield-halved"></i><span>' + esc(line) + "</span></div>";
+        // Put the reassurance inside the Payment card when the page has a spot for it; otherwise keep the old top position.
+        return html.indexOf("<!--lv-assure-->") >= 0 ? html.replace("<!--lv-assure-->", note) : note + html;
       } catch (_) { return html; }
     };
   }
@@ -10272,4 +10274,59 @@ window.lvNoImageHtml = function (seed) {
   var t = null;
   function sched() { if (t) return; t = setTimeout(function () { t = null; try { if (document.body.getAttribute("data-view") === "vendorEditProfile") build(); else if (document.body.hasAttribute("data-ve-sec")) document.body.removeAttribute("data-ve-sec"); } catch (_) {} }, 60); }
   new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* ===== Instant response: one tap is one action, and the button shows it the moment it is tapped =====
+   Share, Place order, Book, Checkout and "I have received it" wait for the server before anything appears.
+   Tapping again while they wait used to start the same thing twice (two share cards, two order prompts).
+   Now the first tap shows a spinner straight away and further taps are ignored until it is done. */
+(function () {
+  "use strict";
+  var busy = {};
+  function pickBtn(name) {
+    try {
+      var sel = '[onclick*="' + name + '("]', a = document.activeElement;
+      if (a && a.matches && a.matches(sel)) return a;
+      return document.querySelector("#app " + sel) || document.querySelector(sel);
+    } catch (_) { return null; }
+  }
+  function guard(name, pick) {
+    var orig = window[name];
+    if (typeof orig !== "function" || orig.__lvGuard) return;
+    var g = async function () {
+      if (busy[name]) return;
+      busy[name] = 1;
+      var el = null; try { el = pick ? pick.apply(null, arguments) : pickBtn(name); } catch (_) {}
+      if (el) { el.classList.add("lv-busy"); el.setAttribute("aria-busy", "true"); }
+      try { return await orig.apply(this, arguments); }
+      finally { busy[name] = 0; if (el) { el.classList.remove("lv-busy"); el.removeAttribute("aria-busy"); } }
+    };
+    g.__lvGuard = 1; window[name] = g;
+  }
+  ["buyNow", "confirmRental", "checkoutCartAll", "checkoutCartVendor", "confirmReceivedOrder"].forEach(function (n) { guard(n); });
+
+  // Share card: show a loader at once, never stack two cards, and drop a card that was closed while it was loading
+  var origShare = window.lvOpenProfileShare;
+  if (typeof origShare === "function" && !origShare.__lvGuard) {
+    var cur = null, seq = 0;
+    var wrapped = async function (kind, id) {
+      var key = kind + ":" + id;
+      if (cur && cur.key === key && Date.now() - cur.t < 20000) return;
+      var my = ++seq; cur = { key: key, t: Date.now() };
+      document.getElementById("lvqrSheet")?.remove();
+      var ld = document.getElementById("lvqrLoading");
+      if (!ld) {
+        ld = document.createElement("div"); ld.id = "lvqrLoading"; ld.className = "lvqr-wrap lvqr-loading"; ld.setAttribute("role", "status"); ld.setAttribute("aria-label", "Opening share card");
+        ld.innerHTML = '<span class="lvqr-spin"></span>';
+        ld.addEventListener("click", function () { seq++; cur = null; ld.remove(); });
+        document.body.appendChild(ld);
+      }
+      try { return await origShare.apply(this, arguments); }
+      finally {
+        if (my !== seq) document.getElementById("lvqrSheet")?.remove();
+        if (my === seq) { cur = null; document.getElementById("lvqrLoading")?.remove(); }
+      }
+    };
+    wrapped.__lvGuard = 1; window.lvOpenProfileShare = wrapped;
+  }
 })();

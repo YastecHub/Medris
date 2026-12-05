@@ -110,21 +110,23 @@ function customerOrderTopHtml(order, ctx) {
     return src ? `<img class="od-item-img" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'od-item-img od-item-img-empty',innerHTML:'<i class=&quot;fa-solid fa-image&quot;></i>'}))">`
       : `<span class="od-item-img od-item-img-empty"><i class="fa-solid fa-image"></i></span>`;
   };
-  // ---- header
+  // ---- header (flat, light)
+  const placedShort = order.created_at ? ` · ${esc(new Date(order.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}` : "";
   let h = `<div class="od-header"><button type="button" class="od-back" onclick="${actionBack}" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button>
-    <div class="od-header-title"><strong>Order Details</strong><span>${esc(shortId)}</span></div>
+    <div class="od-header-title"><strong>Order details</strong><span>${esc(shortId)}${placedShort}</span></div>
     ${["pending", "confirmed", "handed_over"].includes(order.status) ? `<span class="od-bell-wrap"><button type="button" class="od-bell" onclick="remindOrderVendor('${esc(order.id)}',this)" aria-label="Remind vendor" title="Remind vendor"><i class="fa-solid fa-bell"></i></button><span class="od-bell-tip" aria-hidden="true">Remind vendor</span></span>` : ""}
     <div class="od-menu-wrap"><button type="button" class="od-more" onclick="toggleOrderDetailMenu(event)" aria-label="More"><i class="fa-solid fa-ellipsis"></i></button>
       <div class="od-menu hidden" id="odMenu"><button type="button" onclick="copyOrderId('${esc(order.id)}')"><i class="fa-regular fa-copy"></i> Copy order ID</button><button type="button" onclick="openOrderIssueForm()"><i class="fa-solid fa-flag"></i> Report an issue</button></div></div></div>`;
-  // ---- status card
-  h += `<section class="od-card od-status od-tone-${tone}"><div class="od-status-icon"><i class="fa-solid ${tone === "cancelled" ? "fa-ban" : tone === "done" ? "fa-circle-check" : tone === "paid" ? "fa-money-check-dollar" : "fa-box-open"}"></i></div>
-    <div class="od-status-copy"><span class="od-kicker">Order Status</span><strong class="od-status-name">${esc(odStatusLabel(order))}</strong>${order.created_at ? `<span class="od-placed">Placed ${esc(orderDateTimeStr(order.created_at))}</span>` : ""}</div>
-    <span class="od-pill od-pill-${tone}">${esc(odStatusLabel(order))}</span>
+  // ---- hero: where the order is, what happens next, and the steps, in one place
+  const canContact = !!ctx.contactAllowed && order.vendor_id;
+  const stepsHtml = stageIdx >= 0 ? `<div class="od-tracker" aria-label="Order progress">${odStagesFor(order).map((st, i) => `<div class="od-step ${i < stageIdx ? "is-done" : i === stageIdx ? "is-current" : ""}"><span class="od-step-dot"><i class="fa-solid ${st.icon}"></i></span><span class="od-step-label">${esc(st.label(isDelivery))}</span></div>`).join("")}</div>` : "";
+  h += `<section class="od-card od-hero od-tone-${tone}"><div class="od-hero-top"><div class="od-status-icon"><i class="fa-solid ${tone === "cancelled" ? "fa-ban" : tone === "done" ? "fa-circle-check" : tone === "paid" ? "fa-money-check-dollar" : "fa-box-open"}"></i></div>
+    <div class="od-status-copy"><span class="od-kicker">Order status</span><strong class="od-status-name">${esc(odStatusLabel(order))}</strong></div></div>
     ${order.status === "pending" ? lvHourglassHtml(order, false) : ""}
     ${order.status === "pending" ? `<div class="od-strip"><i class="fa-regular fa-clock"></i><span>Vendor hasn’t responded after 5–10 minutes? Tap <strong>Remind vendor</strong> and we’ll nudge them.</span></div>` : ""}
-  </section>`;
+    ${info ? `<p class="od-hero-note"><strong>${esc(info.head)}</strong><span>${esc(info.body)}</span></p>` : ""}
+    ${stepsHtml}</section>`;
   // ---- main actions
-  const canContact = !!ctx.contactAllowed && order.vendor_id;
   // paid and the shop has not handed it over yet: the buyer can already say they have it (same place as the shop's "Mark out for delivery")
   const paidSale = order.order_type === "sale" && !order.service_offer_id && (Array.isArray(order.payments) ? order.payments : []).some((p) => String(p.payment_type || "").trim().toLowerCase() === "sale_price" && p.status === "paid");
   const canReceive = ctx.isCustomer !== false && (["handed_over", "returned"].includes(order.status) || (order.status === "confirmed" && paidSale));
@@ -133,49 +135,42 @@ function customerOrderTopHtml(order, ctx) {
     h += `<div class="od-actions">
       ${canContact ? `<button type="button" class="od-btn od-btn-light" onclick="startConversationWithVendor('${esc(order.vendor_id)}')"><i class="fa-regular fa-comment-dots"></i> Message</button><button type="button" class="od-btn od-btn-light" onclick="callVendorFromOrder('${esc(order.vendor_id)}')"><i class="fa-solid fa-phone"></i> Call</button>` : ""}</div>`;
   }
-  // ---- progress tracker
-  if (stageIdx >= 0) {
-    h += `<section class="od-card od-tracker" aria-label="Order progress">${odStagesFor(order).map((st, i) => `<div class="od-step ${i < stageIdx ? "is-done" : i === stageIdx ? "is-current" : ""}"><span class="od-step-dot"><i class="fa-solid ${st.icon}"></i></span><span class="od-step-label">${esc(st.label(isDelivery))}</span>${i === 0 && order.created_at ? `<small>${esc(new Date(order.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</small>` : ""}</div>`).join("")}</section>`;
-  }
-  // ---- state information
-  if (info) h += `<section class="od-info od-tone-${tone}"><span class="od-info-icon"><i class="fa-solid ${info.icon}"></i></span><div><strong>${esc(info.head)}</strong><p>${esc(info.body)}</p></div></section>`;
   if (order.payout_status && order.payout_status !== "not_applicable") {
     h += `<section class="od-strip od-strip-card"><i class="fa-solid fa-shield-halved"></i><span>${esc(PAYOUT_STATUS_SHORT_LABEL[order.payout_status] || (typeof PAYOUT_STATUS_HELP[order.payout_status] === "function" ? PAYOUT_STATUS_HELP[order.payout_status](order.auto_release_at ? new Date(order.auto_release_at).toLocaleDateString("en-GB") : "the release date") : order.payout_status))}</span></section>`;
   }
-  // ---- items
+  // ---- items, with the shop they came from
   const items = order.items || [];
-  h += `<section class="od-card"><div class="od-card-head"><h3>Items (${items.length})</h3>${v.id ? `<a href="#" class="od-link" onclick="navigate('storefront',{vendorId:'${esc(v.id)}'});return false;"><i class="fa-solid fa-store"></i> View Vendor Store <i class="fa-solid fa-chevron-right"></i></a>` : ""}</div>
+  const rating = Number(v.avg_rating || 0), reviews = Number(v.review_count || 0);
+  const shopRow = v.id ? `<div class="od-shop">${v.logo_url ? `<img class="od-vendor-logo" src="${esc(v.logo_url)}" alt="" loading="lazy" decoding="async">` : avatarFallbackHtml(v.business_name || "Vendor", "2.6rem", "od-vendor-logo", v.business_name || "Vendor")}
+      <div class="od-vendor-copy"><strong>${esc(v.business_name || "Vendor")} ${v.verification_status === "verified" ? `<i data-vt="${esc(v.id)}" class="fa-solid fa-circle-check od-verified" title="Verified vendor"></i>` : ""}</strong><span class="od-muted"><i class="fa-solid fa-star od-star"></i> ${reviews ? `${rating.toFixed(1)} (${reviews} review${reviews === 1 ? "" : "s"})` : "No reviews yet"}</span></div>
+      <a href="#" class="od-link" onclick="navigate('storefront',{vendorId:'${esc(v.id)}'});return false;">View store <i class="fa-solid fa-chevron-right"></i></a></div>` : "";
+  h += `<section class="od-card"><div class="od-card-head"><h3>Your order (${items.length})</h3></div>${shopRow}
     ${items.map((item) => `<div class="od-item">${img(item)}<div class="od-item-copy"><strong>${esc(item.product?.name || "")}${item.variant?.name ? ` · ${esc(item.variant.name)}` : ""}</strong><span class="od-muted">Qty: ${Number(item.quantity || 1)}${item.rental_start_date ? ` · ${esc(item.rental_start_date)} → ${esc(item.rental_end_date)}` : ""}</span><b class="od-price">${naira(item.unit_price)}</b>
       ${ctx.isCustomer && order.status === "completed" && item.product_id && !orderHasReview(order) ? `<button type="button" class="od-btn od-btn-light od-btn-small" onclick="navigate('productDetail',{productId:'${item.product_id}',scrollToReviews:true})"><i class="fa-solid fa-star"></i> Rate this product</button>` : ""}</div></div>`).join("")}
     ${order.buyer_note ? `<p class="od-note"><i class="fa-regular fa-message"></i> <strong>Your note:</strong> ${esc(order.buyer_note)}</p>` : ""}
+    ${ctx.contactAllowed && v.id ? `<div class="od-shop-actions"><button type="button" class="od-btn od-btn-light od-btn-small" onclick="startConversationWithVendor('${esc(v.id)}')"><i class="fa-regular fa-comment-dots"></i> Message ${esc(v.business_name || "vendor")}</button></div>` : ""}
   </section>`;
-  // ---- payment summary
+  // ---- payment summary (the "paid with Paystack" reassurance sits at the bottom of this card)
   const paid = (order.payments || []).filter((p) => p.status === "paid");
-  h += `<section class="od-card od-card-slim"><div class="od-pay-row"><div><span class="od-muted">Total</span><b class="od-price">${naira(order.total_amount)}</b></div>
-    ${order.delivery_fee > 0 ? `<div><span class="od-muted">Delivery fee</span><b>${naira(order.delivery_fee)}</b></div>` : ""}
-    ${order.order_type === "rental" && order.deposit_amount > 0 ? `<div><span class="od-muted">Refundable deposit</span><b>${naira(order.deposit_amount)}</b></div>` : ""}
-    ${paid.length ? `<div><span class="od-muted">Status</span><b class="od-paid-chip"><i class="fa-solid fa-circle-check"></i> Paid</b></div>` : ""}</div></section>`;
+  const itemsTotal = Math.max(0, Number(order.total_amount || 0) - Number(order.delivery_fee || 0));
+  h += `<section class="od-card od-card-slim"><div class="od-card-head"><h3>Payment</h3>${paid.length ? `<b class="od-paid-chip"><i class="fa-solid fa-circle-check"></i> Paid</b>` : ""}</div><div class="od-pay-list">
+    <div class="od-pay-line"><span>Items</span><b>${naira(itemsTotal)}</b></div>
+    ${order.delivery_fee > 0 ? `<div class="od-pay-line"><span>Delivery fee</span><b>${naira(order.delivery_fee)}</b></div>` : ""}
+    ${order.order_type === "rental" && order.deposit_amount > 0 ? `<div class="od-pay-line"><span>Refundable deposit</span><b>${naira(order.deposit_amount)}</b></div>` : ""}
+    <div class="od-pay-line od-pay-total"><span>Total</span><b class="od-price">${naira(order.total_amount)}</b></div></div><!--lv-assure--></section>`;
   // ---- delivery / pickup
   if (isDelivery) {
     const hasPin = order.buyer_lat != null && order.buyer_lng != null;
     const mapHref = hasPin ? `https://www.google.com/maps/search/?api=1&query=${order.buyer_lat},${order.buyer_lng}` : (order.delivery_address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(order.delivery_address)}` : "");
     const hasEta = v.lat != null && v.lng != null;
-    h += `<section class="od-card"><div class="od-card-head"><h3><i class="fa-solid fa-location-dot"></i> Delivery Information</h3>${hasEta && v.id ? `<a class="od-link" href="#" onclick="openVendorDistanceMap('${esc(v.id)}');return false;"><i class="fa-solid fa-map"></i> View on Map <i class="fa-solid fa-chevron-right"></i></a>` : ""}</div>
+    h += `<section class="od-card"><div class="od-card-head"><h3><i class="fa-solid fa-location-dot"></i> Delivery</h3>${hasEta && v.id ? `<a class="od-link" href="#" onclick="openVendorDistanceMap('${esc(v.id)}');return false;"><i class="fa-solid fa-map"></i> View on map <i class="fa-solid fa-chevron-right"></i></a>` : ""}</div>
       <div class="od-delivery"><div><span class="od-muted">Delivery to</span><strong>${esc(order.delivery_address || "Address not provided")}</strong></div>${order.delivery_campus_id ? `<div><span class="od-muted">Campus</span><strong>${esc(window.lvDrCampusName ? window.lvDrCampusName(order.delivery_campus_id) : order.delivery_campus_id)}</strong></div>` : ""}
       ${hasEta ? `<div class="od-eta"><span class="od-muted">Estimated delivery</span><strong id="orderEtaLine"></strong></div>` : ""}</div></section>`;
   } else {
     const addr = [v.address, v.city].filter(Boolean).map(esc).join(", ");
-    h += `<section class="od-card"><div class="od-card-head"><h3><i class="fa-solid fa-location-dot"></i> Pickup Location</h3></div>
+    h += `<section class="od-card"><div class="od-card-head"><h3><i class="fa-solid fa-location-dot"></i> Pickup</h3></div>
       <div class="od-delivery"><div><span class="od-muted">Collect from</span><strong>${addr || "The vendor hasn't listed a pickup address yet"}</strong>${v.opening_hours ? `<span class="od-muted"><i class="fa-regular fa-clock"></i> ${esc(v.opening_hours)}</span>` : ""}</div></div>
       ${ctx.contactAllowed && v.id ? `<button type="button" class="od-btn od-btn-light" style="margin-top:.7rem" data-draft="${esc(pickupMessageDraft(order))}" onclick="startConversationWithVendor('${esc(v.id)}', this.dataset.draft)"><i class="fa-regular fa-comment-dots"></i> Message vendor to confirm pickup</button>` : ""}</section>`;
-  }
-  // ---- vendor
-  if (v.id) {
-    const rating = Number(v.avg_rating || 0), reviews = Number(v.review_count || 0);
-    h += `<section class="od-card"><h3><i class="fa-solid fa-store"></i> Vendor Information</h3><div class="od-vendor">
-      ${v.logo_url ? `<img class="od-vendor-logo" src="${esc(v.logo_url)}" alt="" loading="lazy" decoding="async">` : avatarFallbackHtml(v.business_name || "Vendor", "3rem", "od-vendor-logo", v.business_name || "Vendor")}
-      <div class="od-vendor-copy"><strong>${esc(v.business_name || "Vendor")} ${v.verification_status === "verified" ? `<i data-vt="${esc(v.id)}" class="fa-solid fa-circle-check od-verified" title="Verified vendor"></i>` : ""}</strong><span class="od-muted"><i class="fa-solid fa-star od-star"></i> ${reviews ? `${rating.toFixed(1)} (${reviews} review${reviews === 1 ? "" : "s"})` : "No reviews yet"}</span></div>
-      <div class="od-vendor-actions">${ctx.contactAllowed ? `<button type="button" class="od-btn od-btn-light od-btn-small" onclick="startConversationWithVendor('${esc(v.id)}')"><i class="fa-regular fa-comment-dots"></i> Message</button>` : ""}<button type="button" class="od-btn od-btn-light od-btn-small" onclick="navigate('storefront',{vendorId:'${esc(v.id)}'})"><i class="fa-solid fa-store"></i> View Store</button></div></div></section>`;
   }
   return h;
 }
