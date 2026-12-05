@@ -10846,3 +10846,62 @@ html:root:root:root body #lvStAdd .lve-go:disabled,html:root:root:root body .lvp
 /* Follow on shop cards is neutral (no coloured outline); it only fills in when it is the main action elsewhere */
 html:root:root:root:root:root:root body #app#app .vc2-follow:not(.following),html:root:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow:not(.following),html:root:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn,html:root:root:root:root:root:root body #app#app .vendor-card-follow-btn{background:transparent!important;border:1.5px solid color-mix(in srgb,var(--text) 28%,transparent)!important;box-shadow:none!important}
 html:root:root:root:root:root:root body #app#app .vc2-follow:not(.following),html:root:root:root:root:root:root body #app#app .vc2-follow:not(.following) *,html:root:root:root:root:root:root body #app#app #topRatedVendors .vc2-follow:not(.following) *,html:root:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn,html:root:root:root:root:root:root body #app#app #topRatedVendors .vendor-card-follow-btn *,html:root:root:root:root:root:root body #app#app .vendor-card-follow-btn *{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+
+/* ===== Update page, matched to the approved design ===== */
+html:root:root:root body #lvStAdd .lve-prev{width:100%;height:min(48vh,25rem);border-radius:28px;margin:.2rem 0 0}
+html:root:root:root body #lvStAdd .lve-tools{right:.75rem;top:.8rem;gap:.7rem}
+html:root:root:root body #lvStAdd .lve-tools button{width:2.9rem;height:2.9rem;padding:0;border-radius:50%;background:rgba(110,110,118,.62);align-items:center;justify-content:center;position:relative;color:#fff}
+html:root:root:root body #lvStAdd .lve-tools button i{font-size:1.15rem}
+html:root:root:root body #lvStAdd .lve-tools button b{font-size:1.05rem;font-weight:800;line-height:1}
+html:root:root:root body #lvStAdd .lve-tools button.on{background:#0f9d6a}
+html:root:root:root body #lvStAdd .lve-tools button em{position:absolute;top:.15rem;right:.15rem;width:.7rem;height:.7rem;border-radius:50%;background:#fff}
+html:root:root:root body #lvStAdd .lve-mus{position:absolute;left:.8rem;top:3.7rem;display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .8rem;border-radius:999px;background:rgba(20,20,24,.62);color:#fff;font-weight:700;font-size:.85rem;max-width:60%}
+html:root:root:root body #lvStAdd .lve-mus i{color:#34d399}
+html:root:root:root body #lvStAdd .lve-capin{box-sizing:border-box;width:100%;margin:0 0 .4rem;padding:.55rem .8rem;border-radius:12px;border:0;background:rgba(0,0,0,.55);color:#fff;font:inherit;font-size:.95rem;outline:0}
+html:root:root:root body #lvStAdd .lve-lh{display:flex;align-items:baseline;justify-content:space-between;margin:.9rem 0 .1rem}
+html:root:root:root body #lvStAdd .lve-lh b{font-size:1.05rem}
+html:root:root:root body #lvStAdd .lve-lh span{font-size:.85rem;color:var(--text-muted,#6b7280);font-weight:600}
+html:root:root:root body #lvStAdd .lve-anims{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.5rem;overflow-x:auto;margin:0;padding:.2rem .15rem .1rem}
+html:root:root:root body #lvStAdd .lve-anims button{flex:1 0 0;min-width:3.6rem;width:auto;height:auto;padding:0;border:0;background:none;border-radius:0;gap:.4rem;display:flex;flex-direction:column;align-items:center;color:var(--text-muted,#6b7280);font-weight:600;font-size:.8rem}
+html:root:root:root body #lvStAdd .lve-th{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:.82;border-radius:16px;background:#2a2d33 center/cover no-repeat;overflow:hidden;border:3px solid transparent;box-sizing:border-box}
+html:root:root:root body #lvStAdd .lve-th i{color:#fff;font-size:1.3rem;font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+html:root:root:root body #lvStAdd .lve-th u{position:absolute;left:.3rem;bottom:.3rem;text-decoration:none;background:#facc15;color:#111;font-size:.62rem;font-weight:800;padding:.05rem .4rem;border-radius:999px}
+html:root:root:root body #lvStAdd .lve-anims button b{font-weight:600}
+html:root:root:root body #lvStAdd .lve-anims button.on{background:none;color:var(--text)}
+html:root:root:root body #lvStAdd .lve-anims button.on b{font-weight:800}
+html:root:root:root body #lvStAdd .lve-anims button.on .lve-th{border-color:#0f9d6a}
+html:root:root:root body #lvStAdd .lve-mcard{display:flex;align-items:center;gap:.4rem;margin-top:.8rem;border-radius:22px;background:var(--card,#fff);border:1px solid color-mix(in srgb,var(--text) 10%,transparent);padding:.6rem}
+html:root:root:root body #lvStAdd .lve-mc-main{flex:1;min-width:0;display:flex;align-items:center;gap:.8rem;border:0;background:none;padding:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html:root:root:root body .lve-mi{flex:none;width:3.3rem;height:3.3rem;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:1.3rem;background:linear-gradient(135deg,#6b7280,#4b5563)}
+html:root:root:root body #lvStAdd .lve-mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+html:root:root:root body #lvStAdd .lve-mt b{font-size:1rem}
+html:root:root:root body #lvStAdd .lve-mt small{font-size:.8rem;color:var(--text-muted,#6b7280);line-height:1.25}
+html:root:root:root body .lve-g-afrobeats{background:linear-gradient(135deg,#fb923c,#f0502a)}
+html:root:root:root body .lve-g-gospel{background:linear-gradient(135deg,#60a5fa,#a78bfa)}
+html:root:root:root body .lve-g-chill{background:linear-gradient(135deg,#06b6d4,#0ea5e9)}
+html:root:root:root body .lve-wave{flex:none;display:inline-flex;align-items:center;gap:3px;height:2rem}
+html:root:root:root body .lve-wave i{display:block;width:3px;border-radius:2px;background:#22c55e}
+html:root:root:root body .lve-wave i:nth-last-child(-n+3){background:color-mix(in srgb,var(--text) 30%,transparent)}
+html:root:root:root body #lvStAdd .lve-mx{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);display:grid;place-items:center;padding:0}
+html:root:root:root body #lvStAdd .lve-mcard:not(.on) .lve-mi{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text-muted,#6b7280)}
+html:root:root:root body #lvStAdd .lve-bar{margin:.9rem -1rem 0}
+html:root:root:root body #lvStAdd #lveN{display:flex;align-items:center;gap:.7rem;flex:1;min-width:0}
+html:root:root:root body #lvStAdd .lve-bt{flex:none;width:2.7rem;height:2.7rem;border-radius:10px;background:#2a2d33 center/cover no-repeat}
+html:root:root:root body #lvStAdd .lve-bx{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+html:root:root:root body #lvStAdd .lve-bx b{font-size:1rem;color:var(--text)}
+html:root:root:root body #lvStAdd .lve-bx small{font-size:.82rem;color:var(--text-muted,#6b7280)}
+html:root:root:root body #lvStAdd .lve-note{display:none}
+/* music picker, matched to the design */
+html:root:root:root body .lvmu-card{display:flex;flex-direction:column;max-height:84vh}
+html:root:root:root body .lvmu-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.35rem}
+html:root:root:root body .lvmu-r2{display:flex;align-items:center;gap:.85rem;width:100%;padding:.6rem .7rem;border:0;border-radius:20px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+html:root:root:root body .lvmu-r2.on{background:color-mix(in srgb,#22c55e 16%,transparent)}
+html:root:root:root body .lvmu-ic{flex:none;width:3.2rem;height:3.2rem;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:1.05rem}
+html:root:root:root body .lvmu-r2 .lvmu-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+html:root:root:root body .lvmu-r2 .lvmu-t b{font-size:1.02rem}
+html:root:root:root body .lvmu-r2 .lvmu-t small{font-size:.82rem;color:var(--text-muted,#6b7280)}
+html:root:root:root body .lvmu-ck2{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:#22c55e;color:#06210f;display:grid;place-items:center;font-size:.95rem}
+html:root:root:root body .lvmu-ft{padding:.9rem 0 calc(.4rem + env(safe-area-inset-bottom,0px))}
+html:root:root:root body .lvmu-use{width:100%;height:3.3rem;border:0;border-radius:999px;background:linear-gradient(135deg,#27b982,#0f9d6a);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;box-shadow:0 8px 20px rgba(15,157,106,.35);cursor:pointer}
+html:root:root:root body .lvmu-use:disabled{background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text-muted,#6b7280);box-shadow:none}
+html:root:root:root body #lvStAdd .lve-mt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

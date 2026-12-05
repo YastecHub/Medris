@@ -8430,9 +8430,9 @@ window.lvNoImageHtml = function (seed) {
           To add a clip: put the file there and add one line to MUSIC (a new category needs one line in MUSIC_CATS too). ---- */
   var MUSIC_CATS = [["afrobeats", "Afrobeats", "fa-drum"], ["gospel", "Gospel", "fa-hands-praying"], ["chill", "Chill", "fa-mug-hot"]];
   var MUSIC = [
-    { id: "afro-1", cat: "afrobeats", name: "Lagos Sunshine", note: "Upbeat, feel-good" },
-    { id: "gospel-1", cat: "gospel", name: "Morning Light", note: "Hopeful, peaceful" },
-    { id: "chill-1", cat: "chill", name: "Slow Evening", note: "Mellow, lo-fi" }
+    { id: "afro-1", cat: "afrobeats", name: "Lagos Sunshine", note: "Upbeat, feel-good", dur: "0:14" },
+    { id: "gospel-1", cat: "gospel", name: "Morning Light", note: "Hopeful, peaceful", dur: "0:12" },
+    { id: "chill-1", cat: "chill", name: "Slow Evening", note: "Mellow, lo-fi", dur: "0:12" }
   ];
   function musicById(id) { for (var i = 0; i < MUSIC.length; i++) if (MUSIC[i].id === id) return MUSIC[i]; return null; }
   function musicCatName(c) { for (var i = 0; i < MUSIC_CATS.length; i++) if (MUSIC_CATS[i][0] === c) return MUSIC_CATS[i][1]; return ""; }
@@ -8457,19 +8457,20 @@ window.lvNoImageHtml = function (seed) {
   // the picker: categories on top, a list of clips below; tap the round button to listen, tap the name to choose it
   function openMusic(cur, onPick) {
     var old = document.getElementById("lvMusic"); if (old) old.remove();
-    var cats = MUSIC_CATS.filter(function (c) { return MUSIC.some(function (m) { return m.cat === c[0]; }); }), cat = "all", playing = "", mq = "";
+    var cats = MUSIC_CATS.filter(function (c) { return MUSIC.some(function (m) { return m.cat === c[0]; }); }), cat = "all", playing = "", mq = "", sel = cur || "";
     var w = document.createElement("div"); w.id = "lvMusic"; w.className = "lvmu";
-    w.innerHTML = '<div class="lvmu-bd" data-mclose></div><div class="lvmu-card" role="dialog" aria-label="Choose music"><span class="lvmu-handle"></span><div class="lvmu-h"><b>Choose music</b><button type="button" class="lvmu-x" data-mclose aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><label class="lvmu-q"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="lvmuQ" inputmode="search" enterkeyhint="search" placeholder="Search songs or moods" aria-label="Search music" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="lvmu-cats" id="lvmuCats"></div><div class="lvmu-list" id="lvmuList"></div></div>';
+    w.innerHTML = '<div class="lvmu-bd" data-mclose></div><div class="lvmu-card" role="dialog" aria-label="Choose music"><span class="lvmu-handle"></span><div class="lvmu-h"><b>Choose music</b><button type="button" class="lvmu-x" data-mclose aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><label class="lvmu-q"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="lvmuQ" inputmode="search" enterkeyhint="search" placeholder="Search songs or moods" aria-label="Search music" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="lvmu-cats" id="lvmuCats"></div><div class="lvmu-list" id="lvmuList"></div><div class="lvmu-ft"><button type="button" class="lvmu-use" id="lvmuUse" data-use>Use this song</button></div></div>';
     document.body.appendChild(w);
     var catsEl = w.querySelector("#lvmuCats"), listEl = w.querySelector("#lvmuList");
     function draw() {
       catsEl.innerHTML = [["all", "All", "fa-music"]].concat(cats).map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (cat === c[0] ? "on" : "") + '"><i class="fa-solid ' + c[2] + '"></i>' + E(c[1]) + "</button>"; }).join("");
       var rows = MUSIC.filter(function (m) { return (cat === "all" || m.cat === cat) && (!mq || (m.name + " " + (m.note || "") + " " + musicCatName(m.cat)).toLowerCase().indexOf(mq) >= 0); });
-      listEl.innerHTML = '<div class="lvmu-r' + (!cur ? " on" : "") + '"><button type="button" class="lvmu-pk" data-pick=""><span class="lvmu-no"><i class="fa-solid fa-volume-xmark"></i></span><span class="lvmu-t"><b>No music</b><small>Post without sound</small></span><i class="fa-solid fa-check lvmu-ck"></i></button></div>' +
-        rows.map(function (m) {
-          var pl = playing === m.id;
-          return '<div class="lvmu-r' + (cur === m.id ? " on" : "") + '"><button type="button" class="lvmu-pl' + (pl ? " pl" : "") + '" data-play="' + E(m.id) + '" aria-label="' + (pl ? "Stop " : "Listen to ") + E(m.name) + '"><i class="fa-solid ' + (pl ? "fa-pause" : "fa-play") + '"></i></button><button type="button" class="lvmu-pk" data-pick="' + E(m.id) + '"><span class="lvmu-t"><b>' + E(m.name) + "</b><small>" + E(musicCatName(m.cat)) + " · " + E(m.note) + '</small></span><i class="fa-solid fa-check lvmu-ck"></i></button></div>';
+      var wv = '<span class="lve-wave" aria-hidden="true"><i style="height:38%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:62%"></i><i style="height:88%"></i><i style="height:44%"></i><i style="height:72%"></i><i style="height:96%"></i><i style="height:50%"></i><i style="height:34%"></i></span>';
+      listEl.innerHTML = rows.map(function (m) {
+          var pl = playing === m.id, on = sel === m.id;
+          return '<button type="button" class="lvmu-r2' + (on ? " on" : "") + '" data-sel="' + E(m.id) + '" aria-pressed="' + on + '"><span class="lvmu-ic lve-g-' + m.cat + '"><i class="fa-solid ' + (pl ? "fa-stop" : "fa-play") + '"></i></span><span class="lvmu-t"><b>' + E(m.name) + "</b><small>" + E(musicCatName(m.cat)) + " · " + E(m.dur || "") + "</small></span>" + (on || pl ? wv : "") + (on ? '<i class="fa-solid fa-check lvmu-ck2"></i>' : "") + "</button>";
         }).join("") + (rows.length ? "" : '<p class="lvmu-none">No songs match “' + E(mq) + '”. More music is coming soon.</p>');
+      var use = w.querySelector("#lvmuUse"); if (use) use.disabled = !sel;
     }
     w.querySelector("#lvmuQ").addEventListener("input", function (e) { mq = e.target.value.trim().toLowerCase(); draw(); });
     function close() { tuneStop(); w.remove(); document.removeEventListener("keydown", key); }
@@ -8478,8 +8479,8 @@ window.lvNoImageHtml = function (seed) {
     w.addEventListener("click", function (e) {
       if (e.target.closest("[data-mclose]")) return close();
       var c = e.target.closest("[data-c]"); if (c) { cat = c.getAttribute("data-c"); return draw(); }
-      var pl = e.target.closest("[data-play]"); if (pl) { var id = pl.getAttribute("data-play"); if (playing === id) { playing = ""; tuneStop(); } else { playing = id; tunePlay(id, false); } return draw(); }
-      var pk = e.target.closest("[data-pick]"); if (pk) { var pid = pk.getAttribute("data-pick"); close(); onPick(pid); }
+      var sr = e.target.closest("[data-sel]"); if (sr) { var sid = sr.getAttribute("data-sel"); if (sel === sid && playing === sid) { playing = ""; tuneStop(); } else { sel = sid; playing = sid; tunePlay(sid, false); } return draw(); }
+      if (e.target.closest("[data-use]")) { if (!sel) return; var pid = sel; close(); onPick(pid); }
     });
     draw();
   }
@@ -8738,10 +8739,10 @@ window.lvNoImageHtml = function (seed) {
   }
 
   /* ---- Add a status (the shop's owner): one flat page. Preview and edits on top, your products in a grid underneath ---- */
-  var STYLES = [["none", "Standard", "fa-image"], ["zoom", "Zoom", "fa-magnifying-glass-plus"], ["pan", "Drift", "fa-arrows-left-right"], ["advert", "Advert", "fa-bullhorn"], ["random", "Surprise me", "fa-shuffle"]];
+  var STYLES = [["none", "Standard", "fa-image"], ["zoom", "Zoom", "fa-magnifying-glass-plus"], ["pan", "Drift", "fa-arrows-left-right"], ["advert", "Advert", "fa-bullhorn"], ["random", "Surprise", "fa-shuffle"]];
   async function openAdd() {
     var vid = myVendorId(); if (!vid) { showToast("Only shops can add a status.", "info"); return; }
-    var el = lvTeamOverlay("lvStAdd", "New status", '<p class="muted">Loading your products…</p>', "Pick products, then make it yours");
+    var el = lvTeamOverlay("lvStAdd", "New status", '<p class="muted">Loading your products…</p>', "Make it yours, then post");
     var body = el.querySelector("[data-lv-body]");
     var r = await sb.from("products").select("id,name,photos,sale_price,is_service").eq("vendor_id", vid).eq("status", "active").order("created_at", { ascending: false }).limit(200);
     var list = (r && r.data) || [];
@@ -8756,28 +8757,36 @@ window.lvNoImageHtml = function (seed) {
       '<div class="lve-bar"><span id="lveN"></span><button type="button" class="lve-go" id="lveGo" disabled>Post</button></div>';
     var $ = function (id) { return document.getElementById(id); };
     var prev = $("lvePrev"), edit = $("lveEdit"), grid = $("lvPkGrid"), cnt = $("lveN"), go = $("lveGo"), inp = $("lvPkQ");
+    var capOpen = false;
+    function wave(n) { var h = [38, 70, 100, 55, 30, 62, 88, 44, 72, 96, 50, 34, 80, 60, 40, 28], o = ""; for (var i = 0; i < n; i++) o += '<i style="height:' + h[i % h.length] + '%"></i>'; return '<span class="lve-wave" aria-hidden="true">' + o + "</span>"; }
     function drawPrev() {
       var p = byId(active);
       if (!p) { prev.className = "lve-prev"; prev.innerHTML = '<div class="lve-empty"><i class="fa-regular fa-image"></i><b>Your status preview</b><span>Pick a product below to start</span></div>'; return; }
       var ph = p.photos && p.photos[0], an = anim === "random" ? "zoom" : anim;
       prev.className = "lve-prev on";
       var mp = musicById(music);
-      prev.innerHTML = '<div class="lve-bg lve-a-' + an + '"' + (ph ? ' style="background-image:url(' + E(ph) + ')"' : "") + '></div><span class="lve-sh"></span><span class="lve-tools"><button type="button" data-t-music class="' + (mp ? "on" : "") + '" aria-label="Music"><i class="fa-solid fa-music"></i><small>Music</small></button><button type="button" data-t-style aria-label="Change style"><i class="fa-solid fa-wand-magic-sparkles"></i><small>Style</small></button><button type="button" data-t-price class="' + (showPrice ? "on" : "") + '" aria-label="Show or hide the price"><i class="fa-solid fa-tag"></i><small>Price</small></button></span><span class="lve-who">' + avatar(vendor.logo_url, vendor.business_name, "lvu-av") + "<b>" + E(vendor.business_name) + '</b></span>' + (mp ? '<span class="lve-mus"><i class="fa-solid fa-music"></i>' + E(mp.name) + "</span>" : "") +
-        '<div class="lve-tx' + (anim === "advert" ? " lve-adv" : "") + '"><p class="lve-cap"' + (caps[active] ? "" : " hidden") + ">" + E(caps[active] || "") + '</p><div class="lve-line"><b>' + E(p.name) + "</b>" + (showPrice && p.sale_price ? '<em class="lve-pr">' + naira(p.sale_price) + "</em>" : "") + "</div></div>";
+      prev.innerHTML = '<div class="lve-bg lve-a-' + an + '"' + (ph ? ' style="background-image:url(' + E(ph) + ')"' : "") + '></div><span class="lve-sh"></span><span class="lve-tools"><button type="button" data-t-music class="' + (mp ? "on" : "") + '" aria-label="Music"><i class="fa-solid fa-music"></i>' + (mp ? "<em></em>" : "") + '</button><button type="button" data-t-style aria-label="Change how it moves"><i class="fa-solid fa-wand-magic-sparkles"></i></button><button type="button" data-t-price class="' + (showPrice ? "on" : "") + '" aria-label="Show or hide the price"><b>₦</b></button><button type="button" data-t-cap class="' + (capOpen || caps[active] ? "on" : "") + '" aria-label="Write a caption"><b>Aa</b></button></span><span class="lve-who">' + avatar(vendor.logo_url, vendor.business_name, "lvu-av") + "<b>" + E(vendor.business_name) + '</b></span>' + (mp ? '<span class="lve-mus"><i class="fa-solid fa-music"></i>' + E(mp.name) + "</span>" : "") +
+        '<div class="lve-tx' + (anim === "advert" ? " lve-adv" : "") + '">' + (capOpen ? '<input class="lve-capin" data-cap="' + E(active) + '" maxlength="140" placeholder="Add a caption" value="' + E(caps[active] || "") + '">' : '<p class="lve-cap"' + (caps[active] ? "" : " hidden") + ">" + E(caps[active] || "") + "</p>") + '<div class="lve-line"><b>' + E(p.name) + "</b>" + (showPrice && p.sale_price ? '<em class="lve-pr">' + naira(p.sale_price) + "</em>" : "") + "</div></div>";
+      if (capOpen) { var ci = prev.querySelector(".lve-capin"); if (ci) setTimeout(function () { try { ci.focus(); } catch (_) {} }, 30); }
     }
     function drawEdit() {
       if (!picks.length) { edit.innerHTML = ""; return; }
-      var rows = picks.map(function (id) {
+      var cur = byId(active), th = cur && cur.photos && cur.photos[0], mp = musicById(music);
+      var rows = picks.length > 1 ? '<div class="lve-rows">' + picks.map(function (id) {
         var x = byId(id), ph = x && x.photos && x.photos[0];
         return '<div class="lve-row' + (id === active ? " on" : "") + '" data-row="' + E(id) + '"><span class="lve-rt">' + (ph ? '<img src="' + E(ph) + '" alt="">' : '<i class="fa-solid fa-image"></i>') + '</span><span class="lve-rc"><b>' + E(x ? x.name : "") + '</b><input class="lve-in" data-cap="' + E(id) + '" maxlength="140" placeholder="Add a caption (optional)" value="' + E(caps[id] || "") + '"></span><button type="button" class="lve-rm" data-rm="' + E(id) + '" aria-label="Remove ' + E(x ? x.name : "") + '"><i class="fa-solid fa-xmark"></i></button></div>';
-      }).join("");
-      edit.innerHTML = '<div class="lve-rows">' + rows + "</div>" +
-        '<label class="lve-sw"><span>Show the price</span><button type="button" data-price class="' + (showPrice ? "on" : "") + '" role="switch" aria-checked="' + showPrice + '"><i></i></button></label>' +
-        '<p class="lve-l">Style</p><div class="lve-anims">' + STYLES.map(function (a) { return '<button type="button" data-anim="' + a[0] + '" class="' + (anim === a[0] ? "on" : "") + '"><i class="fa-solid ' + a[2] + '"></i>' + a[1] + "</button>"; }).join("") + "</div>" +
-        '<p class="lve-l">Music</p><div class="lve-mrow' + (musicById(music) ? " on" : "") + '"><button type="button" class="lve-music" data-music><i class="fa-solid fa-music"></i><span>' + (musicById(music) ? E(musicById(music).name) + "<small>" + E(musicCatName(musicById(music).cat)) + "</small>" : "Add music") + '</span><i class="fa-solid fa-chevron-right"></i></button>' + (musicById(music) ? '<button type="button" class="lve-mx" data-music-x aria-label="Remove music"><i class="fa-solid fa-xmark"></i></button>' : "") + "</div>" +
-        '<p class="lve-note"><i class="fa-regular fa-clock"></i> Stays up for 24 hours. Followers who allow it get an alert.</p>';
+      }).join("") + "</div>" : "";
+      edit.innerHTML = '<div class="lve-lh"><b>Style</b><span>How it moves</span></div><div class="lve-anims">' + STYLES.map(function (a) {
+        return '<button type="button" data-anim="' + a[0] + '" class="' + (anim === a[0] ? "on" : "") + '"><span class="lve-th"' + (th ? ' style="background-image:url(' + E(th) + ')"' : "") + '>' + (a[0] === "advert" ? "<u>NEW</u>" : a[0] === "random" ? '<i class="fa-solid fa-shuffle"></i>' : "") + "</span><b>" + a[1] + "</b></button>";
+      }).join("") + "</div>" +
+        (mp ? '<div class="lve-mcard on"><button type="button" class="lve-mc-main" data-music><span class="lve-mi lve-g-' + mp.cat + '"><i class="fa-solid fa-music"></i></span><span class="lve-mt"><b>' + E(mp.name) + "</b><small>" + E(musicCatName(mp.cat)) + " · plays with your status</small></span>" + wave(10) + '</button><button type="button" class="lve-mx" data-music-x aria-label="Remove music"><i class="fa-solid fa-xmark"></i></button></div>'
+          : '<div class="lve-mcard"><button type="button" class="lve-mc-main" data-music><span class="lve-mi"><i class="fa-solid fa-music"></i></span><span class="lve-mt"><b>Add music</b><small>Pick a song to play with your status</small></span><i class="fa-solid fa-chevron-right"></i></button></div>') + rows;
     }
-    function drawBar() { cnt.innerHTML = picks.length ? "<b>" + picks.length + "</b> selected" : "Select products"; go.disabled = !picks.length; go.textContent = picks.length > 1 ? "Post " + picks.length : "Post"; }
+    function drawBar() {
+      var cur = byId(active), th = cur && cur.photos && cur.photos[0];
+      cnt.innerHTML = picks.length ? '<span class="lve-bt"' + (th ? ' style="background-image:url(' + E(th) + ')"' : "") + '></span><span class="lve-bx"><b>' + picks.length + (picks.length > 1 ? " products" : " product") + '</b><small><i class="fa-regular fa-clock"></i> Live for 24 hours</small></span>' : '<span class="lve-bx"><b>Select products</b><small><i class="fa-regular fa-clock"></i> Live for 24 hours</small></span>';
+      go.disabled = !picks.length; go.textContent = picks.length > 1 ? "Post " + picks.length : "Post";
+    }
     function drawGrid() {
       var f = list.filter(function (x) { return !q || String(x.name || "").toLowerCase().indexOf(q) >= 0; });
       grid.innerHTML = f.length ? f.map(function (x) {
@@ -8796,8 +8805,11 @@ window.lvNoImageHtml = function (seed) {
     prev.onclick = function (e) {
       if (e.target.closest("[data-t-music]")) { openMusic(music, function (id) { music = id; drawPrev(); drawEdit(); }); return; }
       if (e.target.closest("[data-t-style]")) { var ks = STYLES.map(function (x) { return x[0]; }); anim = ks[(ks.indexOf(anim) + 1) % ks.length]; drawPrev(); drawEdit(); showToast("Style: " + STYLES[ks.indexOf(anim)][1], "info"); return; }
-      if (e.target.closest("[data-t-price]")) { showPrice = !showPrice; drawPrev(); drawEdit(); }
+      if (e.target.closest("[data-t-price]")) { showPrice = !showPrice; drawPrev(); drawEdit(); return; }
+      if (e.target.closest("[data-t-cap]")) { capOpen = !capOpen; drawPrev(); }
     };
+    prev.oninput = function (e) { var c = e.target.closest && e.target.closest("[data-cap]"); if (c) caps[c.getAttribute("data-cap")] = c.value; };
+    prev.addEventListener("focusout", function (e) { if (capOpen && e.target.closest && e.target.closest(".lve-capin")) { capOpen = false; setTimeout(drawPrev, 120); } });
     edit.onclick = function (e) {
       var rm = e.target.closest("[data-rm]"); if (rm) { var id = rm.getAttribute("data-rm"); picks.splice(picks.indexOf(id), 1); if (active === id) active = picks[picks.length - 1] || null; drawGrid(); all(); return; }
       if (e.target.closest("[data-music-x]")) { music = ""; drawPrev(); drawEdit(); return; }
