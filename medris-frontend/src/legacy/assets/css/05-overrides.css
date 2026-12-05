@@ -11214,3 +11214,6 @@ html:root:root body #app .sf-empty .sf-empty-ico{display:grid;place-items:center
 html:root:root body #app .sf-empty .sf-empty-ico img{filter:drop-shadow(0 14px 16px rgba(8,60,40,.28))}
 html:root:root body #app .sf-empty strong{font-size:1.1rem;font-weight:800;color:var(--text)}
 html:root:root body #app .sf-empty>span:not(.sf-empty-ico){font-size:.9rem;line-height:1.45;color:var(--text-muted,#6b7280);max-width:19rem}
+html:root body #app .sf-empty .sf-crane{display:block;color:var(--text,#111);animation:sfCraneFloat 4.5s ease-in-out infinite}
+@keyframes sfCraneFloat{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){html:root body #app .sf-empty .sf-crane{animation:none}}
