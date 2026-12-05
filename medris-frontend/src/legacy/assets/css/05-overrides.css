@@ -10554,10 +10554,9 @@ html:root:root:root body .pg-ic{position:relative;display:block!important}
 html:root:root:root body .pg-ic img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover}
 html:root:root:root body .pg-row,html:root:root:root body .pg-tile,html:root:root:root body .pg-arr{-webkit-tap-highlight-color:transparent;outline:none!important}
 html:root:root:root body .pg-row:hover,html:root:root:root body .pg-row:active,html:root:root:root body .pg-row:focus,html:root:root:root body .pg-row:focus-visible,html:root:root:root body .pg-tile:hover,html:root:root:root body .pg-tile:active,html:root:root:root body .pg-tile:focus,html:root:root:root body .pg-tile:focus-visible{background:transparent!important;box-shadow:none!important}
-/* search page: no big empty band on top, no floating button over the suggestions, suggestions three in a row */
+/* search page: no big empty band on top, suggestions three in a row (Levi's floating search button stays) */
 html:root:root:root body:has(.search-page){padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
 html:root:root:root:root body #app .search-page,html:root:root:root:root body #app .search-page .search-page-head{padding-top:0!important;margin-top:0!important}
-html:root:root:root body:has(.search-page) .lv-mapfab{display:none!important}
 html:root:root:root:root body #searchPageResults .search-page-section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem .7rem}
 html:root:root:root:root body #searchPageResults .search-page-section>:not(.search-result-row[data-product-id]){grid-column:1/-1}
 html:root:root:root:root body #searchPageResults .search-result-row[data-product-id] .sr-side{display:block!important;width:100%;text-align:left!important;margin:0!important}
@@ -10754,3 +10753,45 @@ html body .lvst-v.lvst-zooming .lvst-mu{opacity:0;pointer-events:none}
 .lvmu-t small{font-size:.76rem;color:var(--text-muted,#6b7280)}
 .lvmu-ck{visibility:hidden;color:var(--primary,#16a34a)}
 .lvmu-r.on .lvmu-ck{visibility:visible}
+
+/* Product page and shop page: no search bar or profile picture on top (the photo / banner is clean); product page keeps only heart, comments, share */
+html:root:root:root:root:root:root:root:root body[data-view="productDetail"] > header .header-left,html:root:root:root:root:root:root:root:root body[data-view="productDetail"] > header .header-search-row,html:root:root:root:root:root:root:root:root body[data-view="productDetail"] > header #lvRailBtn,html:root:root:root:root:root:root:root:root body[data-view="storefront"] > header .header-left,html:root:root:root:root:root:root:root:root body[data-view="storefront"] > header .header-search-row,html:root:root:root:root:root:root:root:root body[data-view="storefront"] > header #lvRailBtn{display:none!important;visibility:hidden!important}
+html body[data-view="productDetail"] > header .header-top-row,html body[data-view="storefront"] > header .header-top-row{justify-content:flex-end}
+html body[data-view="productDetail"] #app .product-detail-card .product-detail-top-actions{top:calc(env(safe-area-inset-top,0px) + .7rem)}
+/* the heart turns red when the product is saved */
+html:root:root body #app .product-detail-card .product-detail-top-actions>.fav-btn.active,html:root:root body #app .product-detail-card .product-detail-top-actions>.fav-btn.active i{color:#ef4444!important}
+/* the comment count is a purple badge that sits on the corner of the button, always white text, readable in light and dark */
+html:root:root:root body #app .product-detail-card .product-detail-top-actions>.lv-top-comment-btn,html:root:root:root body #app .product-detail-card .product-detail-top-actions>.lv-top-comment-btn .lv-cbubble{overflow:visible!important}
+html:root:root:root:root:root:root:root:root:root body #app .product-detail-card .product-detail-top-actions .lv-ccount{position:absolute!important;right:-.4rem!important;top:-.4rem!important;left:auto!important;transform:none!important;z-index:4;min-width:1.2rem;height:1.2rem;padding:0 .3rem;border-radius:999px;background:#8b6bff!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:.66rem!important;font-weight:800;line-height:1.2rem;text-align:center;box-shadow:0 0 0 2px var(--card,#fff),0 2px 6px rgba(139,107,255,.45)!important}
+
+/* Shop banner: slides melt into each other. The slow zoom is a transition (not a keyframe animation) so a slide that is
+   leaving keeps its size while it fades, instead of snapping back and jumping. */
+html:root body #app .sf-bn-s{opacity:0;transform:scale(1.02);animation:none!important;transition:opacity 1.5s ease-in-out,transform 9s ease-out;will-change:opacity,transform}
+html:root body #app .sf-bn-s.on{opacity:1;transform:scale(1.1);animation:none!important}
+@media (prefers-reduced-motion:reduce){html:root body #app .sf-bn-s{transition:opacity 1.5s ease-in-out;transform:none}html:root body #app .sf-bn-s.on{transform:none}}
+
+/* Vendor of the Week: slides of products behind the shop fade into each other */
+html:root body.lv-home-hero .lvh-vow .lvh-bgl{opacity:0;transition:opacity 1.6s ease-in-out}
+html:root body.lv-home-hero .lvh-vow .lvh-bgl.on{opacity:1}
+/* Leaderboard: the three floating product cards sit below the search bar, beside the title (they were hiding behind it) */
+html:root:root body #app .lb-page .lb-hero>.lb-hero-prods{top:calc(env(safe-area-inset-top,0px) + 2.7rem)}
+/* top bar (profile picture + search): a touch closer to the phone's top edge */
+html:root:root body > header{padding-top:max(0px,calc(env(safe-area-inset-top,0px) - 4px))!important}
+html:root:root body > header .header-top-row{padding-top:0!important}
+
+/* Notifications filters (When / Kind): app-styled dropdowns */
+html:root:root:root:root body #app .lv-nf-chips{display:flex;gap:.7rem;margin:.3rem 0 .8rem;position:relative;z-index:61}
+html body .lv-nf-dd{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;gap:.25rem}
+html body .lv-nf-l{font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted,#6b7280);padding-left:.2rem}
+html body .lv-nf-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;height:2.7rem;padding:0 .95rem;border-radius:14px;border:1px solid color-mix(in srgb,var(--text,#111) 14%,transparent);background:var(--card,#fff);color:var(--text,#111);font:inherit;font-size:.92rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+html body .lv-nf-btn b{font-weight:700}
+html body .lv-nf-btn i{font-size:.72rem;color:var(--text-muted,#6b7280);transition:transform .2s}
+html body .lv-nf-dd.open .lv-nf-btn{border-color:#8b6bff;box-shadow:0 0 0 3px rgba(139,107,255,.22)}
+html body .lv-nf-dd.open .lv-nf-btn i{transform:rotate(180deg)}
+html body .lv-nf-menu{position:absolute;left:0;right:0;top:calc(100% + .35rem);z-index:5;display:flex;flex-direction:column;padding:.3rem;border-radius:16px;background:var(--card,#fff);border:1px solid color-mix(in srgb,var(--text,#111) 12%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.2);max-height:16rem;overflow-y:auto;animation:lvNfIn .16s ease-out}
+html body .lv-nf-menu[hidden]{display:none}
+html body .lv-nf-menu button{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border:0;background:none;color:var(--text,#111);font:inherit;font-size:.92rem;font-weight:600;text-align:left;padding:.65rem .75rem;border-radius:11px}
+html body .lv-nf-menu button i{visibility:hidden;font-size:.8rem;color:#8b6bff}
+html body .lv-nf-menu button.on{background:color-mix(in srgb,#8b6bff 14%,transparent);font-weight:800}
+html body .lv-nf-menu button.on i{visibility:visible}
+@keyframes lvNfIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}

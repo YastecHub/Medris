@@ -797,6 +797,8 @@ window.__lvHoldHeight = function (el) {
   } catch (_) {}
 };
 (function () {
+  // Swiping from one product to the next was switched off on the founder's request (it caused problems): to see another product, go back to the shop.
+  return;
   let t0 = null, lock = null, hint = null;
   const blocked = "input,textarea,select,button,a,label,.product-gallery-carousel,.product-gallery-track,.product-gallery-main,.product-gallery-thumbs,.product-gallery-varieties,.product-comments-panel,.lv-cmt-sheet,.modal,.drawer,[role=dialog],.horizontal-scroll,.carousel,.hscroll,#lvCs,#mediaActionSheet,.lm-related-grid";
   const cache = new Map();

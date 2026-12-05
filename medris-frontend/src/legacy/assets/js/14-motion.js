@@ -1224,12 +1224,13 @@
     try { navigator.serviceWorker.getRegistration().then(function (r) { r && r.update(); }).catch(function () {}); } catch (_) {}
     location.reload();
   }
-  async function check() {
+  var pendingNew = false;
+  async function check(applyNow) {
     if (!mine || document.hidden || !navigator.onLine) return;
     try {
       var r = await fetch("/?lvcheck=" + Date.now(), { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
       var t = await r.text(), m = /01-app\.js\?v=(\d+)/.exec(t);
-      if (m && m[1] !== mine && Number(m[1]) > Number(mine)) go();
+      if (m && m[1] !== mine && Number(m[1]) > Number(mine)) { pendingNew = true; if (applyNow === true) go(); }
     } catch (_) {}
   }
   try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "LV_APP_UPDATED") go(); }); } catch (_) {}
@@ -1238,13 +1239,16 @@
   var leftAt = 0;
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { leftAt = Date.now(); return; }
-    check();
-    if (leftAt && Date.now() - leftAt > 60000 && !typing()) { leftAt = 0; go(true); }
+    // Coming back never restarts the app: you stay exactly where you were. The newest version is fetched quietly in the
+    // background and only takes over after a long break (over 30 minutes away), so nothing flashes or jumps back to the start.
+    var away = leftAt ? Date.now() - leftAt : 0;
+    check(away > 1800000);
+    if (away > 1800000 && !typing()) { leftAt = 0; pendingNew && go(true); }
   });
-  window.addEventListener("online", check);
-  window.addEventListener("pageshow", function (e) { if (e.persisted) go(true); });
-  setTimeout(check, 1500);
-  setInterval(check, 180000);
+  window.addEventListener("online", function () { check(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) check(); });
+  setTimeout(function () { check(true); }, 1500);   // just opened: switch to the newest version straight away
+  setInterval(function () { check(); }, 180000);
 })();
 
 /* ===== Maps follow the app theme: dark mode gives a dark map, light mode a light map (you can still pick another style on the map) ===== */
@@ -1821,11 +1825,10 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
-    if (hiddenAt && Date.now() - hiddenAt > 15000) check(true);
+    if (hiddenAt && Date.now() - hiddenAt > 1800000) check(true);   // only after a long break; short breaks never restart the app
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) check(true); });
   setTimeout(function () { check(true); }, 4000);          // shortly after opening
-  setInterval(function () { if (!document.hidden) check(false); }, 300000);
 })();
 
 /* ---- Vendor-of-the-week banners: the products come up one after another when the banner slides into view ---- */
@@ -3406,7 +3409,7 @@ window.lvAskCancel = async function (orderId) {
 (function () {
   "use strict";
   var KEY = "lv-swipe-hint-v1", shownFor = null;
-  function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (_) { return false; } }
+  function seen() { return true; } // the swipe-to-next-product hint is off: swiping between products was removed
   function show() {
     if (seen() || document.getElementById("lvSwipeHint")) return;
     var d = document.createElement("div");
@@ -8868,6 +8871,7 @@ window.lvNoImageHtml = function (seed) {
   function decorateSearch() {
     document.querySelectorAll("#app [data-vendor-id], #app [onclick*=\"storefront\"]").forEach(function (row) {
       if (row.closest("#lvStStrip,.vd-page,.lvst-v")) return;
+      if (row.hasAttribute("data-product-id") || row.closest("[data-product-id]")) return;   // a product result is not a shop: no ring around its photo
       var vid = row.getAttribute("data-vendor-id"); if (!vid) { var m = /vendorId:'([0-9a-f-]{36})'/.exec(row.getAttribute("onclick") || ""); vid = m && m[1]; }
       if (!vid) return;
       var av = row.querySelector(".avatar-circle, img, [class*='avatar'], [class*='logo'], .vd-initials"); if (!av) return;
@@ -9267,13 +9271,35 @@ window.lvNoImageHtml = function (seed) {
     var inp = document.getElementById("lvVdSearch"), box = document.getElementById("lvNfChips");
     if (!onNotifs() || !inp) { if (box) box.remove(); nfTime = nfKind = ""; return; }
     var inBox = box && box.contains(document.activeElement);
-    var show = document.activeElement === inp || inp.value || inBox;
+    var show = document.activeElement === inp || inp.value || inBox || (box && box.querySelector(".lv-nf-dd.open"));
     if (!show) { if (box) box.remove(); if (nfTime || nfKind) { nfTime = nfKind = ""; filterNotifs(); } return; }
     if (box) return;
     box = document.createElement("div"); box.id = "lvNfChips"; box.className = "lv-nf-chips";
-    var sel = function (id, label, list, cur) { return '<label class="lv-nf-sel"><span>' + label + '</span><select id="' + id + '"><option value="">Any</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (cur === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select></label>"; };
-    box.innerHTML = sel("lvNfT", "When", NF_TIME, nfTime) + sel("lvNfK", "Kind", NF_KIND, nfKind);
-    box.addEventListener("change", function () { nfTime = (box.querySelector("#lvNfT") || {}).value || ""; nfKind = (box.querySelector("#lvNfK") || {}).value || ""; filterNotifs(); });
+    // two dropdowns drawn by the app (a phone's own picker takes the focus away from the search box, which used to close the whole row)
+    var dd = function (key, label, list, cur) {
+      var opts = [["", "Any"]].concat(list), now = (opts.filter(function (x) { return x[0] === cur; })[0] || opts[0])[1];
+      return '<div class="lv-nf-dd" data-dd="' + key + '"><span class="lv-nf-l">' + label + '</span><button type="button" class="lv-nf-btn" aria-haspopup="listbox" aria-expanded="false"><b>' + now + '</b><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="lv-nf-menu" role="listbox" hidden>' +
+        opts.map(function (x) { return '<button type="button" role="option" data-v="' + x[0] + '" class="' + (cur === x[0] ? "on" : "") + '" aria-selected="' + (cur === x[0]) + '"><span>' + x[1] + '</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>'; }).join("") + "</div></div>";
+    };
+    box.innerHTML = dd("t", "When", NF_TIME, nfTime) + dd("k", "Kind", NF_KIND, nfKind);
+    var closeMenus = function (except) { box.querySelectorAll(".lv-nf-dd").forEach(function (d) { if (d === except) return; d.classList.remove("open"); d.querySelector(".lv-nf-menu").hidden = true; d.querySelector(".lv-nf-btn").setAttribute("aria-expanded", "false"); }); };
+    box.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keep the search box focused while choosing
+    box.addEventListener("click", function (e) {
+      var d = e.target.closest(".lv-nf-dd"); if (!d) return;
+      var opt = e.target.closest(".lv-nf-menu [data-v]");
+      if (opt) {
+        var v = opt.getAttribute("data-v"), isT = d.getAttribute("data-dd") === "t";
+        if (isT) nfTime = v; else nfKind = v;
+        d.querySelector(".lv-nf-btn b").textContent = opt.querySelector("span").textContent;
+        d.querySelectorAll(".lv-nf-menu [data-v]").forEach(function (o) { var on = o === opt; o.classList.toggle("on", on); o.setAttribute("aria-selected", on ? "true" : "false"); });
+        closeMenus(); filterNotifs(); return;
+      }
+      if (e.target.closest(".lv-nf-btn")) {
+        var open = !d.classList.contains("open"); closeMenus(d);
+        d.classList.toggle("open", open); d.querySelector(".lv-nf-menu").hidden = !open; d.querySelector(".lv-nf-btn").setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    });
+    document.addEventListener("pointerdown", function (e) { if (box.isConnected && !e.target.closest("#lvNfChips")) closeMenus(); }, true);
     var host = document.querySelector("#app .notifications-page-shell") || document.getElementById("app");
     if (host) host.insertBefore(box, host.firstChild);
   }
@@ -9410,6 +9436,9 @@ window.lvNoImageHtml = function (seed) {
     var p = s.p, v = p.vendor, img = E(p.photos[0]);
     var BG = '<div class="lvh-bg" style="background-image:url(' + img + ')"></div>';
     if (s.kind === "vow") {
+      // the picture behind Vendor of the Week melts from one of the shop's products to the next (see the timer at the end of this file)
+      var imgs = [img]; (s.items || []).forEach(function (x) { var u = x && x.photos && x.photos[0]; if (u && imgs.indexOf(E(u)) < 0) imgs.push(E(u)); });
+      BG = imgs.slice(0, 6).map(function (u, k) { return '<div class="lvh-bg lvh-bgl' + (k === 0 ? " on" : "") + '" style="background-image:url(' + u + ')"></div>'; }).join("");
       return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag"><img class="lvh-sh" src="/icons/leaderboard-shields.svg" alt="" draggable="false">VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
     }
     if (s.kind === "package") {
@@ -10099,4 +10128,16 @@ window.lvNoImageHtml = function (seed) {
     }, function () {}).then(done, done);
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { run(); } catch (_) { busy = false; } }); }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* Vendor of the Week: the picture behind the shop changes from product to product, smoothly */
+(function () {
+  setInterval(function () {
+    if (document.hidden) return;
+    document.querySelectorAll(".lvh-vow").forEach(function (sl) {
+      var L = sl.querySelectorAll(".lvh-bgl"); if (L.length < 2) return;
+      var at = 0; L.forEach(function (x, k) { if (x.classList.contains("on")) at = k; });
+      L[at].classList.remove("on"); L[(at + 1) % L.length].classList.add("on");
+    });
+  }, 4200);
 })();

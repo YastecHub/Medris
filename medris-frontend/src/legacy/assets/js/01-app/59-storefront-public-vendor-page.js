@@ -406,7 +406,6 @@ async function renderStorefrontInner(vendorId) {
       <div class="lv-cover-actions sf-cover-actions">
         ${isOwnStorefront ? `<button type="button" class="lv-cover-btn" onclick="navigate('vendorEditProfile')" aria-label="Edit profile" title="Edit profile">${LV_EDIT_PROFILE_ICON}</button>` : ""}
         ${!isOwnStorefront ? `<button type="button" class="lv-cover-btn sf-bell" id="sfBannerBell" onclick="lvSfBell(event)" aria-label="Notifications from this shop" title="Notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>` : ""}
-        <button type="button" class="lv-cover-btn" onclick="lvOpenProfileShare('vendor','${v.id}')" aria-label="Share this shop" title="Share">${LV_SHARE_ICON}</button>
         ${storefrontMoreItems ? `<button type="button" class="lv-cover-btn" onclick="openStorefrontMoreSheet(event)" aria-label="More options" title="More">${SF_DOTS}</button>` : ""}
       </div>
     </div>
