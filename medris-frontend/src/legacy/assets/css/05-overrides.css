@@ -11039,7 +11039,7 @@ html:root:root body #app .od-page>.card{background:var(--odx-card)!important;bor
 html:root:root body #app .od-page>.card>h3{font-size:1rem;font-weight:800;margin:0 0 .6rem!important}
 html:root:root body #app .od-page .od-report{margin-top:.4rem;text-align:center}
 html:root:root body #app .od-page .od-report-link{font-weight:700;font-size:.9rem}
-html:root:root:root body #app .od-page a.od-link,html:root:root:root body #app .od-page .od-card-head .od-link{color:var(--odx)!important}
+html:root:root:root body #app .od-page a.od-link,html:root:root:root body #app .od-page .od-card-head .od-link{color:var(--odx)!important;-webkit-text-fill-color:var(--odx)!important}
 
 /* ===== Welcome slide 2: one tidy shop update, not a pile of cards ===== */
 .lvx-feed{position:relative;width:min(86%,19.5rem);display:flex;flex-direction:column;align-items:stretch}
