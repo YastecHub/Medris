@@ -11178,3 +11178,8 @@ html:root:root:root body .pg-row:active .pg-tx b,html:root:root:root body .pg-ro
 html:root body .lvx-acts{flex-wrap:nowrap;white-space:nowrap}
 html:root body .lvx-acts>span{flex:none;display:inline-flex;align-items:center;gap:.2rem;height:auto;min-height:0;line-height:1}
 html:root body .lvx-acts .lvx-go{margin-left:auto;padding:.42rem .75rem;font-size:.74rem;font-weight:800;border-radius:999px;background:#0f9d6a;color:#fff;gap:.3rem;width:auto!important;height:auto!important;min-height:0!important;flex:none;display:inline-flex}
+
+/* Home carousel: no dark/light haze box behind the product name, shop and price; only a hairline shadow for legibility */
+html:root:root:root:root:root:root body.lv-home-hero .lvh-s h2,html:root:root:root:root:root:root body.lv-home-hero .lvh-s p,html:root:root:root:root:root:root body.lv-home-hero .lvh-price,html:root:root:root:root:root:root body.lv-home-hero .lvh-tag{text-shadow:0 1px 2px rgba(0,0,0,.28)!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .lvw-sheet.lvx>.lvx-ic{position:static!important;inset:auto!important;transform:none!important;animation:none!important;margin:.2rem auto .8rem!important;width:3.4rem;height:3.4rem;float:none!important;box-shadow:none!important;background:color-mix(in srgb,var(--primary,#16a34a) 14%,var(--card))!important;color:var(--primary,#16a34a)}
+html body .lvw-sheet.lvx>.lvx-t,html body .lvw-sheet.lvx>.lvx-s{position:static;text-align:center;clear:both}
