@@ -433,9 +433,9 @@ body.chat-full-page{height:100dvh !important;overflow:hidden !important;}
 
 /* Homepage quick actions: distinct, app-like accent colors while keeping the
    flyer-inspired circular/icon-first treatment. */
-#app .levro-quick-action:nth-child(1){--quick-accent:#8b6bff !important;}
+#app .levro-quick-action:nth-child(1){--quick-accent:#22c55e !important;}
 #app .levro-quick-action:nth-child(2){--quick-accent:#f59e0b !important;}
-#app .levro-quick-action:nth-child(3){--quick-accent:#6366f1 !important;}
+#app .levro-quick-action:nth-child(3){--quick-accent:#22c55e !important;}
 #app .levro-quick-action:nth-child(4){--quick-accent:#3fb97f !important;}
 #app .levro-quick-action:nth-child(5){--quick-accent:#ef4444 !important;}
 #app .levro-quick-action:nth-child(6){--quick-accent:#3b82f6 !important;}
@@ -2331,7 +2331,7 @@ body.search-input-active{--levro-search-keyboard-active:1;}
 #confirmModal,#textPromptModal,#notReceivedModal,#suggestionModal,#storefrontShareModal,#productRegionsModal{z-index:2147483600!important}
 #confirmModal .modal-content,#textPromptModal .modal-content,#notReceivedModal .modal-content,#suggestionModal .modal-content,#storefrontShareModal .modal-content,#productRegionsModal .modal-content{position:relative!important;z-index:2147483601!important}
 .profile-request-badge{margin-left:.4rem!important;font-size:.62rem!important;min-width:1.25rem!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}.profile-request-badge.hidden{display:none!important}
-.rating-five-star{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}
+.rating-five-star{background:#22c55e!important;color:#fff!important;border-color:#22c55e!important}
 .password-field-wrap{position:relative!important;width:100%!important}.password-field-wrap>input{width:100%!important;padding-right:3rem!important;box-sizing:border-box!important}.password-visibility-toggle{position:absolute!important;right:.45rem!important;top:50%!important;transform:translateY(-50%)!important;width:40px!important;height:40px!important;border:0!important;background:transparent!important;color:var(--text-muted)!important;border-radius:10px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important}.password-visibility-toggle:hover{color:var(--primary)!important;background:color-mix(in srgb,var(--primary) 7%,transparent)!important}
 .storefront-own-message-icon{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
 @media(max-width:520px){#app .vendor-products-unified-tabs button{font-size:.7rem!important;padding:.5rem .3rem!important}#app .vendor-product-card-grid{gap:.5rem!important}}
@@ -2341,7 +2341,7 @@ body.search-input-active{--levro-search-keyboard-active:1;}
 /* Compact vendor mute popup */
 #app .follow-menu .follow-mute-grid{grid-template-columns:repeat(4,1fr)!important}.follow-mute-grid button[data-mute]{min-height:36px}.follow-mute-grid button[data-mute="always"]{grid-column:auto!important}.follow-menu{width:min(320px,calc(100vw - 1.5rem))!important;max-height:52vh!important}
 /* Softer five-star rating */
-.rating-five-star{background:color-mix(in srgb,#8b5cf6 12%,transparent)!important;color:#8b5cf6!important;border:1px solid color-mix(in srgb,#8b5cf6 38%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,#8b5cf6 8%,transparent) inset!important}
+.rating-five-star{background:color-mix(in srgb,#22c55e 12%,transparent)!important;color:#22c55e!important;border:1px solid color-mix(in srgb,#22c55e 38%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,#22c55e 8%,transparent) inset!important}
 /* Listing forms stay inside viewport */
 #productModal .modal-content,#packageModal .modal-content{max-width:min(720px,calc(100vw - 1rem))!important;overflow-x:hidden!important}#productModal,#packageModal{overflow-x:hidden!important}#productModal input,#productModal select,#productModal textarea,#packageModal input,#packageModal select,#packageModal textarea{max-width:100%!important;min-width:0!important}.product-detail-card,.owner-listing-management{overflow-x:hidden!important}
 /* Variety choices directly beneath the main product image. */
@@ -2481,7 +2481,7 @@ body.levromart-comment-sheet-open{overflow:auto!important;}
 .payment-confirmation-actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.8rem;}
 .payment-reported-badge{background:rgba(245,158,11,.13);color:#d97706;}
 [data-theme="dark"] .payment-reported-badge{color:#fbbf24;}
-.order-status-badge-payment-unresolved{background:rgba(147,51,234,.12)!important;color:#7e22ce!important;border:1px solid rgba(147,51,234,.28)!important;-webkit-text-fill-color:#7e22ce!important;}
+.order-status-badge-payment-unresolved{background:rgba(147,51,234,.12)!important;color:#22c55e!important;border:1px solid rgba(147,51,234,.28)!important;-webkit-text-fill-color:#22c55e!important;}
 [data-theme="dark"] .order-status-badge-payment-unresolved{color:#d8b4fe!important;-webkit-text-fill-color:#d8b4fe!important;}
 .payment-reason-modal{position:fixed;inset:0;z-index:100800;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);}
 .payment-reason-modal.hidden{display:none;}
@@ -2903,7 +2903,7 @@ html body #app .delivery-method-row input[type=radio]{accent-color:var(--primary
 html body #app .product-price-hero{border:0!important;background:transparent!important;box-shadow:none!important}
 html body #app .product-price-hero .pph-label{color:var(--text-muted)!important}
 html body #app .product-price-hero *:not(.pph-label):not(.badge){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
-html body #app .price-breakdown-table{background:linear-gradient(160deg,color-mix(in srgb,#8b5cf6 8%,var(--card)),var(--card))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,#8b5cf6 20%,transparent)!important}
+html body #app .price-breakdown-table{background:linear-gradient(160deg,color-mix(in srgb,#22c55e 8%,var(--card)),var(--card))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,#22c55e 20%,transparent)!important}
 
 html body #app .card-cart-btn:not(.added),html body #app .product-card-compact .card-cart-btn:not(.added),html body #app .grid:has(> .product-card-wrap) > .product-card-wrap.product-card-compact > .card .card-cart-btn:not(.added){width:2.6rem!important;height:2.6rem!important;min-width:2.6rem!important;border-radius:13px!important;border:0!important;outline:0!important;background:linear-gradient(135deg,#22c55e,#0d9f6e)!important;background-image:linear-gradient(135deg,#22c55e,#0d9f6e)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 4px 12px rgba(13,159,110,.32)!important}
 html body #app .card-cart-btn:not(.added) i{color:#fff!important;-webkit-text-fill-color:#fff!important}

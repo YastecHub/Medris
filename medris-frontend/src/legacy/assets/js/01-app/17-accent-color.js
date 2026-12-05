@@ -3,7 +3,7 @@
 // The default is Levromart green; every other option is a clearly
 // distinguishable shade rather than a near-duplicate.
 const ACCENT_PALETTE = [
-  { name: "Teal", group: "Greens", base: "#6d4de0", light: "#6d4de0" },
+  { name: "Teal", group: "Greens", base: "#16a34a", light: "#16a34a" },
   { name: "Mint", group: "Greens", base: "#3fb97f", light: "#3fb97f" },
   { name: "Emerald", group: "Greens", base: "#047857", light: "#047857" },
   { name: "Forest", group: "Greens", base: "#166534", light: "#166534" },
@@ -28,14 +28,14 @@ const ACCENT_PALETTE = [
   { name: "Sunset Orange", group: "Oranges", base: "#c2410c", light: "#c2410c" },
   { name: "Burnt Orange", group: "Oranges", base: "#9a3412", light: "#9a3412" },
   { name: "Terracotta", group: "Oranges", base: "#7c2d12", light: "#7c2d12" },
-  { name: "Light Pink", group: "Pinks", base: "#ec4899", light: "#ec4899" },
+  { name: "Light Pink", group: "Pinks", base: "#22c55e", light: "#22c55e" },
   { name: "Hot Pink", group: "Pinks", base: "#db2777", light: "#db2777" },
-  { name: "Fuchsia", group: "Pinks", base: "#c026d3", light: "#c026d3" },
+  { name: "Fuchsia", group: "Pinks", base: "#22c55e", light: "#22c55e" },
   { name: "Rose", group: "Pinks", base: "#9f1239", light: "#9f1239" },
   { name: "Berry", group: "Pinks", base: "#831843", light: "#831843" },
-  { name: "Lavender", group: "Purples", base: "#a855f7", light: "#a855f7" },
-  { name: "Violet", group: "Purples", base: "#7c3aed", light: "#7c3aed" },
-  { name: "Royal Purple", group: "Purples", base: "#6d28d9", light: "#6d28d9" },
+  { name: "Lavender", group: "Purples", base: "#22c55e", light: "#22c55e" },
+  { name: "Violet", group: "Purples", base: "#22c55e", light: "#22c55e" },
+  { name: "Royal Purple", group: "Purples", base: "#22c55e", light: "#22c55e" },
   { name: "Indigo", group: "Purples", base: "#4338ca", light: "#4338ca" },
   { name: "Deep Purple", group: "Purples", base: "#4c1d95", light: "#4c1d95" },
 ];

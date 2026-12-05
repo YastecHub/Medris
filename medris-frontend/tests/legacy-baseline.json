@@ -1,13 +1,13 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "7845fc9641063e660d2bf1046f7641c3ebad777ba11ddf0a6b72e1b8f18953f5",
+    "index.html": "51c870e2167fecaed04c1488f48986e1cc63aa8240aa5258125da549649a6b64",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
-    "assets/css/02-components.css": "979d859d0599ebbccb8cb10aa4b9bd9793ca6a8026ec792b54a3b1e081a0bdff",
-    "assets/css/03-pages.css": "65f7a17298da913e6bc1daedee618886e450ea3ca5943d667ff3d2b1f9bfddf6",
-    "assets/css/04-shell.css": "3c2e9bd06ed82a5da7bf121f6c28c317447736b54cb80afa8a3e80a33ff1b94a",
-    "assets/css/05-overrides.css": "b1048a1f817d3e1ceb9d42900d3a6dd38f05741fbbf1126372c99d29d10b8291",
-    "assets/js/01-app.js": "45f43ed14e2ea13f4b687291092fb05d096c7576ad2e94a99f7c991ce9a8f875",
+    "assets/css/02-components.css": "535d0c9fcf2de929b3dcbd0c0e427139901a97145694404d8213788b3aca560e",
+    "assets/css/03-pages.css": "bbb03a6025a8dfd301daee9d833ccd59a7d4145fec0a6df9bfc993dad0381577",
+    "assets/css/04-shell.css": "3a4499b05ba1189c6f7fe9b9b7efd8860e24c36c0efb07f14c628d9e54e10913",
+    "assets/css/05-overrides.css": "621e91f0243c7ec83ac208e68872b2bb2f1660ef43af90b35f197360343d9199",
+    "assets/js/01-app.js": "2f098f33d8fa67879be2c5c22a07749b1ddee93c95422e24c35130ab3939de32",
     "assets/js/02-levromart-legal-consent-final-js.js": "720a8f4753d379bad17e3eb85950afb753a32720694ab79097a84d28f83cb76b",
     "assets/js/03-levromart-2026-09-09-vendor-logic-fixes.js": "f82acf1a01c06b57f28780c2b1b570f38a87ea0f33259d471c2b1fb60f5be880",
     "assets/js/04-levromart-vendor-location-auto-script.js": "8ad4c70934c78c99e5de9b9dbe3b0990c2ae79f4bb7f84bdf889ee5e042b5cdd",
@@ -16,12 +16,12 @@
     "assets/js/07-levromart-final-qa-20260909-js.js": "a2931b95b46adb09ff1157796693a492724409c8d7010541062d56f49093a6f7",
     "assets/js/08-levromart-chat-viewport-stabilizer-20260.js": "41ae755b2ec60ddfc961a2e3b7ea713de9ecc82bb903c548dbb54362192557a8",
     "assets/js/09-part.js": "356b0c5380ff09ccdb18d9482cedd1f147d07e7cf311d6fffe0fe0ef28339132",
-    "assets/js/10-levromart-admin-reject-inventory-fix-js-.js": "072890c6a46e0c1a5c8429b4122e8ef79a71e2e668986929180c8171799f9e7c",
-    "assets/js/11-levromart-global-broken-image-fallback.js": "3b3a40784ba003ecc174d909b44f18cfc70149b9e657ab2d04f4151432903907",
+    "assets/js/10-levromart-admin-reject-inventory-fix-js-.js": "59387808d10d6007cbb5308b111ab1e19fbd83294979cfb84ba4c1ea37749278",
+    "assets/js/11-levromart-global-broken-image-fallback.js": "1eaac6a1a39048d4f40a502dfd6c5be18119a1a2b79463045955999fa20bf505",
     "assets/js/12-lv-onboarding-auth-js.js": "85240828910e1e80bb81d26ea64877adb9fc79488d11d450ebfffb64a87ecd8d",
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
-    "assets/js/14-motion.js": "62f2bf9f43c6fd42c26133ddded5eac400179d9b44bd113d9fb11e6e22c2c05c",
+    "assets/js/14-motion.js": "ed8ee101d2fe1066c1eab9ed4c0765b1ffe42e876a1e16200bc35cd3b90bfb4c",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "ccdc232ca283ff69139380994e6a3aadf0de30d87a787e0930913e5c2af81775"
+    "sw.js": "b805d0cba74aa2578f110599a4cbc6e79d68a626d6c5d9a2e9d745d1387f8d4c"
   }
 }

@@ -4504,7 +4504,7 @@ html[data-levro-motion] #levromartSplash .lvs-spk{animation:lvsTw 2.2s ease-in-o
 .lvs-hi.on{opacity:1;transform:none}
 .lvs-hi b{font-size:.98rem;font-weight:800}
 .lvs-hi span{font-size:.84rem;line-height:1.4;color:#41514a}
-.lvs-hi em{font-style:normal;font-size:.76rem;font-weight:800;color:#6d28d9;margin-top:.15rem}
+.lvs-hi em{font-style:normal;font-size:.76rem;font-weight:800;color:#22c55e;margin-top:.15rem}
 .lvs-hi::after{content:"";position:absolute;bottom:-7px;right:26px;width:14px;height:14px;background:inherit;transform:rotate(45deg);border-radius:0 0 4px 0;box-shadow:3px 3px 6px rgba(15,23,42,.06)}
 .lvs-hi.l::after{right:auto;left:26px}
 .lvs-hi-x{position:absolute;top:.4rem;right:.45rem;width:26px;height:26px;border:0;border-radius:50%;background:#f1f5f3;color:#41514a;font-size:1rem;line-height:1;cursor:pointer}
