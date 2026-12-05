@@ -10973,3 +10973,12 @@ html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec="hours"
 html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec="loc"] #app .ve-c-main,
 html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec="pay"] #app .ve-c-main{display:none!important}
 html:root:root:root:root body[data-view="vendorEditProfile"]:not([data-ve-sec]) #app .dash-actions{justify-content:flex-start!important;margin:0 auto .8rem!important;max-width:480px}
+
+/* Vendor of the Week: product grid under the shop name */
+.lvh-grid{display:flex;gap:.5rem;margin:.7rem 0 .2rem}
+.lvh-gt{flex:none;width:3.6rem;height:3.6rem;border-radius:14px;border:2px solid rgba(255,255,255,.85);background:center/cover no-repeat;padding:0;box-shadow:0 6px 14px -6px rgba(0,0,0,.45)}
+.lvh-s.act .lvh-gt{animation:lvhGt .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.35s + var(--k)*.18s)}
+@keyframes lvhGt{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lvh-gt{animation:none!important}}
+/* verified ticks: Levi green instead of blue */
+:root:root:root:root body i.vendor-inline-verified,:root:root:root:root body i.lv-svi,:root:root:root:root body i.lv-cr-vtick,:root:root:root:root body i.sr-verified,:root:root:root:root body i.od-verified,:root:root:root:root body .lcl-v i,:root:root:root:root body .vd-verified i,:root:root:root:root body .verified-tick i,:root:root:root:root body .vendor-card-verified-badge i{color:#0f9d6a!important}

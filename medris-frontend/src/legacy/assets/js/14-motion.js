@@ -9450,6 +9450,13 @@ window.lvNoImageHtml = function (seed) {
     return shuffle(out);
   }
 
+  // Vendor of the Week: three of the shop's products as a small grid that pops in one by one
+  function vowGrid(s) {
+    var its = (s.items || []).filter(function (x) { return x && x.photos && x.photos[0]; }).slice(0, 3);
+    if (its.length < 2) return "";
+    return '<div class="lvh-grid">' + its.map(function (x, k) { return '<button type="button" class="lvh-gt" style="--k:' + k + ';background-image:url(' + E(x.photos[0]) + ')" aria-label="' + E(x.name || "Product") + '" onclick="event.stopPropagation();navigate(\'productDetail\',{productId:\'' + E(x.id) + '\'})"></button>'; }).join("") + '</div>';
+  }
+
   function slideHtml(s, i) {
     var p = s.p, v = p.vendor, img = E(p.photos[0]);
     var BG = '<div class="lvh-bg" style="background-image:url(' + img + ')"></div>';
@@ -9457,7 +9464,7 @@ window.lvNoImageHtml = function (seed) {
       // the picture behind Vendor of the Week melts from one of the shop's products to the next (see the timer at the end of this file)
       var imgs = [img]; (s.items || []).forEach(function (x) { var u = x && x.photos && x.photos[0]; if (u && imgs.indexOf(E(u)) < 0) imgs.push(E(u)); });
       BG = imgs.slice(0, 6).map(function (u, k) { return '<div class="lvh-bg lvh-bgl' + (k === 0 ? " on" : "") + '" style="background-image:url(' + u + ')"></div>'; }).join("");
-      return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag"><img class="lvh-sh" src="/icons/leaderboard-shields.svg" alt="" draggable="false">VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div><div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
+      return '<div class="lvh-s lvh-vow" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag"><img class="lvh-sh" src="/icons/leaderboard-shields.svg" alt="" draggable="false">VENDOR OF THE WEEK</div><div class="lvh-row"><span class="lvh-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" draggable="false">' : E(String(v.business_name || "?").charAt(0).toUpperCase())) + '</span><span><h2>' + E(v.business_name) + '</h2><p>' + (Number(v.avg_rating) > 0 ? Number(v.avg_rating).toFixed(1) + " \u2605 \u00B7 " : "") + E(v.city || "Nigeria") + '</p></span></div>' + vowGrid(s) + '<div class="lvh-btns"><button type="button" class="lvh-b1" data-shop="' + E(v.id) + '">View shop</button><button type="button" class="lvh-b2" data-follow="' + E(v.id) + '">+ Follow</button></div></div></div>';
     }
     if (s.kind === "package") {
       return '<div class="lvh-s" data-i="' + i + '">' + BG + '<div class="lvh-c"><div class="lvh-tag">PACKAGE</div><h2>' + E(p.name) + '</h2><p>' + E(v.business_name) + '</p><div class="lvh-price">' + money(p.price) + '</div><div class="lvh-btns"><button type="button" class="lvh-b1" data-pkg="' + E(p.id) + '">View package</button></div></div></div>';
