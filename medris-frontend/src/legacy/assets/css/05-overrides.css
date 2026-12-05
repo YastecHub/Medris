@@ -11149,3 +11149,9 @@ html:root:root body #app .od-page .od-tracker .od-step.is-done::before,html:root
 :root[data-theme="dark"] .lvx-track-top small,:root[data-theme="black"] .lvx-track-top small,:root[data-theme="dark"] .lvx-prog-l,:root[data-theme="black"] .lvx-prog-l{color:#9db4bb}
 :root[data-theme="dark"] .lvx-track-top em,:root[data-theme="black"] .lvx-track-top em{color:#7dd3ea;background:rgba(34,166,196,.18)}
 @media (prefers-reduced-motion:reduce){.lvx-prog .s.now{animation:none!important}}
+
+/* Home product rows: never show the grey press / selection box on phones */
+html:root:root:root body .pg-row,html:root:root:root body .pg-row *,html:root:root:root body .pg-tile,html:root:root:root body .pg-tile *,html:root:root:root body .pg-ad-card,html:root:root:root body .pg-ad-card *{-webkit-tap-highlight-color:rgba(0,0,0,0)!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html:root:root:root body .pg-row::selection,html:root:root:root body .pg-row *::selection{background:transparent!important}
+html:root:root:root body .pg-row,html:root:root:root body .pg-row:active,html:root:root:root body .pg-row:focus,html:root:root:root body .pg-row:hover{background:transparent!important;background-color:transparent!important;filter:none!important;opacity:1!important;box-shadow:none!important;outline:none!important}
+html:root:root:root body .pg-row:active .pg-tx b,html:root:root:root body .pg-row:active .pg-tx span{color:inherit!important}
