@@ -10922,3 +10922,54 @@ html:root:root:root body #app .pg-ad-card.pg-live .pg-ad-tag{animation:pgRise .5
 html:root:root:root body #app .pg-ad-card.pg-live b{animation:pgRise .55s cubic-bezier(.2,.9,.3,1) .2s both}
 html:root:root:root body #app .pg-ad-card.pg-live .pg-ad-btn{animation:pgPop .55s cubic-bezier(.2,1.2,.3,1) .45s both,pgGlow 2.4s ease-in-out 1.2s infinite}
 @media (prefers-reduced-motion:reduce){html:root:root:root body #app .pg-ad-card.pg-live *{animation:none!important}}
+
+/* Cart: no stacked divider lines. Space does the separating. */
+html:root:root:root body #app#app .cart-page :is(.cart-vendor-head,.cart-card,.cart-summary,.cart-summary-row,.cart-card-head,.cart-delivery,.cart-note,.cart-del-row,.cart-items,.cart-item,.price-breakdown-table,.price-breakdown-table *,.cart-vendor-card){border-top:0!important;border-bottom:0!important;border-left:0!important;border-right:0!important;box-shadow:none!important}
+html:root:root:root body #app#app .cart-page hr{display:none!important}
+html:root:root:root body #app#app .cart-page .cart-vendor-head{padding:.4rem 0 .6rem!important;margin-bottom:.4rem!important}
+html:root:root:root body #app#app .cart-page .cart-card{margin:0 0 .35rem!important;padding-top:.25rem!important;padding-bottom:.25rem!important}
+html:root:root:root body #app#app .cart-page .cart-del-row{min-height:3rem}
+html:root:root:root body #app#app .cart-page .cart-del-store:empty,html:root:root:root body #app#app .cart-page .cart-note-store:empty{display:none!important}
+html:root:root:root body #app#app .cart-page .cart-summary{margin-top:.6rem!important}
+/* Avatar sheet: icons in Levi's green */
+html:root:root:root body .lvsp-card button i{width:2.2rem!important;height:2.2rem;display:inline-grid!important;place-items:center;border-radius:50%;font-size:1rem!important;color:#0f9d6a!important;background:color-mix(in srgb,#0f9d6a 14%,transparent)}
+
+/* Business profile hub */
+body[data-view="vendorEditProfile"] #app .ve-card{display:none!important}
+body[data-view="vendorEditProfile"] #app .ve-c-main{display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body[data-view="vendorEditProfile"] #app .ve-c-main>h2{display:none}
+body[data-view="vendorEditProfile"]:not([data-ve-sec]) #app .ve-c-main>:not([data-g="head"]){display:none!important}
+body[data-view="vendorEditProfile"][data-ve-sec="details"] #app .ve-c-main>:not([data-g~="details"]),
+body[data-view="vendorEditProfile"][data-ve-sec="contact"] #app .ve-c-main>:not([data-g~="contact"]),
+body[data-view="vendorEditProfile"][data-ve-sec="campus"] #app .ve-c-main>:not([data-g~="campus"]){display:none!important}
+body[data-view="vendorEditProfile"][data-ve-sec="hours"] #app .ve-c-hours,
+body[data-view="vendorEditProfile"][data-ve-sec="loc"] #app .ve-c-loc,
+body[data-view="vendorEditProfile"][data-ve-sec="pay"] #app .ve-c-pay{display:block!important}
+body[data-view="vendorEditProfile"][data-ve-sec] #app .ve-c-main:not([data-ve-keep])>[data-g="head"],
+body[data-view="vendorEditProfile"][data-ve-sec] #app .dash-actions,
+body[data-view="vendorEditProfile"][data-ve-sec] #app .ve-hub-list{display:none!important}
+body[data-view="vendorEditProfile"][data-ve-sec] #app .ve-c-hours,body[data-view="vendorEditProfile"][data-ve-sec] #app .ve-c-loc,body[data-view="vendorEditProfile"][data-ve-sec] #app .ve-c-pay{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body[data-view="vendorEditProfile"] #app .ve-c-hours>h2,body[data-view="vendorEditProfile"] #app .ve-c-loc>h2,body[data-view="vendorEditProfile"] #app .ve-c-pay>h2{display:none}
+body[data-view="vendorEditProfile"] #app .ve-c-main .ve-btn-ghost{display:none!important}
+body[data-view="vendorEditProfile"] #app .ve-c-main .flex .ve-btn-primary{width:100%}
+.ve-bar{display:flex;align-items:center;gap:.7rem;max-width:480px;margin:0 auto .9rem}
+.ve-bar h1{margin:0;font-size:1.25rem;font-weight:800}
+.ve-back{width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:grid;place-items:center;font-size:1rem}
+body[data-view="vendorEditProfile"]:not([data-ve-sec]) #app .dash-actions{display:flex!important;gap:.5rem;justify-content:flex-start}
+body[data-view="vendorEditProfile"] #app .dash-actions .quick-action{flex:0 0 auto;width:auto;min-height:0;padding:.45rem .9rem;border-radius:999px;flex-direction:row;gap:.4rem;font-size:.85rem}
+body[data-view="vendorEditProfile"] #app .dash-actions .quick-action-icon{width:auto;height:auto;background:none;font-size:.85rem;color:#0f9d6a}
+.ve-hub-list{max-width:480px;margin:1.1rem auto 0;display:flex;flex-direction:column;gap:.15rem}
+.ve-row{display:flex;align-items:center;gap:.85rem;width:100%;padding:.85rem .2rem;border:0!important;background:transparent!important;color:var(--text);text-align:left;font:inherit;cursor:pointer;border-radius:14px}
+.ve-row:active{background:color-mix(in srgb,var(--text) 6%,transparent)!important}
+.ve-row-ico{flex:none;width:2.5rem;height:2.5rem;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,#0f9d6a 13%,transparent);color:#0f9d6a;font-size:1rem}
+.ve-row-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}
+.ve-row-txt b{font-size:.98rem;font-weight:700}
+.ve-row-txt small{font-size:.8rem;color:var(--text-muted,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ve-row>i{color:var(--text-muted,#9aa3af);font-size:.8rem}
+body[data-view="vendorEditProfile"] #app .lvv-notstudent:not(.on){display:none!important}
+body[data-view="vendorEditProfile"] #app .ve-c-main label:not(.switch-toggle):not(.lvv-notstudent){margin-top:1.1rem}
+html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec] #app .dash-actions{display:none!important}
+html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec="hours"] #app .ve-c-main,
+html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec="loc"] #app .ve-c-main,
+html:root:root:root:root body[data-view="vendorEditProfile"][data-ve-sec="pay"] #app .ve-c-main{display:none!important}
+html:root:root:root:root body[data-view="vendorEditProfile"]:not([data-ve-sec]) #app .dash-actions{justify-content:flex-start!important;margin:0 auto .8rem!important;max-width:480px}

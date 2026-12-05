@@ -10182,3 +10182,87 @@ window.lvNoImageHtml = function (seed) {
   var raf = 0; new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   scan();
 })();
+
+/* ---- Business profile as a settings hub: short list of rows, each opens its own full page ---- */
+(function () {
+  var ROWS = [
+    ["details", "fa-store", "Business details", "Name, sector, address, about"],
+    ["contact", "fa-phone", "Contact and alerts", "Phone, WhatsApp, order alerts"],
+    ["campus", "fa-graduation-cap", "School and where you sell", "Campus and student status"],
+    ["hours", "fa-clock", "Working hours and orders", "Opening times, confirm window"],
+    ["loc", "fa-location-dot", "Shop location", "Where customers find you on the map"],
+    ["pay", "fa-money-bill-transfer", "Payout details", "Bank account for your payments"]
+  ];
+  var TITLES = {}; ROWS.forEach(function (r) { TITLES[r[0]] = r[2]; });
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc2(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function setSec(s) {
+    if (s) document.body.setAttribute("data-ve-sec", s); else document.body.removeAttribute("data-ve-sec");
+    var t = $(".ve-bar h1"); if (t) t.textContent = s ? TITLES[s] : "Business profile";
+    if (!s) summaries();
+    try { window.scrollTo(0, 0); } catch (_) {}
+    if (s === "loc") { setTimeout(function () { try { window.dispatchEvent(new Event("resize")); } catch (_) {} }, 120); }
+  }
+  function tagMain(c1) {
+    var kids = [].slice.call(c1.children), cur = "";
+    kids.forEach(function (k, i) {
+      var g = "";
+      if (k.matches(".vendor-cover-editor,.vendor-edit-avatar-area,#vendorEditError")) g = "head";
+      else if (k.matches(".lvv,.lv-sv")) g = "campus";
+      else if (k.tagName === "H2") g = "title";
+      else if (k.tagName === "LABEL") { var n = kids[i + 1]; var id = n && n.id; g = /^(vePhone|veWhatsapp)$/.test(id || "") ? "contact" : "details"; cur = g; }
+      else if (/^(vePersonalName|veBusinessName|veSector|veAddress|veCity|veBio)$/.test(k.id || "")) g = "details";
+      else if (/^(vePhone|veWhatsapp)$/.test(k.id || "")) g = "contact";
+      else if (k.matches(".switch-row,p.muted")) g = "contact";
+      else if (k.matches("small.muted")) g = "details";
+      else if (k.matches(".flex")) g = "details contact";
+      else g = cur || "details";
+      if (k.getAttribute("data-g") !== g) k.setAttribute("data-g", g);
+    });
+  }
+  function summaries() {
+    var v = function (id) { var e = document.getElementById(id); return e ? (e.value || "").trim() : ""; };
+    var sector = ""; try { var s = document.getElementById("veSector"); sector = s && s.value ? s.options[s.selectedIndex].text : ""; } catch (_) {}
+    var camp = ""; try { var m = window.lvMyCampusId && window.lvMyCampusId(); if (m === "none") camp = "Not a student"; else if (m && window.lvCampusById) { var r = window.lvCampusById(m); camp = r ? r.name : ""; } } catch (_) {}
+    var hours = $(".ve-c-hours > p.muted"), loc = $(".ve-c-loc > p.muted"), pay = $("#payoutLegacy strong");
+    var map = {
+      details: [v("veBusinessName"), sector].filter(Boolean).join(" · "),
+      contact: v("vePhone") || v("veWhatsapp"),
+      campus: camp,
+      hours: hours ? hours.textContent.trim() : "",
+      loc: loc ? (/Location set/i.test(loc.textContent) ? "Location set" : "Not set yet") : "",
+      pay: pay ? pay.textContent.trim() : "Not set up yet"
+    };
+    [].forEach.call(document.querySelectorAll(".ve-row"), function (r) {
+      var t = map[r.getAttribute("data-s")], sub = r.querySelector("small");
+      if (sub && t) sub.textContent = t;
+    });
+  }
+  function build() {
+    if (!document.getElementById("veBusinessName")) return;
+    var c1 = document.getElementById("veBusinessName").closest(".ve-card"); if (!c1) return;
+    var cards = [].slice.call(document.querySelectorAll(".ve-card"));
+    if (!c1.classList.contains("ve-c-main")) {
+      c1.classList.add("ve-c-main");
+      var cls = ["ve-c-hours", "ve-c-loc", "ve-c-pay"]; cards.filter(function (c) { return c !== c1; }).forEach(function (c, i) { c.classList.add(cls[i] || ""); });
+      if (!$(".ve-bar")) {
+        var bar = document.createElement("div"); bar.className = "ve-bar";
+        bar.innerHTML = '<button type="button" class="ve-back" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h1>Business profile</h1>';
+        c1.parentNode.insertBefore(bar, c1.parentNode.firstChild);
+        bar.querySelector(".ve-back").addEventListener("click", function () {
+          if (document.body.getAttribute("data-ve-sec")) setSec(""); else { try { navigate("vendorDashboard"); } catch (_) { history.back(); } }
+        });
+      }
+      var list = document.createElement("div"); list.className = "ve-hub-list";
+      list.innerHTML = ROWS.map(function (r) { return '<button type="button" class="ve-row" data-s="' + r[0] + '"><span class="ve-row-ico"><i class="fa-solid ' + r[1] + '"></i></span><span class="ve-row-txt"><b>' + r[2] + '</b><small>' + esc2(r[3]) + '</small></span><i class="fa-solid fa-chevron-right"></i></button>'; }).join("");
+      list.addEventListener("click", function (e) { var b = e.target.closest(".ve-row"); if (b) setSec(b.getAttribute("data-s")); });
+      c1.parentNode.insertBefore(list, c1.nextSibling);
+      setSec("");
+    }
+    tagMain(c1);
+    if (!document.body.getAttribute("data-ve-sec")) summaries();
+  }
+  var t = null;
+  function sched() { if (t) return; t = setTimeout(function () { t = null; try { if (document.body.getAttribute("data-view") === "vendorEditProfile") build(); else if (document.body.hasAttribute("data-ve-sec")) document.body.removeAttribute("data-ve-sec"); } catch (_) {} }, 60); }
+  new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
+})();
