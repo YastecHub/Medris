@@ -8891,7 +8891,12 @@ window.lvNoImageHtml = function (seed) {
   function decorateSearch() {
     document.querySelectorAll("#app [data-vendor-id], #app [onclick*=\"storefront\"]").forEach(function (row) {
       if (row.closest("#lvStStrip,.vd-page,.lvst-v")) return;
-      if (row.hasAttribute("data-product-id") || row.closest("[data-product-id]")) return;   // a product result is not a shop: no ring around its photo
+      if (row.hasAttribute("data-product-id") || row.closest("[data-product-id]") || row.querySelector("[data-product-id]") || row.closest(".search-result-row,.product-card,.sr-row,.product-detail-card,#productModal") || (typeof currentView !== "undefined" && currentView === "productDetail")) {
+        // a product (or the vendor line on a product page) is not a shop: no ring, and clear any ring already drawn
+        row.querySelectorAll(".lvst-chat-live,.lvst-sf-live").forEach(function (x) { x.classList.remove("lvst-chat-live", "lvst-sf-live", "lvst-sf-seen"); x.removeAttribute("data-lvst"); });
+        row.classList.remove("lvst-chat-live", "lvst-sf-live", "lvst-sf-seen");
+        return;
+      }
       var vid = row.getAttribute("data-vendor-id"); if (!vid) { var m = /vendorId:'([0-9a-f-]{36})'/.exec(row.getAttribute("onclick") || ""); vid = m && m[1]; }
       if (!vid) return;
       var av = row.querySelector(".avatar-circle, img, [class*='avatar'], [class*='logo'], .vd-initials"); if (!av) return;
