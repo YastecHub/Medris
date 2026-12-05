@@ -10126,19 +10126,32 @@ window.lvNoImageHtml = function (seed) {
   }
   function loose(sec) { return [].slice.call(sec.querySelectorAll(":scope > .search-result-row[data-product-id]:not([data-lvcat])")); }
   function group(sec, rows) {
-    var order = [], by = {};
+    var MORE = "More for you", order = [], by = {};
+    var firstBatch = !sec.querySelector(":scope > .lv-scat-h");
     rows.forEach(function (r) {
-      var c = catOf(r.getAttribute("data-product-id")) || "More for you";
+      // later batches carry on under the last heading, so no row is ever left half empty
+      var c = firstBatch ? (catOf(r.getAttribute("data-product-id")) || MORE) : MORE;
       if (!by[c]) { by[c] = []; order.push(c); }
       by[c].push(r);
     });
-    // the first time, the biggest categories come first; later batches keep the order they arrive in
-    if (!sec.querySelector(":scope > .lv-scat-h")) order.sort(function (a, b) { return (a === "More for you") - (b === "More for you") || by[b].length - by[a].length; });
+    if (firstBatch) {
+      // a category gets its own heading only for full rows of three; the leftovers share "More for you"
+      order.slice().forEach(function (c) {
+        if (c === MORE) return;
+        var keep = by[c].length - (by[c].length % 3);
+        if (keep === by[c].length) return;
+        var rest = by[c].slice(keep);
+        by[c] = by[c].slice(0, keep);
+        if (!by[MORE]) { by[MORE] = []; order.push(MORE); }
+        by[MORE] = by[MORE].concat(rest);
+      });
+      order = order.filter(function (c) { return by[c].length; });
+      order.sort(function (a, b) { return (a === MORE) - (b === MORE) || by[b].length - by[a].length; });
+    }
     var anchor = rows[rows.length - 1].nextSibling, parent = sec;
     order.forEach(function (c) {
       var heads = sec.querySelectorAll(":scope > .lv-scat-h"), last = heads[heads.length - 1];
       var frag = document.createDocumentFragment();
-      // same category as the group right above: carry on under the same heading
       if (!last || last.getAttribute("data-cat") !== c) {
         var h = document.createElement("h4"); h.className = "lv-scat-h"; h.setAttribute("data-cat", c); h.innerHTML = E(c);
         frag.appendChild(h);
