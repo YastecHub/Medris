@@ -10130,28 +10130,26 @@ window.lvNoImageHtml = function (seed) {
     return n ? names[id] : undefined;
   }
   function loose(sec) { return [].slice.call(sec.querySelectorAll(":scope > .search-result-row[data-product-id]:not([data-lvcat])")); }
+  function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function group(sec, rows) {
     var MORE = "More for you", order = [], by = {};
     var firstBatch = !sec.querySelector(":scope > .lv-scat-h");
     rows.forEach(function (r) {
-      // later batches carry on under the last heading, so no row is ever left half empty
+      // later batches carry on under the last heading
       var c = firstBatch ? (catOf(r.getAttribute("data-product-id")) || MORE) : MORE;
       if (!by[c]) { by[c] = []; order.push(c); }
       by[c].push(r);
     });
     if (firstBatch) {
-      // a category gets its own heading only for full rows of three; the leftovers share "More for you"
+      // categories with plenty of products first (mixed up, not ranked); the ones with only one or two share "More for you" at the bottom
       order.slice().forEach(function (c) {
-        if (c === MORE) return;
-        var keep = by[c].length - (by[c].length % 3);
-        if (keep === by[c].length) return;
-        var rest = by[c].slice(keep);
-        by[c] = by[c].slice(0, keep);
+        if (c === MORE || by[c].length >= 3) return;
         if (!by[MORE]) { by[MORE] = []; order.push(MORE); }
-        by[MORE] = by[MORE].concat(rest);
+        by[MORE] = by[MORE].concat(by[c]); by[c] = [];
       });
       order = order.filter(function (c) { return by[c].length; });
-      order.sort(function (a, b) { return (a === MORE) - (b === MORE) || by[b].length - by[a].length; });
+      var big = shuffleArr(order.filter(function (c) { return c !== MORE; }));
+      order = by[MORE] ? big.concat([MORE]) : big;
     }
     var anchor = rows[rows.length - 1].nextSibling, parent = sec;
     order.forEach(function (c) {
@@ -10163,6 +10161,36 @@ window.lvNoImageHtml = function (seed) {
       }
       by[c].forEach(function (r) { r.setAttribute("data-lvcat", c); frag.appendChild(r); });
       parent.insertBefore(frag, anchor);
+    });
+    fill(sec);
+  }
+  // A row that would end with one or two empty slots gets a "Featured" picture tile in them, so the grid never has holes.
+  function naira2(n) { return typeof naira === "function" ? naira(n) : "\u20A6" + Number(n || 0).toLocaleString(); }
+  function adFor(sec, groupRows, span) {
+    var map = window.__searchResultProducts, used = {}, pool = [];
+    groupRows.forEach(function (r) { used[r.getAttribute("data-product-id")] = 1; });
+    sec.querySelectorAll(".lv-ad-fill[data-pid]").forEach(function (x) { used[x.getAttribute("data-pid")] = 1; });
+    if (map && map.forEach) map.forEach(function (p, id) { if (!used[id] && p && p.photos && p.photos[0]) pool.push(p); });
+    if (!pool.length) return null;
+    var p = pool[Math.floor(Math.random() * pool.length)];
+    var price = p.sale_price != null ? (p.discount_price > 0 && p.discount_price < p.sale_price ? p.discount_price : p.sale_price) : p.rental_rate;
+    var d = document.createElement("div");
+    d.className = "lv-ad-fill"; d.setAttribute("data-pid", String(p.id)); d.style.gridColumn = "span " + span;
+    d.setAttribute("role", "link"); d.setAttribute("aria-label", "Featured: " + (p.name || "product"));
+    d.onclick = function () { if (typeof navigate === "function") navigate("productDetail", { productId: p.id }); };
+    d.innerHTML = '<div class="lv-ad-bg" style="background-image:url(' + E(p.photos[0]) + ')"></div><div class="lv-ad-shade"></div><span class="lv-ad-tag">Featured</span><div class="lv-ad-txt"><b>' + E(p.name || "") + '</b>' + (price != null ? '<em>' + E(naira2(price)) + '</em>' : "") + '</div>';
+    return d;
+  }
+  function fill(sec) {
+    sec.querySelectorAll(":scope > .lv-ad-fill").forEach(function (x) { x.remove(); });
+    var heads = [].slice.call(sec.querySelectorAll(":scope > .lv-scat-h"));
+    heads.forEach(function (h) {
+      var rows = [], el = h.nextElementSibling;
+      while (el && !el.classList.contains("lv-scat-h") && el.matches(".search-result-row[data-product-id]")) { rows.push(el); el = el.nextElementSibling; }
+      var rest = rows.length % 3;
+      if (!rows.length || rest === 0) return;
+      var ad = adFor(sec, rows, 3 - rest);
+      if (ad) sec.insertBefore(ad, el || null);
     });
   }
   function run() {
