@@ -11079,8 +11079,8 @@ html:root:root:root body #app .od-page a.od-link,html:root:root:root body #app .
 @keyframes lvqrSpin{to{transform:rotate(360deg)}}
 
 /* ===== Order details v3: flat light header, neutral cards, ONE accent colour (swap the three --lva* values to re-colour) ===== */
-html:root:root body #app .od-page{--lva:#0e86a6;--lva2:#22a6c4;--lva-ink:#0a6580;--lva-soft:#e8f5f9;--odx:var(--lva);--odx2:var(--lva2);--odx-ink:var(--lva-ink);--odx-soft:var(--lva-soft)}
-:root[data-theme="dark"] html:root:root body #app .od-page,html:root[data-theme="dark"] body #app .od-page,html:root[data-theme="black"] body #app .od-page{--lva-ink:#7dd3ea;--lva-soft:rgba(34,166,196,.14);--odx-ink:#7dd3ea;--odx-soft:rgba(34,166,196,.14)}
+html:root:root body #app .od-page{--lva:#0d9488;--lva2:#14b8a6;--lva-ink:#0f766e;--lva-soft:#e6f6f4;--odx:var(--lva);--odx2:var(--lva2);--odx-ink:var(--lva-ink);--odx-soft:var(--lva-soft)}
+:root[data-theme="dark"] html:root:root body #app .od-page,html:root[data-theme="dark"] body #app .od-page,html:root[data-theme="black"] body #app .od-page{--lva-ink:#5eead4;--lva-soft:rgba(20,184,166,.14);--odx-ink:#5eead4;--odx-soft:rgba(20,184,166,.14)}
 /* header: flat, no rounded bottom, light, no deep green */
 html:root:root body #app .od-page .od-header{background:var(--card,#fff)!important;color:var(--text,#111)!important;border-radius:0!important;border-bottom:1px solid var(--odx-line,rgba(0,0,0,.08));margin:-.4rem -.9rem .9rem!important;box-shadow:none!important}
 html:root:root body #app .od-page .od-back,html:root:root body #app .od-page .od-more,html:root:root body #app .od-page .od-bell{color:var(--text,#111)!important;background:color-mix(in srgb,var(--text,#111) 7%,transparent)!important}
@@ -11130,24 +11130,24 @@ html:root:root body #app .od-page .od-tracker .od-step.is-done::before,html:root
 
 /* Welcome slide 3: one clean order-tracking card (no purple wallet) */
 .lvx-a3 .lvx-wallet,.lvx-a3 .lvx-steps{display:none!important}
-.lvx-track{width:min(88%,19rem);padding:.85rem .9rem .75rem;border-radius:22px;background:var(--lvx-tile,#fff);box-shadow:0 24px 40px -24px rgba(8,50,70,.5),0 0 0 1px rgba(14,134,166,.12)}
+.lvx-track{width:min(88%,19rem);padding:.85rem .9rem .75rem;border-radius:22px;background:var(--lvx-tile,#fff);box-shadow:0 24px 40px -24px rgba(8,50,70,.5),0 0 0 1px rgba(15,157,106,.12)}
 .lvx-track-top{display:flex;align-items:center;gap:.65rem;margin-bottom:.85rem}
-.lvx-track-ic{flex:none;width:2.4rem;height:2.4rem;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:1rem;background:linear-gradient(135deg,#22a6c4,#0e86a6)}
+.lvx-track-ic{flex:none;width:2.4rem;height:2.4rem;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:1rem;background:linear-gradient(135deg,#19b585,#0f9d6a)}
 .lvx-track-top b{flex:1;min-width:0;font-size:.92rem;line-height:1.2;color:var(--lv-ink,#10201a)}
 .lvx-track-top small{display:block;font-size:.7rem;font-weight:600;color:var(--lv-sub,#6b7b73)}
-.lvx-track-top em{flex:none;font-style:normal;font-size:.7rem;font-weight:800;padding:.3rem .55rem;border-radius:999px;color:#0a6580;background:rgba(14,134,166,.13);white-space:nowrap}
+.lvx-track-top em{flex:none;font-style:normal;font-size:.7rem;font-weight:800;padding:.3rem .55rem;border-radius:999px;color:#0b6b4a;background:rgba(15,157,106,.13);white-space:nowrap}
 .lvx-prog{display:flex;align-items:center;gap:.25rem}
 .lvx-prog .s{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-size:.8rem;background:rgba(120,134,140,.16);color:#8b989e}
-.lvx-prog .s.on{background:#0e86a6;color:#fff}
-.lvx-prog .s.now{background:linear-gradient(135deg,#22a6c4,#0e86a6);color:#fff;box-shadow:0 0 0 4px rgba(14,134,166,.2)}
+.lvx-prog .s.on{background:#0f9d6a;color:#fff}
+.lvx-prog .s.now{background:linear-gradient(135deg,#19b585,#0f9d6a);color:#fff;box-shadow:0 0 0 4px rgba(15,157,106,.2)}
 .lvx-prog u{flex:1;height:3px;border-radius:3px;background:rgba(120,134,140,.25);text-decoration:none}
-.lvx-prog u.on{background:#0e86a6}
+.lvx-prog u.on{background:#0f9d6a}
 .lv-slide.on .lvx-prog .s.now{animation:lvxPulse 2s ease-in-out infinite}
-@keyframes lvxPulse{50%{box-shadow:0 0 0 7px rgba(14,134,166,.08)}}
+@keyframes lvxPulse{50%{box-shadow:0 0 0 7px rgba(15,157,106,.08)}}
 .lvx-prog-l{display:flex;justify-content:space-between;margin-top:.4rem;font-size:.62rem;font-weight:700;color:var(--lv-sub,#6b7b73)}
-:root[data-theme="dark"] .lvx-track-top b,:root[data-theme="black"] .lvx-track-top b{color:#ecfbff}
-:root[data-theme="dark"] .lvx-track-top small,:root[data-theme="black"] .lvx-track-top small,:root[data-theme="dark"] .lvx-prog-l,:root[data-theme="black"] .lvx-prog-l{color:#9db4bb}
-:root[data-theme="dark"] .lvx-track-top em,:root[data-theme="black"] .lvx-track-top em{color:#7dd3ea;background:rgba(34,166,196,.18)}
+:root[data-theme="dark"] .lvx-track-top b,:root[data-theme="black"] .lvx-track-top b{color:#ecfff6}
+:root[data-theme="dark"] .lvx-track-top small,:root[data-theme="black"] .lvx-track-top small,:root[data-theme="dark"] .lvx-prog-l,:root[data-theme="black"] .lvx-prog-l{color:#9fb5ab}
+:root[data-theme="dark"] .lvx-track-top em,:root[data-theme="black"] .lvx-track-top em{color:#6ee7b7;background:rgba(25,181,133,.18)}
 @media (prefers-reduced-motion:reduce){.lvx-prog .s.now{animation:none!important}}
 
 /* Home product rows: never show the grey press / selection box on phones */
