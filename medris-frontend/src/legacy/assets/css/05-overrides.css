@@ -10988,3 +10988,83 @@ html:root:root:root:root:root:root body.lv-home-hero #lvHero{-webkit-mask-image:
 html:root:root:root:root:root:root body.lv-store-top #app .storefront-profile.sf-snap .storefront-cover,html:root:root:root:root:root:root body.lv-store-top #app .lv-profile-hero .lv-profile-cover,html:root:root:root:root:root:root body.lv-store-top #app .vendor-profile-header-card .vendor-profile-header-cover{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%)!important;mask-image:linear-gradient(180deg,#000 0%,#000 46%,rgba(0,0,0,.8) 62%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.15) 92%,transparent 100%)!important}
 html:root:root:root:root:root:root body.lv-lb-top #app .lb-page .lb-hero{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.3) 91%,transparent 100%)!important;mask-image:linear-gradient(180deg,#000 0%,#000 62%,rgba(0,0,0,.7) 78%,rgba(0,0,0,.3) 91%,transparent 100%)!important}
 html:root:root:root:root:root:root body.lv-pd-top #app .product-detail-card .product-gallery-stage{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.6) 88%,transparent 100%)!important;mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.6) 88%,transparent 100%)!important}
+
+/* ===== Order details: calm card layout, one teal-green family, a clear main button ===== */
+html:root:root body #app .od-page{--odx:#0f9d6a;--odx2:#19b585;--odx-soft:#e8f7f1;--odx-ink:#0b6b4a;--odx-card:#fff;--odx-line:rgba(15,40,30,.08);padding-left:.15rem;padding-right:.15rem}
+:root[data-theme="dark"] html:root:root body #app .od-page,html:root[data-theme="dark"] body #app .od-page,html:root[data-theme="black"] body #app .od-page{--odx-soft:rgba(25,181,133,.14);--odx-ink:#6ee7b7;--odx-card:var(--card,#16201c);--odx-line:rgba(255,255,255,.08)}
+html:root:root body #app .od-page .od-card,html:root:root body #app .od-page .od-status,html:root:root body #app .od-page .od-info,html:root:root body #app .od-page .od-strip-card{background:var(--odx-card)!important;border:1px solid var(--odx-line)!important;border-radius:20px!important;box-shadow:0 10px 26px -20px rgba(8,50,35,.35)!important;margin:0 0 .75rem!important;padding:1rem 1.05rem!important}
+/* status hero */
+html:root:root body #app .od-page .od-status{display:grid!important;grid-template-columns:auto 1fr!important;gap:.15rem .9rem!important;align-items:center!important;background:linear-gradient(135deg,var(--odx-soft),var(--odx-card) 75%)!important}
+html:root:root body #app .od-page .od-status-icon{width:3.1rem!important;height:3.1rem!important;font-size:1.25rem!important;background:linear-gradient(135deg,var(--odx2),var(--odx))!important;box-shadow:0 10px 18px -10px rgba(15,157,106,.8)}
+html:root:root body #app .od-page .od-kicker{font-size:.7rem!important;font-weight:800!important;letter-spacing:.12em;text-transform:uppercase;color:var(--odx-ink)!important;opacity:.85}
+html:root:root body #app .od-page .od-status-name{font-size:1.4rem!important;line-height:1.15!important;color:var(--odx-ink)!important}
+html:root:root body #app .od-page .od-placed{font-size:.82rem!important;color:var(--text-muted,#6b7280)!important;white-space:normal}
+html:root:root body #app .od-page .od-status>.od-pill{display:none!important}
+html:root:root body #app .od-page .od-status>.od-strip,html:root:root body #app .od-page .od-status>.lv-hg{grid-column:1/-1}
+/* the main button: teal-green, big, easy to find */
+html:root:root body #app .od-page .od-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:.6rem!important;margin:0 0 .75rem!important}
+html:root:root body #app .od-page .od-actions-receive{grid-template-columns:1fr!important;margin-bottom:.6rem!important}
+html:root:root body #app .od-page .od-actions-receive .od-btn-received,html:root:root body #app .od-page .od-btn-purple,html:root:root body #app .od-page .od-btn-primary{width:100%;min-height:3.4rem;justify-content:center;gap:.6rem;font-size:1.05rem!important;font-weight:800!important;letter-spacing:.01em;border:0!important;border-radius:18px!important;color:#fff!important;background:linear-gradient(135deg,var(--odx2),var(--odx))!important;box-shadow:0 14px 26px -14px rgba(15,157,106,.9),inset 0 1px 0 rgba(255,255,255,.25)!important}
+html:root:root body #app .od-page .od-btn-received i,html:root:root body #app .od-page .od-btn-purple i,html:root:root body #app .od-page .od-btn-primary i{color:#fff!important;font-size:1.15rem}
+html:root:root body #app .od-page .od-btn-light{min-height:3rem;border-radius:16px!important;border:1.5px solid color-mix(in srgb,var(--odx) 28%,transparent)!important;background:var(--odx-card)!important;color:var(--odx-ink)!important;font-weight:700;box-shadow:none!important}
+html:root:root body #app .od-page .od-btn-light i{color:var(--odx)!important}
+/* progress: one colour, clear done / current / next */
+html:root:root body #app .od-page .od-tracker .od-step{--st:var(--odx)}
+html:root:root body #app .od-page .od-tracker .od-step .od-step-dot{background:color-mix(in srgb,var(--text,#111) 8%,transparent);color:var(--text-muted,#8a948f)}
+html:root:root body #app .od-page .od-tracker .od-step.is-done .od-step-dot{background:var(--odx);color:#fff}
+html:root:root body #app .od-page .od-tracker .od-step.is-current .od-step-dot{background:linear-gradient(135deg,var(--odx2),var(--odx));color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--odx) 20%,transparent)}
+html:root:root body #app .od-page .od-tracker .od-step.is-done::before,html:root:root body #app .od-page .od-tracker .od-step.is-current::before{border-top:2px solid var(--odx)}
+html:root:root body #app .od-page .od-tracker .od-step.is-done .od-step-label,html:root:root body #app .od-page .od-tracker .od-step.is-current .od-step-label{color:var(--odx-ink);font-weight:800}
+html:root:root body #app .od-page .od-tracker .od-step small{color:var(--text-muted,#6b7280)}
+/* "what happens next" note */
+html:root:root body #app .od-page .od-info{display:flex!important;align-items:flex-start;gap:.85rem;padding-right:4.2rem!important;background:var(--odx-soft)!important;border-color:color-mix(in srgb,var(--odx) 22%,transparent)!important}
+html:root:root body #app .od-page .od-info-icon{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:var(--odx);color:#fff;font-size:1rem}
+html:root:root body #app .od-page .od-info strong{color:var(--odx-ink)!important;font-size:1rem}
+html:root:root body #app .od-page .od-info p{margin:.15rem 0 0!important;font-size:.9rem;line-height:1.4;color:var(--text-muted,#5b6862)}
+html:root:root body #app .od-page .od-strip-card{display:flex!important;align-items:center;gap:.6rem;padding:.7rem 1rem!important;font-size:.9rem;color:var(--odx-ink);background:var(--odx-soft)!important}
+html:root:root body #app .od-page .od-strip-card i{color:var(--odx)}
+/* cards: items, totals, delivery, vendor */
+html:root:root body #app .od-page .od-card-head{border-bottom:1px solid var(--odx-line)!important;padding-bottom:.65rem!important;margin-bottom:.7rem!important}
+html:root:root body #app .od-page .od-card h3{font-size:1rem;font-weight:800}
+html:root:root body #app .od-page .od-link{color:var(--odx)!important;font-weight:700}
+html:root:root body #app .od-page .od-item-img{width:4.4rem;height:4.4rem;border-radius:14px;object-fit:cover}
+html:root:root body #app .od-page .od-price{color:var(--odx-ink)!important;font-weight:800}
+html:root:root body #app .od-page .od-card-slim .od-pay-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:.6rem}
+html:root:root body #app .od-page .od-card-slim .od-pay-row>div{background:color-mix(in srgb,var(--text,#111) 4%,transparent);border-radius:14px;padding:.6rem .75rem;display:flex;flex-direction:column;gap:.15rem}
+html:root:root body #app .od-page .od-card-slim .od-pay-row>div:first-child{background:var(--odx-soft)}
+html:root:root body #app .od-page .od-paid-chip{color:var(--odx-ink)!important}
+html:root:root body #app .od-page .od-vendor-logo{border-radius:16px}
+html:root:root body #app .od-page .od-eta strong,html:root:root body #app .od-page .od-eta a{color:var(--odx-ink)}
+html:root:root body #app .od-page>.card{background:var(--odx-card)!important;border:1px solid var(--odx-line)!important;border-radius:20px!important;box-shadow:0 10px 26px -20px rgba(8,50,35,.35)!important;margin:0 0 .75rem!important;padding:1rem 1.05rem!important}
+html:root:root body #app .od-page>.card>h3{font-size:1rem;font-weight:800;margin:0 0 .6rem!important}
+html:root:root body #app .od-page .od-report{margin-top:.4rem;text-align:center}
+html:root:root body #app .od-page .od-report-link{font-weight:700;font-size:.9rem}
+html:root:root:root body #app .od-page a.od-link,html:root:root:root body #app .od-page .od-card-head .od-link{color:var(--odx)!important}
+
+/* ===== Welcome slide 2: one tidy shop update, not a pile of cards ===== */
+.lvx-feed{position:relative;width:min(86%,19.5rem);display:flex;flex-direction:column;align-items:stretch}
+.lvx-post{border-radius:26px;background:var(--lvx-tile,#fff);box-shadow:0 30px 50px -26px rgba(8,60,40,.55),0 0 0 1px rgba(15,157,106,.1);padding:.8rem;animation:lvxFloat 5.2s ease-in-out infinite}
+.lvx-post-head{display:flex;align-items:center;gap:.65rem;margin-bottom:.7rem}
+.lvx-av{flex:none;width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:1rem;background:linear-gradient(135deg,#19b585,#0f9d6a)}
+.lvx-post-head b{flex:1;min-width:0;font-size:.95rem;line-height:1.2;color:var(--lv-ink,#10201a)}
+.lvx-post-head small{display:block;font-size:.72rem;font-weight:600;color:var(--lv-sub,#6b7b73)}
+.lvx-fol{flex:none;font-size:.7rem;font-weight:800;padding:.32rem .65rem;border-radius:999px;color:#0b6b4a;background:rgba(15,157,106,.14);white-space:nowrap}
+.lvx-fol i{font-size:.62rem;margin-right:.15rem}
+.lvx-media{position:relative;height:10.5rem;border-radius:20px;overflow:hidden;background:linear-gradient(150deg,#2bc795 0%,#0f9d6a 55%,#0a7a53 100%)}
+.lvx-media::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(5,45,30,.55))}
+.lvx-media .lvx-big{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:4.6rem;color:rgba(255,255,255,.28)}
+.lvx-price{position:absolute;z-index:2;left:.85rem;bottom:.75rem;color:#fff;font-weight:800;font-size:.95rem;line-height:1.2}
+.lvx-price small{display:block;font-size:.8rem;font-weight:700;opacity:.92}
+.lvx-like{position:absolute;z-index:2;right:.75rem;bottom:.7rem;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:#fff;color:#ff4d6d;font-size:1rem;box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.lv-slide.on .lvx-like i{animation:lvxBeat 1.8s ease-in-out .8s infinite}
+@keyframes lvxBeat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.28)}}
+.lvx-near{align-self:flex-start;margin:-1.1rem 0 0 -1rem;position:relative;z-index:3;display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .85rem .55rem .6rem;border-radius:16px;background:var(--lvx-tile,#fff);box-shadow:0 16px 30px -16px rgba(8,60,40,.55),0 0 0 1px rgba(15,157,106,.1);animation:lvxFloat 4.4s ease-in-out -1.6s infinite}
+.lvx-near>i{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:rgba(15,157,106,.14);color:#0f9d6a;font-size:.85rem}
+.lvx-near b{font-size:.85rem;line-height:1.15;color:var(--lv-ink,#10201a)}
+.lvx-near small{display:block;font-size:.72rem;font-weight:600;color:var(--lv-sub,#6b7b73)}
+.lv-slide.on .lvx-post{animation:lvxPostIn .7s cubic-bezier(.2,1,.3,1) both,lvxFloat 5.2s ease-in-out .7s infinite}
+@keyframes lvxPostIn{from{opacity:0;transform:translateY(34px) scale(.96)}}
+:root[data-theme="dark"] .lvx-post-head b,:root[data-theme="black"] .lvx-post-head b,:root[data-theme="dark"] .lvx-near b,:root[data-theme="black"] .lvx-near b{color:#ecfff6}
+:root[data-theme="dark"] .lvx-post-head small,:root[data-theme="black"] .lvx-post-head small,:root[data-theme="dark"] .lvx-near small,:root[data-theme="black"] .lvx-near small{color:#9fb5ab}
+:root[data-theme="dark"] .lvx-fol,:root[data-theme="black"] .lvx-fol{color:#6ee7b7;background:rgba(25,181,133,.18)}
+@media (prefers-reduced-motion:reduce){.lvx-post,.lvx-near,.lvx-like i{animation:none!important}}
