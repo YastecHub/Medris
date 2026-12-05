@@ -10173,6 +10173,23 @@ window.lvNoImageHtml = function (seed) {
     if (map && map.forEach) map.forEach(function (p, id) { if (!used[id] && p && p.photos && p.photos[0]) pool.push(p); });
     if (!pool.length) return null;
     var p = pool[Math.floor(Math.random() * pool.length)];
+    // every other tile advertises a shop (its logo, name, rating and a product picture) instead of one product
+    window.__lvAdN = (window.__lvAdN || 0) + 1;
+    var v = p.vendor;
+    if (window.__lvAdN % 2 === 0 && v && v.id && v.business_name) {
+      var gv = {}; groupRows.forEach(function (r) { gv[r.getAttribute("data-vendor-id")] = 1; });
+      var pv = pool.filter(function (x) { return x.vendor && x.vendor.id && x.vendor.business_name && !gv[x.vendor.id]; });
+      if (pv.length) { p = pv[Math.floor(Math.random() * pv.length)]; v = p.vendor; }
+      var rating = Number(v.avg_rating || 0), rv = Number(v.review_count || 0);
+      var dv = document.createElement("div");
+      dv.className = "lv-ad-fill lv-ad-shop"; dv.setAttribute("data-pid", String(p.id)); dv.style.gridColumn = "span " + span;
+      dv.setAttribute("role", "link"); dv.setAttribute("aria-label", "Featured shop: " + v.business_name);
+      dv.onclick = function () { if (typeof navigate === "function") navigate("storefront", { vendorId: v.id }); };
+      dv.innerHTML = '<div class="lv-ad-bg" style="background-image:url(' + E(p.photos[0]) + ')"></div><div class="lv-ad-shade"></div><span class="lv-ad-tag">Featured shop</span>' +
+        '<div class="lv-ad-txt"><span class="lv-ad-logo">' + (v.logo_url ? '<img src="' + E(v.logo_url) + '" alt="" loading="lazy" decoding="async">' : E(String(v.business_name).slice(0, 1).toUpperCase())) + '</span><b>' + E(v.business_name) + '</b>' +
+        '<em>' + (rv ? "\u2605 " + rating.toFixed(1) + " (" + rv + ")" : "New shop") + '</em><span class="lv-ad-go">Visit shop \u2192</span></div>';
+      return dv;
+    }
     var price = p.sale_price != null ? (p.discount_price > 0 && p.discount_price < p.sale_price ? p.discount_price : p.sale_price) : p.rental_rate;
     var d = document.createElement("div");
     d.className = "lv-ad-fill"; d.setAttribute("data-pid", String(p.id)); d.style.gridColumn = "span " + span;
