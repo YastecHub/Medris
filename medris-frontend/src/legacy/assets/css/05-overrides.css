@@ -11204,3 +11204,6 @@ html:root:root:root:root body #searchPageResults .search-page-section>.lv-ad-fil
 /* Store page: the Following button sits a little higher so it never touches the shop name */
 html:root:root:root body #app#app .storefront-profile .storefront-public-actions .storefront-follow-wrap{transform:translateY(-1rem)!important}
 .lv-ad-shop .lv-ad-shade{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.78))}
+
+/* Home: bring "All campuses / Mine · All" and Trending products a little closer to the carousel */
+html:root:root:root:root:root body.lv-home-hero #app#app .lvh{margin-bottom:-1.5rem!important}
