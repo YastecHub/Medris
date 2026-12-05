@@ -461,9 +461,9 @@ async function renderStorefrontInner(vendorId) {
   html += `<section class="storefront-packages storefront-tab-panel-hidden" id="storefrontPackagesSection">${storefrontPackagesLoadingInnerHtml()}</section>`;
 
   html += `<section class="storefront-products-shell" id="storefrontProductsShell">
-    <div class="storefront-section-head"><h3>Products & services</h3></div>
+    ${allProducts.length ? `<div class="storefront-section-head"><h3>Products & services</h3></div>` : ""}
     ${allProducts.length ? `<div class="storefront-products-toolbar"><div class="storefront-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="storefrontSearch" placeholder="Search this shop" oninput="filterStorefrontProducts()" /></div></div><div class="storefront-category-chips" id="storefrontCategoryChips"></div>` : ""}
-    <div id="storefrontGrid" class="grid">${allProducts.length ? "<p class='muted'>Loading…</p>" : '<div class="empty-state">No products or services listed yet.</div>'}</div>
+    <div id="storefrontGrid" class="grid">${allProducts.length ? "<p class='muted'>Loading…</p>" : `<div class="empty-state sf-empty"><span class="sf-empty-ico">${typeof lv3dIcon === "function" && lv3dIcon("store", 120) ? lv3dIcon("store", 120) : '<i class="fa-solid fa-store"></i>'}</span><strong>Nothing listed yet</strong><span>This shop hasn't added any products or services. Check back soon.</span></div>`}</div>
     <div class="storefront-view-more" id="storefrontViewMoreWrap"></div>
   </section>`;
 
