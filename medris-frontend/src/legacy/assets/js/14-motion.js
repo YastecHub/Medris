@@ -5368,8 +5368,17 @@ window.lvAskCancel = async function (orderId) {
   };
   // empty states drawn by lvIllus (orders, cart, messages)
   var illus0 = window.lvIllus;
+  // origami paper boat for empty order lists (drawn, no 3D)
+  window.lvOrigamiBoat = function (px) {
+    var w = px || 120;
+    return '<svg class="lv-origami" width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 160 120" aria-hidden="true">' +
+      '<ellipse cx="80" cy="108" rx="48" ry="6" fill="currentColor" opacity=".1"/>' +
+      '<polygon points="80,12 80,62 34,62" fill="#a7f3d0"/><polygon points="80,12 126,62 80,62" fill="#6ee7b7"/><polygon points="80,12 80,62 100,62" fill="#34d399"/>' +
+      '<polygon points="18,64 80,64 80,94 40,94" fill="#0b6b4a"/><polygon points="80,64 142,64 120,94 80,94" fill="#0f9d6a"/><polygon points="18,64 142,64 134,70 26,70" fill="#19b585"/></svg>';
+  };
   window.lvIllus = function (kind, px) {
     var map = { box: "empty-orders", cart: "empty-cart", chat: "empty-messages" };
+    if (kind === "box") return window.lvOrigamiBoat(Math.max(104, px || 64));
     if (map[kind]) return window.lv3dIcon(map[kind], Math.max(96, Math.round((px || 64) * 1.6)));
     return typeof illus0 === "function" ? illus0.apply(this, arguments) : "";
   };

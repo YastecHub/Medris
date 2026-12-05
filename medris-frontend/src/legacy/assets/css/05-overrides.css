@@ -11217,3 +11217,11 @@ html:root:root body #app .sf-empty>span:not(.sf-empty-ico){font-size:.9rem;line-
 html:root body #app .sf-empty .sf-crane{display:block;color:var(--text,#111);animation:sfCraneFloat 4.5s ease-in-out infinite}
 @keyframes sfCraneFloat{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){html:root body #app .sf-empty .sf-crane{animation:none}}
+/* ---- origami empty orders + tighter bottoms ---- */
+html:root body #app .lvo-empty .lv-origami,html:root body #app .orders-empty-icon .lv-origami{display:block;color:var(--text,#111);animation:sfCraneFloat 4.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html:root body #app .lvo-empty .lv-origami,html:root body #app .orders-empty-icon .lv-origami{animation:none}}
+html:root:root:root:root body #app#app .orders-empty-live{min-height:0!important;justify-content:flex-start!important;padding-top:1.6rem!important;padding-bottom:1rem!important}
+html:root:root:root:root body #app#app .lvo-empty{padding-bottom:1rem!important}
+html:root:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid{padding-bottom:0!important}
+html:root:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card + .lm-related,html:root:root:root:root:root:root:root:root:root:root body #app#app .lm-related{margin-bottom:0!important;padding-bottom:0!important}
+html:root:root body #app .lvo-empty .lvo-empty-ico svg.lv-origami,html:root:root body #app .orders-empty-icon svg.lv-origami{width:8rem;height:6rem}
