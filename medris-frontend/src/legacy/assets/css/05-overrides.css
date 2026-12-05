@@ -11225,3 +11225,7 @@ html:root:root:root:root body #app#app .lvo-empty{padding-bottom:1rem!important}
 html:root:root:root:root:root:root:root:root:root:root body #app#app .lm-related-grid{padding-bottom:0!important}
 html:root:root:root:root:root:root:root:root:root:root body #app#app .product-detail-card + .lm-related,html:root:root:root:root:root:root:root:root:root:root body #app#app .lm-related{margin-bottom:0!important;padding-bottom:0!important}
 html:root:root body #app .lvo-empty .lvo-empty-ico svg.lv-origami,html:root:root body #app .orders-empty-icon svg.lv-origami{width:8rem;height:6rem}
+/* ---- one green for application steps; origami in every empty state ---- */
+html:root:root:root:root body #app#app .va-page .va-sec-h .va-step{background:#12a35f!important;background-image:none!important;color:#fff!important}
+html:root:root:root:root body #app#app .va-page #vendorApplySubmitBtn{background:#12a35f!important;background-image:none!important}
+html:root body #app .lv3d-empty .lv-origami,html:root body #app .lv-empty-illus .lv-origami,html:root body #app .vd-empty-ico .lv-origami{display:block;margin:0 auto;color:var(--text,#111);width:7rem;height:5.25rem;animation:sfCraneFloat 4.5s ease-in-out infinite}

@@ -5369,6 +5369,27 @@ window.lvAskCancel = async function (orderId) {
   // empty states drawn by lvIllus (orders, cart, messages)
   var illus0 = window.lvIllus;
   // origami paper boat for empty order lists (drawn, no 3D)
+  var ORI = {
+    plane: '<polygon points="12,58 148,16 84,98" fill="#a7f3d0"/><polygon points="12,58 84,98 70,66" fill="#6ee7b7"/><polygon points="70,66 84,98 96,84" fill="#0b6b4a"/><polygon points="148,16 84,98 96,84" fill="#19b585"/><polygon points="148,16 70,66 12,58" fill="#d1fae5"/>',
+    bell: '<polygon points="80,16 56,34 104,34" fill="#d1fae5"/><polygon points="56,34 104,34 124,86 36,86" fill="#34d399"/><polygon points="80,34 104,34 124,86 80,86" fill="#0f9d6a"/><polygon points="56,34 80,34 80,86 36,86" fill="#6ee7b7"/><polygon points="30,86 130,86 142,96 18,96" fill="#0b6b4a"/><polygon points="68,96 92,96 80,108" fill="#19b585"/>',
+    bag: '<polygon points="30,44 130,44 140,100 20,100" fill="#34d399"/><polygon points="80,44 130,44 140,100 80,100" fill="#0f9d6a"/><polygon points="30,44 80,44 80,100 20,100" fill="#6ee7b7"/><polygon points="52,44 60,22 100,22 108,44" fill="#a7f3d0"/><polygon points="60,22 100,22 96,30 64,30" fill="#0b6b4a"/>',
+    boat: '<polygon points="80,12 80,62 34,62" fill="#a7f3d0"/><polygon points="80,12 126,62 80,62" fill="#6ee7b7"/><polygon points="80,12 80,62 100,62" fill="#34d399"/><polygon points="18,64 80,64 80,94 40,94" fill="#0b6b4a"/><polygon points="80,64 142,64 120,94 80,94" fill="#0f9d6a"/><polygon points="18,64 142,64 134,70 26,70" fill="#19b585"/>'
+  };
+  window.lvOrigami = function (kind, px) {
+    var w = px || 120;
+    return '<svg class="lv-origami" width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="48" ry="5" fill="currentColor" opacity=".1"/>' + (ORI[kind] || ORI.boat) + '</svg>';
+  };
+  (function () {
+    var prev = window.lv3dIcon;
+    window.lv3dIcon = function (name, px) {
+      var n = String(name || "");
+      if (n.indexOf("empty-") === 0) {
+        var k = /notif/.test(n) ? "bell" : /message|chat/.test(n) ? "plane" : /cart/.test(n) ? "bag" : "boat";
+        return window.lvOrigami(k, Math.max(104, px || 104));
+      }
+      return prev ? prev.apply(this, arguments) : "";
+    };
+  })();
   window.lvOrigamiBoat = function (px) {
     var w = px || 120;
     return '<svg class="lv-origami" width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 160 120" aria-hidden="true">' +
@@ -5379,6 +5400,8 @@ window.lvAskCancel = async function (orderId) {
   window.lvIllus = function (kind, px) {
     var map = { box: "empty-orders", cart: "empty-cart", chat: "empty-messages" };
     if (kind === "box") return window.lvOrigamiBoat(Math.max(104, px || 64));
+    if (kind === "chat") return window.lvOrigami("plane", Math.max(104, px || 76));
+    if (kind === "cart") return window.lvOrigami("bag", Math.max(104, px || 76));
     if (map[kind]) return window.lv3dIcon(map[kind], Math.max(96, Math.round((px || 64) * 1.6)));
     return typeof illus0 === "function" ? illus0.apply(this, arguments) : "";
   };

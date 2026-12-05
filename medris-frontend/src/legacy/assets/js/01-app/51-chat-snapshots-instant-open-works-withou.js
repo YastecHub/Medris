@@ -134,7 +134,7 @@ async function renderMessages(conversationId) {
 
     const convs = window.__conversations || [];
     if (convs.length === 0) {
-      return `<div id="messagesSelectionBar">${msgSelectionHeaderHtml()}</div><div class="empty-state orders-empty chats-empty"><span class="orders-empty-icon"><i class="fa-regular fa-comments"></i></span><strong>No chats right now</strong><span class="muted">${isVendor ? "A chat opens when you accept a customer's order and closes 24 hours after it is completed." : "A chat opens when a vendor accepts your order and closes 24 hours after it is completed."} Past messages are kept and come back with your next order together.</span></div>`;
+      return `<div id="messagesSelectionBar">${msgSelectionHeaderHtml()}</div><div class="empty-state orders-empty chats-empty"><span class="orders-empty-icon">${typeof lvOrigami === "function" ? lvOrigami("plane", 112) : "<i class=\"fa-regular fa-comments\"></i>"}</span><strong>No chats right now</strong><span class="muted">${isVendor ? "A chat opens when you accept a customer's order and closes 24 hours after it is completed." : "A chat opens when a vendor accepts your order and closes 24 hours after it is completed."} Past messages are kept and come back with your next order together.</span></div>`;
     }
 
     let html = `<div id="messagesSelectionBar">${msgSelectionHeaderHtml()}</div>`;
