@@ -488,12 +488,20 @@ async function submitVendorReviewModal() {
 function starRatingWidgetHtml(current) {
   let stars = "";
   for (let i = 1; i <= 5; i++) {
-    stars += `<i class="fa-solid fa-star${i <= current ? " active" : ""}" data-star="${i}" onclick="setStarRating(${i})" onmouseenter="previewStars(${i})" onmouseleave="resetStarPreview()"></i>`;
+    stars += `<i class="lr-star${i <= current ? " active" : ""}" data-star="${i}" onclick="setStarRating(${i})" onmouseenter="previewStars(${i})" onmouseleave="resetStarPreview()">★</i>`;
   }
   return `<div class="star-rating" id="starRatingWidget">${stars}</div>`;
 }
 function renderStarPreview(n) {
   document.querySelectorAll("#starRatingWidget i").forEach((el) => el.classList.toggle("active", Number(el.dataset.star) <= n));
+  const lb = document.getElementById("lrLabel"); if (lb) lb.textContent = ["", "Poor", "Fair", "Good", "Very good", "Excellent"][n] || "";
+}
+function lrChip(btn) {
+  const ta = document.getElementById("reviewComment"); if (!ta) return;
+  const t = btn.textContent.trim(); const on = btn.classList.toggle("on");
+  const parts = ta.value.split(/\.\s*/).map((x) => x.trim()).filter(Boolean).filter((x) => x !== t);
+  if (on) parts.push(t);
+  ta.value = parts.length ? parts.join(". ") + "." : "";
 }
 function setStarRating(n) { byId("reviewRating").value = n; renderStarPreview(n); playSound("click"); }
 function previewStars(n) { renderStarPreview(n); }
@@ -519,7 +527,9 @@ async function renderLeaveReview(orderId) {
   const { data: existingReview } = await sb.from("reviews").select("id").eq("order_id", order.id).eq("buyer_id", session.user.id).maybeSingle();
   if (existingReview) return `<div class="card" style="max-width:620px;margin:1rem auto;text-align:center;"><h2 style="margin-top:0;">Review already submitted</h2><p class="muted">You've already reviewed this order.</p><button type="button" class="btn btn-sm btn-outline" onclick="navigate('orderDetail',{orderId:'${order.id}'},false)"><i class="fa-solid fa-arrow-left"></i> Back to order</button></div>`;
   const vendorName = esc(order.vendor?.business_name || "this vendor");
-  return `<div class="card leave-review-page" style="max-width:620px;margin:1rem auto;"><div class="banner banner-success" style="margin-bottom:.85rem;text-align:center;"><strong><i class="fa-solid fa-circle-check"></i> Payment verified. Order completed.</strong></div><div style="text-align:center;"><h2 style="margin:0;">Leave a review</h2><p class="muted" style="margin:.35rem 0 1rem;">How was your experience with ${vendorName}?</p></div><div id="reviewError" class="error-text hidden"></div>${starRatingWidgetHtml(5)}<input type="hidden" id="reviewRating" value="5" /><textarea id="reviewComment" rows="4" placeholder="Tell us about your experience with the order and vendor…"></textarea><div class="leave-review-actions" style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem;"><button type="button" class="btn btn-sm btn-outline" onclick="navigate('orderDetail',{orderId:'${order.id}'},false)"><i class="fa-solid fa-arrow-left"></i> Back to order</button><button type="button" class="btn btn-sm" onclick="submitReview('${order.id}','${order.vendor?.id || order.vendor_id}')"><i class="fa-solid fa-paper-plane"></i> Submit review</button></div></div>`;
+  const vInit = esc((order.vendor?.business_name || "V").trim().charAt(0).toUpperCase());
+  const chips = ["Fast delivery", "Good quality", "Friendly vendor", "As described"].map((c) => `<button type="button" class="lr-chip" onclick="lrChip(this)">${c}</button>`).join("");
+  return `<div class="leave-review-page lr-page"><div class="lr-ok"><i class="fa-solid fa-circle-check"></i> Payment verified, order completed</div><div class="lr-head"><span class="lr-av">${vInit}</span><h2>How was it?</h2><p>Rate your order from ${vendorName}</p></div><div id="reviewError" class="error-text hidden"></div><div class="lr-stars">${starRatingWidgetHtml(5)}<b id="lrLabel">Excellent</b></div><input type="hidden" id="reviewRating" value="5" /><div class="lr-chips">${chips}</div><textarea id="reviewComment" rows="4" placeholder="Tell others what it was like (optional)"></textarea><div class="leave-review-actions lr-actions"><button type="button" class="lr-go" onclick="submitReview('${order.id}','${order.vendor?.id || order.vendor_id}')"><i class="fa-solid fa-paper-plane"></i> Submit review</button><button type="button" class="lr-back" onclick="navigate('orderDetail',{orderId:'${order.id}'},false)">Back to order</button></div></div>`;
 }
 
 // Once a buyer has reviewed an order, nothing on the order page should ask for a review again, even from a cached copy.

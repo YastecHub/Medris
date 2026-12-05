@@ -11237,3 +11237,30 @@ html:root:root:root:root:root:root body[data-view="settings"] #app .settings-pag
 html:root:root:root:root:root:root:root body[data-view="settings"] #app,html:root:root:root:root:root:root:root body[data-view="settings"] #app.container{padding-top:0!important;margin-top:0!important}
 html:root:root:root:root:root:root:root body[data-view="settings"] main,html:root:root:root:root:root:root:root body[data-view="settings"] .main-content{padding-top:0!important;margin-top:0!important}
 html:root:root:root:root:root:root:root:root body[data-view="settings"] #app .settings-page-header{margin-top:-2.4rem!important}
+/* ---- leave a review: flat, modern ---- */
+html:root:root:root body #app#app .lr-page{max-width:30rem;margin:0 auto;padding:1.2rem 1.1rem 2rem;background:transparent!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;text-align:center}
+html:root:root:root body #app#app .lr-ok{display:inline-flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:700;color:#12a35f;background:color-mix(in srgb,#12a35f 12%,transparent);padding:.4rem .85rem;border-radius:999px}
+html:root:root:root body #app#app .lr-head{margin-top:1.4rem}
+html:root:root:root body #app#app .lr-av{display:grid;place-items:center;width:4.2rem;height:4.2rem;margin:0 auto .8rem;border-radius:50%;background:#12a35f;color:#fff;font-size:1.6rem;font-weight:800}
+html:root:root:root body #app#app .lr-head h2{margin:0;font-size:1.7rem;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+html:root:root:root body #app#app .lr-head p{margin:.35rem 0 0;font-size:.95rem;color:var(--text-muted,#6b7280)}
+html:root:root:root body #app#app .lr-stars{margin:1.4rem 0 .4rem;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+html:root:root:root body #app#app .lr-stars .star-rating{display:flex;gap:.45rem;justify-content:center}
+html:root:root:root body #app#app .lr-stars .star-rating i{font-size:2.3rem;color:color-mix(in srgb,var(--text) 18%,transparent);transition:transform .15s,color .15s;cursor:pointer}
+html:root:root:root body #app#app .lr-stars .star-rating i.active{color:#f5b301}
+html:root:root:root body #app#app .lr-stars .star-rating i:active{transform:scale(1.18)}
+html:root:root:root body #app#app .lr-stars b{font-size:.95rem;font-weight:800;color:var(--text)}
+html:root:root:root body #app#app .lr-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:1rem 0 .9rem}
+html:root:root:root body #app#app .lr-chip{border:1px solid var(--border,rgba(128,128,128,.3));background:transparent;color:var(--text);padding:.5rem .9rem;border-radius:999px;font-size:.86rem;font-weight:600}
+html:root:root:root body #app#app .lr-chip.on{background:#12a35f;border-color:#12a35f;color:#fff}
+html:root:root:root body #app#app .lr-page textarea{width:100%;min-height:7rem;border-radius:18px;border:1px solid var(--border,rgba(128,128,128,.3));background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);padding:.9rem 1rem;font:inherit;font-size:.95rem;resize:none;outline:0}
+html:root:root:root body #app#app .lr-page textarea:focus{border-color:#12a35f}
+html:root:root:root body #app#app .lr-actions{width:100%;display:flex;flex-direction:column;gap:.4rem;margin-top:1.1rem}
+html:root:root:root body #app#app .lr-go{width:100%;min-height:3.3rem;border:0;border-radius:999px;background:#12a35f;color:#fff;font-size:1.02rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
+html:root:root:root body #app#app .lr-back{background:none;border:0;color:var(--text-muted,#6b7280);font-size:.92rem;font-weight:600;padding:.7rem}
+/* the area the phone shows while the keyboard opens must never be green */
+html:root:root{background:var(--bg,#000)!important}
+body{background:var(--bg,#000)}
+html:root:root:root:root body #app#app .lr-page .lr-back{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:0;width:auto;align-self:center}
+html:root:root:root body #app#app .lr-stars .star-rating i.lr-star{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-style:normal;font-weight:400;line-height:1}
+html:root:root:root:root body #app#app .lr-page .lr-back{color:var(--text-muted,#6b7280)!important;-webkit-text-fill-color:var(--text-muted,#6b7280)!important}
