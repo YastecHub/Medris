@@ -51,7 +51,7 @@ const LV_GRADIENTS = [
   { h: 285, c: ["#6d28d9", "#a855f7", "#f472b6"] },   // grape to pink
   { h: 222, c: ["#1e3a8a", "#3b82f6", "#a78bfa"] },   // royal blue
   { h: 350, c: ["#9f1239", "#f43f5e", "#fb923c"] },   // rose
-  { h: 180, c: ["#0f766e", "#14b8a6", "#38bdf8"] },   // teal to sky
+  { h: 180, c: ["#6d4de0", "#8b6bff", "#38bdf8"] },   // teal to sky
   { h: 45, c: ["#b45309", "#f59e0b", "#fde047"] },    // gold
 ];
 function lvGradientFor(key, hue) {

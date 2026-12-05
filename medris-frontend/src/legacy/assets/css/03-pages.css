@@ -433,7 +433,7 @@ body.chat-full-page{height:100dvh !important;overflow:hidden !important;}
 
 /* Homepage quick actions: distinct, app-like accent colors while keeping the
    flyer-inspired circular/icon-first treatment. */
-#app .levro-quick-action:nth-child(1){--quick-accent:#14b8a6 !important;}
+#app .levro-quick-action:nth-child(1){--quick-accent:#8b6bff !important;}
 #app .levro-quick-action:nth-child(2){--quick-accent:#f59e0b !important;}
 #app .levro-quick-action:nth-child(3){--quick-accent:#6366f1 !important;}
 #app .levro-quick-action:nth-child(4){--quick-accent:#3fb97f !important;}

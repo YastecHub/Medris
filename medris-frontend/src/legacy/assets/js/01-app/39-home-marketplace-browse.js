@@ -552,20 +552,20 @@ function homeQuickActionsHtml() {
 // neutral shapes icon, so a brand-new vendor-created category never breaks.
 const LEVRO_SECTOR_ICON_HINTS = [
   [/scarf|scarves|headwrap|ribbon/, "fa-ribbon", "#f43f5e"], [/women|dress|gown|lady|ladies/, "fa-person-dress", "#ec4899"], [/(^|\W)men|suit|male/, "fa-user-tie", "#2563eb"],
-  [/jewel|ring|necklace|earring|watch|gem/, "fa-gem", "#06b6d4"], [/fragrance|perfume|scent|cologne/, "fa-spray-can-sparkles", "#d946ef"],
+  [/jewel|ring|necklace|earring|watch|gem/, "fa-gem", "#8b6bff"], [/fragrance|perfume|scent|cologne/, "fa-spray-can-sparkles", "#d946ef"],
   [/shawarma|burger|meal|pizza|fast ?food/, "fa-burger", "#f97316"], [/yogurt|yoghurt|dairy|milk|ice ?cream/, "fa-ice-cream", "#fb7185"],
   [/shoe|sneaker|footwear|sandal/, "fa-shoe-prints", "#a855f7"], [/bag|handbag|purse/, "fa-bag-shopping", "#e11d48"],
   [/food|grocer|restaurant|cater|snack|bak/, "fa-utensils", "#f97316"], [/drink|beverage|juice|water|wine/, "fa-mug-hot", "#b45309"],
   [/fashion|cloth|wear|tailor|fabric/, "fa-shirt", "#ec4899"], [/beauty|cosmetic|skin|hair|spa|wellness|makeup/, "fa-wand-magic-sparkles", "#d946ef"],
   [/iphone|phone|mobile|tablet|telecom/, "fa-mobile-screen-button", "#3b82f6"], [/electronic|gadget|tv|audio|generator|power|lamp/, "fa-microchip", "#6366f1"],
   [/comput|laptop|tech|software/, "fa-laptop", "#0ea5e9"], [/health|pharm|medic|glucometer|pressure/, "fa-kit-medical", "#ef4444"],
-  [/home|furniture|decor|living|kitchen|appliance|bottle/, "fa-couch", "#a16207"], [/auto|car|vehicle/, "fa-car", "#0d9488"],
+  [/home|furniture|decor|living|kitchen|appliance|bottle/, "fa-couch", "#a16207"], [/auto|car|vehicle/, "fa-car", "#8b6bff"],
   [/book|stationery|education|school/, "fa-book", "#7c3aed"], [/sport|fitness|gym/, "fa-dumbbell", "#16a34a"],
   [/art|craft|handmade|tattoo/, "fa-palette", "#f59e0b"], [/baby|kid|toy/, "fa-baby", "#f472b6"],
-  [/service|repair|clean|laundry/, "fa-screwdriver-wrench", "#0891b2"], [/event|entertain|music|media|photo/, "fa-camera", "#8b5cf6"],
+  [/service|repair|clean|laundry/, "fa-screwdriver-wrench", "#8b6bff"], [/event|entertain|music|media|photo/, "fa-camera", "#8b5cf6"],
   [/agri|farm|pet/, "fa-seedling", "#65a30d"], [/build|construct|hardware|tool|industrial/, "fa-helmet-safety", "#ea580c"], [/gift/, "fa-gift", "#e11d48"],
 ];
-const LEVRO_SECTOR_FALLBACK_COLORS = ["#2563eb", "#16a34a", "#e11d48", "#f59e0b", "#7c3aed", "#0d9488", "#db2777", "#0891b2"];
+const LEVRO_SECTOR_FALLBACK_COLORS = ["#2563eb", "#16a34a", "#e11d48", "#f59e0b", "#7c3aed", "#8b6bff", "#db2777", "#8b6bff"];
 function levroSectorHint(sector) {
   const name = String(sector?.name || "").toLowerCase();
   return LEVRO_SECTOR_ICON_HINTS.find(([re]) => re.test(name)) || null;

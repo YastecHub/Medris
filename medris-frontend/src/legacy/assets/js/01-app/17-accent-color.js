@@ -3,7 +3,7 @@
 // The default is Levromart green; every other option is a clearly
 // distinguishable shade rather than a near-duplicate.
 const ACCENT_PALETTE = [
-  { name: "Teal", group: "Greens", base: "#0f766e", light: "#0f766e" },
+  { name: "Teal", group: "Greens", base: "#6d4de0", light: "#6d4de0" },
   { name: "Mint", group: "Greens", base: "#3fb97f", light: "#3fb97f" },
   { name: "Emerald", group: "Greens", base: "#047857", light: "#047857" },
   { name: "Forest", group: "Greens", base: "#166534", light: "#166534" },
