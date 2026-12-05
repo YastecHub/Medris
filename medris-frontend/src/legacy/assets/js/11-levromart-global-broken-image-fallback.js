@@ -772,7 +772,7 @@ function hideLeviFromPanel() {
     return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   };
   const TIERS = [[0, "Starter", "fa-seedling"], [250, "Rising", "fa-arrow-trend-up"], [1000, "Pro", "fa-bolt"], [2500, "Elite", "fa-gem"], [6000, "Legend", "fa-award"]];
-  const CAT = { sales: ["Sales", "#16a34a"], reputation: ["Reputation", "#e9a912"], referrals: ["Referrals", "#6d5ce8"], growth: ["Growth", "#2563eb"], shop: ["Your shop", "#22c55e"] };
+  const CAT = { sales: ["Sales", "#16a34a"], reputation: ["Reputation", "#e9a912"], referrals: ["Referrals", "#6d5ce8"], growth: ["Growth", "#2563eb"], shop: ["Your shop", "#0f9d6a"] };
   const SOCIALS = [["instagram", "Instagram", "/social-instagram.jpg", "https://instagram.com/levromart"], ["tiktok", "TikTok", "/social-tiktok.jpg", "https://tiktok.com/@levromart"], ["linkedin", "LinkedIn", "/social-linkedin.png", "https://linkedin.com/company/levromart"]];
   const LB = (window.__lb = { tab: "ranking", period: "week", filter: "all", boards: {}, summary: null, rules: null, winners: null, spot: null, activity: [], activityDone: false, chartMode: "daily", bdMode: "week", channel: null, tick: null, poll: null, prev: null, token: 0 });
 

@@ -1415,7 +1415,7 @@
   function esc2(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function hueOf(id) { var h = 2166136261; String(id).split("").forEach(function (ch) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }); return (h >>> 0) % 360; }
   // hand-picked pairs (no greens, no blues): the banners cycle through these, each one a step apart, and fade between them
-  var PAL = [["#8438e8", "#6a22c9"], ["#22c55e", "#be185d"], ["#e11d48", "#f97316"], ["#c2410c", "#9d174d"], ["#22c55e", "#22c55e"], ["#be123c", "#22c55e"], ["#f59e0b", "#ea580c"]];
+  var PAL = [["#8438e8", "#6a22c9"], ["#0f9d6a", "#be185d"], ["#e11d48", "#f97316"], ["#c2410c", "#9d174d"], ["#0f9d6a", "#0f9d6a"], ["#be123c", "#0f9d6a"], ["#f59e0b", "#ea580c"]];
   var palStep = 0, logoPal = null;
   function pickPal(offset) { var list = logoPal ? [logoPal].concat(PAL) : PAL; return list[(palStep + offset) % list.length]; }
   function palette(offset) { var c = pickPal(offset); return "--wv-a:" + c[0] + ";--wv-b:" + c[1] + ";--wv-ink:" + c[0]; }
@@ -1697,7 +1697,7 @@
 /* ===== Home strips: the "Shop from your campus / Follow us / ..." banners fade through nicer colours and their icons wiggle now and then ===== */
 (function () {
   "use strict";
-  var P = [["#22c55e", "#be185d"], ["#1d4ed8", "#22c55e"], ["#e11d48", "#f97316"], ["#0e7490", "#1e3a8a"], ["#c2410c", "#9d174d"], ["#4338ca", "#0ea5e9"], ["#be123c", "#22c55e"]];
+  var P = [["#0f9d6a", "#be185d"], ["#1d4ed8", "#0f9d6a"], ["#e11d48", "#f97316"], ["#0e7490", "#1e3a8a"], ["#c2410c", "#9d174d"], ["#4338ca", "#0ea5e9"], ["#be123c", "#0f9d6a"]];
   var step = 0;
   function paint() {
     document.querySelectorAll(".lv-b3-slide").forEach(function (sl, i) {
@@ -1715,8 +1715,8 @@
 (function () {
   "use strict";
   var SETS = [
-    { re: /^Nothing saved yet/i, acts: [["fa-bag-shopping", "Browse products", "home"], ["fa-store", "Find vendors", "vendors"]], steps: [["fa-heart", "Save it", "Tap the heart on anything you like", "#e11d48"], ["fa-bell", "Stay tuned", "Come back when you are ready", "#22c55e"], ["fa-bag-shopping", "Buy it", "Order straight from your saved list", "#0e7490"]] },
-    { re: /not following/i, acts: [["fa-store", "Find vendors", "vendors"], ["fa-trophy", "See who is winning", "leaderboard"]], steps: [["fa-store", "Pick a vendor", "Open a storefront you like", "#22c55e"], ["fa-user-plus", "Follow", "One tap on the follow button", "#e11d48"], ["fa-bell", "Get updates", "New drops and deals reach you first", "#0e7490"]] }
+    { re: /^Nothing saved yet/i, acts: [["fa-bag-shopping", "Browse products", "home"], ["fa-store", "Find vendors", "vendors"]], steps: [["fa-heart", "Save it", "Tap the heart on anything you like", "#e11d48"], ["fa-bell", "Stay tuned", "Come back when you are ready", "#0f9d6a"], ["fa-bag-shopping", "Buy it", "Order straight from your saved list", "#0e7490"]] },
+    { re: /not following/i, acts: [["fa-store", "Find vendors", "vendors"], ["fa-trophy", "See who is winning", "leaderboard"]], steps: [["fa-store", "Pick a vendor", "Open a storefront you like", "#0f9d6a"], ["fa-user-plus", "Follow", "One tap on the follow button", "#e11d48"], ["fa-bell", "Get updates", "New drops and deals reach you first", "#0e7490"]] }
   ];
   function dress() {
     document.querySelectorAll("#app .empty-state:not([data-lv-live])").forEach(function (el) {
@@ -3241,7 +3241,7 @@ window.lvAskCancel = async function (orderId) {
   var PIN = '<svg class="mf-pin" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
   function levi() { return document.getElementById("aiChatFab"); }
   // Levi turns into a pin on the Vendors page and into a magnifying glass (still carrying the Levromart mark) on the Search page
-  var LENS = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true"><defs><linearGradient id="lvLensA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c486"/><stop offset="1" stop-color="#22c55e"/></linearGradient><linearGradient id="lvLensB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#19c486"/></linearGradient></defs><g class="mf-lens-ring"><path d="M13.7 31.9A13.5 13.5 0 0 1 13.7 8.1" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><path d="M26.3 8.1A13.5 13.5 0 0 1 26.3 31.9" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><circle cx="20" cy="20" r="3.6" fill="url(#lvLensB)"/></g><path d="M34.5 34.5 42 42" stroke="url(#lvLensB)" stroke-width="6" stroke-linecap="round"/></svg>';
+  var LENS = '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" aria-hidden="true"><defs><linearGradient id="lvLensA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c486"/><stop offset="1" stop-color="#0f9d6a"/></linearGradient><linearGradient id="lvLensB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f9d6a"/><stop offset="1" stop-color="#19c486"/></linearGradient></defs><g class="mf-lens-ring"><path d="M13.7 31.9A13.5 13.5 0 0 1 13.7 8.1" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><path d="M26.3 8.1A13.5 13.5 0 0 1 26.3 31.9" stroke="url(#lvLensA)" stroke-width="4.6" stroke-linecap="round"/><circle cx="20" cy="20" r="3.6" fill="url(#lvLensB)"/></g><path d="M34.5 34.5 42 42" stroke="url(#lvLensB)" stroke-width="6" stroke-linecap="round"/></svg>';
   function modeNow() { try { var v = typeof currentView !== "undefined" ? currentView : ""; return v === "vendors" ? "vendors" : v === "search" ? "search" : ""; } catch (_) { return ""; } }
   // the 3D magnifier (Search) and the 3D map pin (Vendors), floating on their own: no tile behind them
   function core(mode) { return '<span class="mf-core mf-3dcore"><img class="mf-3d" src="/icons3d/lv/' + (mode === "search" ? "search" : "map-pin") + '.webp" alt="" width="64" height="64" draggable="false" decoding="async"></span>'; }
@@ -5559,7 +5559,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Revenue chart: a small palette button next to its title lets the shop pick the chart's colour (kept on this phone) ===== */
 (function () {
   "use strict";
-  var KEY = "lv-chart-colour", COLS = ["#16a06a", "#2563eb", "#22c55e", "#db2777", "#ea580c", "#22c55e", "#ca8a04", "#475569"];
+  var KEY = "lv-chart-colour", COLS = ["#16a06a", "#2563eb", "#0f9d6a", "#db2777", "#ea580c", "#0f9d6a", "#ca8a04", "#475569"];
   function saved() { try { return localStorage.getItem(KEY) || ""; } catch (_) { return ""; } }
   function paint(wrap, c) { if (c) wrap.style.setProperty("--primary", c); else wrap.style.removeProperty("--primary"); }
   var orig = window.buildRevenueChart;
@@ -7386,7 +7386,7 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
     { id: "midnight", name: "Midnight", a: "#1e293b", b: "#0b1220", ink: "#ffffff", tint: "#e8edf5" },
     { id: "royal", name: "Royal", a: "#6d4aff", b: "#2a1a78", ink: "#ffffff", tint: "#eeeaff" },
     { id: "sunset", name: "Sunset", a: "#ff8a3d", b: "#c2410c", ink: "#ffffff", tint: "#fff0e6" },
-    { id: "rose", name: "Rose", a: "#22c55e", b: "#9d174d", ink: "#ffffff", tint: "#fde8f2" },
+    { id: "rose", name: "Rose", a: "#0f9d6a", b: "#9d174d", ink: "#ffffff", tint: "#fde8f2" },
     { id: "urgent", name: "Urgent", a: "#ef4444", b: "#991b1b", ink: "#ffffff", tint: "#fee9e9", tag: "URGENT" },
     { id: "festive", name: "Merry Christmas", a: "#15803d", m: "#14532d", b: "#b91c1c", ink: "#ffffff", tint: "#eaf6ec", tag: "MERRY CHRISTMAS", deco: "snow" }
   ];
@@ -7639,7 +7639,7 @@ window.lvGoToNewOrder = function (orderId) {
   "use strict";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var CAT = { topup: "Money added", transfer_in: "Received", transfer_out: "Transfers", order_payment: "Order payments", refund_in: "Refunds", refund_out: "Refunds to buyers", earnings_in: "Shop earnings", withdrawal: "Withdrawals", withdrawal_return: "Returned" };
-  var COLORS = ["#10a36d", "#7c4dff", "#2f6bff", "#f59e0b", "#ef4444", "#22c55e", "#22c55e"];
+  var COLORS = ["#10a36d", "#7c4dff", "#2f6bff", "#f59e0b", "#ef4444", "#0f9d6a", "#0f9d6a"];
   function N(k) { return "₦" + (Number(k || 0) / 100).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function E(v) { return typeof esc === "function" ? esc(v) : String(v); }
   // Levi's Analysis mode for the month on screen: what he is told (figures, categories, the month's transactions) and the
@@ -8228,7 +8228,7 @@ window.lvNoImageHtml = function (seed) {
 
 /* ===== The chat's three-dots menu is a bottom drawer with coloured icons (tap outside to close) ===== */
 (function () {
-  var COL = [[/thumbtack|pin/, "#f59e0b"], [/list|folder|plus|bookmark/, "#3b82f6"], [/box-archive|archive|inbox/, "#22c55e"], [/user-slash|ban|block/, "#ef4444"], [/trash/, "#e11d48"], [/user|profile|store|eye/, "#22c55e"], [/flag|exclamation|triangle/, "#f97316"], [/envelope|unread|circle-dot/, "#0ea5e9"]];
+  var COL = [[/thumbtack|pin/, "#f59e0b"], [/list|folder|plus|bookmark/, "#3b82f6"], [/box-archive|archive|inbox/, "#0f9d6a"], [/user-slash|ban|block/, "#ef4444"], [/trash/, "#e11d48"], [/user|profile|store|eye/, "#0f9d6a"], [/flag|exclamation|triangle/, "#f97316"], [/envelope|unread|circle-dot/, "#0ea5e9"]];
   function colorFor(cls) { for (var i = 0; i < COL.length; i++) if (COL[i][0].test(cls)) return COL[i][1]; return "#64748b"; }
   function close() {
     var s = document.getElementById("lvChatSheet"); if (!s) return;
@@ -8342,7 +8342,7 @@ window.lvNoImageHtml = function (seed) {
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(true).then(function () { paintNavBadge(); paintStrip(); }); });
   var nbT = 0;
   new MutationObserver(function () { if (nbT) return; nbT = setTimeout(function () { nbT = 0; paintNavBadge(); }, 150); }).observe(document.body, { childList: true, subtree: true });
-  var NOSTATUS = '<svg class="lvst-noic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="32" cy="32" r="17" fill="currentColor" fill-opacity=".1"/><path d="M26 32h12M32 26v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="14" r="4" fill="#22c55e"/></svg>';
+  var NOSTATUS = '<svg class="lvst-noic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="32" cy="32" r="17" fill="currentColor" fill-opacity=".1"/><path d="M26 32h12M32 26v12" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="14" r="4" fill="#0f9d6a"/></svg>';
   // people only see updates from the shops they follow (and their own shop's)
   function followed(vid) {
     try { var f = typeof window.followedVendorSet === "function" ? window.followedVendorSet() : null; return !!(f && f.has(String(vid))); } catch (_) { return false; }
@@ -9073,7 +9073,7 @@ window.lvNoImageHtml = function (seed) {
 (function () {
   "use strict";
   function E(s) { return typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var TONES = ["#16a34a", "#2563eb", "#22c55e", "#ea580c", "#db2777", "#22c55e", "#ca8a04", "#22c55e"];
+  var TONES = ["#16a34a", "#2563eb", "#0f9d6a", "#ea580c", "#db2777", "#0f9d6a", "#ca8a04", "#0f9d6a"];
   function tone(k) { var h = 0, s = String(k || "?"); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return TONES[h % TONES.length]; }
   var ICONS = [[/fashion|cloth|beauty|hair|jewel|perfume|bag/i, "fa-shirt"], [/food|grocer|snack|drink|bever|bak/i, "fa-utensils"], [/tech|phone|gadget|electr|laptop/i, "fa-laptop"], [/book|stationer|school|educat/i, "fa-book"], [/service|repair|clean|tutor/i, "fa-screwdriver-wrench"], [/home|furnit|kitchen|decor/i, "fa-couch"], [/health|pharm|care/i, "fa-heart-pulse"], [/gift|art|craft/i, "fa-gift"]];
   function iconFor(name) { for (var i = 0; i < ICONS.length; i++) if (ICONS[i][0].test(name || "")) return ICONS[i][1]; return "fa-box"; }
@@ -9790,7 +9790,7 @@ window.lvNoImageHtml = function (seed) {
     var im = card.querySelector(".product-gallery-slide img"); adaptBar(null, im && (im.currentSrc || im.src));
   }
   // banners without a photo take a colour that is different for every shop and changes from day to day
-  var PAL = [["#22c55e", "#2563eb", "#22c55e"], ["#f97316", "#22c55e", "#22c55e"], ["#10b981", "#0ea5e9", "#22c55e"], ["#f59e0b", "#ef4444", "#22c55e"], ["#22c55e", "#22c55e", "#93c5fd"], ["#fdba74", "#fb923c", "#f472b6"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#22c55e", "#84cc16", "#facc15"], ["#22c55e", "#22c55e", "#22c55e"]];
+  var PAL = [["#0f9d6a", "#2563eb", "#0f9d6a"], ["#f97316", "#0f9d6a", "#0f9d6a"], ["#10b981", "#0ea5e9", "#0f9d6a"], ["#f59e0b", "#ef4444", "#0f9d6a"], ["#0f9d6a", "#0f9d6a", "#93c5fd"], ["#fdba74", "#fb923c", "#f472b6"], ["#0ea5e9", "#22d3ee", "#34d399"], ["#0f9d6a", "#84cc16", "#facc15"], ["#0f9d6a", "#0f9d6a", "#0f9d6a"]];
   function palette(cv) {
     try {
       var seed = String((typeof currentViewParams !== "undefined" && currentViewParams && currentViewParams.vendorId) || (session && session.user && session.user.id) || "x") + ":" + Math.floor(Date.now() / 86400000);

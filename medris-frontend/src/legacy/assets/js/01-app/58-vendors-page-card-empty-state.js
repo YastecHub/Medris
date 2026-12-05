@@ -43,15 +43,15 @@ function lvVendorPic(v) {
 
 // Hand-picked gradients for banners (and QR codes): h is the hue each one stands for, so a picture's colour can find its match.
 const LV_GRADIENTS = [
-  { h: 255, c: ["#22c55e", "#22c55e", "#22c55e"] },   // indigo, violet, fuchsia
-  { h: 330, c: ["#be185d", "#22c55e", "#f97316"] },   // pink to orange
+  { h: 255, c: ["#0f9d6a", "#0f9d6a", "#0f9d6a"] },   // indigo, violet, fuchsia
+  { h: 330, c: ["#be185d", "#0f9d6a", "#f97316"] },   // pink to orange
   { h: 200, c: ["#0369a1", "#0ea5e9", "#22d3ee"] },   // ocean
   { h: 160, c: ["#047857", "#10b981", "#5eead4"] },   // emerald and mint
   { h: 25, c: ["#c2410c", "#f97316", "#facc15"] },    // sunset
-  { h: 285, c: ["#22c55e", "#22c55e", "#f472b6"] },   // grape to pink
-  { h: 222, c: ["#1e3a8a", "#3b82f6", "#22c55e"] },   // royal blue
+  { h: 285, c: ["#0f9d6a", "#0f9d6a", "#f472b6"] },   // grape to pink
+  { h: 222, c: ["#1e3a8a", "#3b82f6", "#0f9d6a"] },   // royal blue
   { h: 350, c: ["#9f1239", "#f43f5e", "#fb923c"] },   // rose
-  { h: 180, c: ["#16a34a", "#22c55e", "#38bdf8"] },   // teal to sky
+  { h: 180, c: ["#16a34a", "#0f9d6a", "#38bdf8"] },   // teal to sky
   { h: 45, c: ["#b45309", "#f59e0b", "#fde047"] },    // gold
 ];
 function lvGradientFor(key, hue) {

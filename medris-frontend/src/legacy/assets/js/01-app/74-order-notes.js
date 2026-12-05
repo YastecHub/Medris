@@ -93,8 +93,8 @@ function orderListHtml(orders, isCustomerView, sourcePerspective = null) {
   if (!orders || orders.length === 0) {
     const onlyHistory = isCustomerView && window.__orderHistoryEmpty === false;
     const steps = isCustomerView
-      ? [["fa-magnifying-glass", "Find it", "Browse products and services from campus vendors", "#22c55e"], ["fa-hand-holding-dollar", "Pay safely", "Pay the vendor and report it in the app", "#e11d48"], ["fa-box-open", "Get it", "Confirm when it arrives and rate the vendor", "#0e7490"]]
-      : [["fa-share-nodes", "Share your shop", "Send your storefront link to buyers", "#22c55e"], ["fa-bell", "Get orders", "You are notified the moment someone orders", "#e11d48"], ["fa-sack-dollar", "Get paid", "Confirm payment and hand the order over", "#0e7490"]];
+      ? [["fa-magnifying-glass", "Find it", "Browse products and services from campus vendors", "#0f9d6a"], ["fa-hand-holding-dollar", "Pay safely", "Pay the vendor and report it in the app", "#e11d48"], ["fa-box-open", "Get it", "Confirm when it arrives and rate the vendor", "#0e7490"]]
+      : [["fa-share-nodes", "Share your shop", "Send your storefront link to buyers", "#0f9d6a"], ["fa-bell", "Get orders", "You are notified the moment someone orders", "#e11d48"], ["fa-sack-dollar", "Get paid", "Confirm payment and hand the order over", "#0e7490"]];
     const acts = isCustomerView
       ? `<div class="oe-actions"><button type="button" class="btn" onclick="navigate('home')"><i class="fa-solid fa-bag-shopping"></i> Start shopping</button><button type="button" class="btn btn-outline" onclick="navigate('vendors')"><i class="fa-solid fa-store"></i> Find vendors</button></div>`
       : "";

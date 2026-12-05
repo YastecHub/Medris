@@ -171,7 +171,7 @@ async function renderVendorDashboard() {
     <div class="vh-list">
       ${hubRow('<img class="vh-3d" src="/icons3d/lv/order-reminder.webp" alt="" loading="lazy" decoding="async">', "Order auto-cancel", "How long you have to confirm a new order before it cancels by itself.", "", "lvOpenExpirySheet()")}
       ${window.lvDrOpenPage ? hubRow('<img class="vh-3d" src="/icons3d/lv/map-pin.webp" alt="" loading="lazy" decoding="async">', "Delivery settings", "Free, flat fee or per km, for each campus and each listing.", "", "lvDrOpenPage()") : ""}
-      ${hubRow('<i class="fa-solid fa-people-group vh-3d" style="font-size:1.6rem;display:flex;align-items:center;justify-content:center;color:#22c55e"></i>', "Team", "Let managers or staff handle orders for your shop.", "", "lvOpenTeamPage()")}
+      ${hubRow('<i class="fa-solid fa-people-group vh-3d" style="font-size:1.6rem;display:flex;align-items:center;justify-content:center;color:#0f9d6a"></i>', "Team", "Let managers or staff handle orders for your shop.", "", "lvOpenTeamPage()")}
       ${hubRow('<img class="vh-3d" src="/icons3d/lv/requests.webp" alt="" loading="lazy" decoding="async">', "Requests", "View and respond to customer requests.", "", "navigate('vendorRequests')")}
       ${hubRow('<img class="vh-3d" src="/icons3d/lv/suggestions.webp" alt="" loading="lazy" decoding="async">', "Suggestions", "Tips to grow your business on Levromart.", unreadSuggestionCount > 0 ? `<span class="vh-badge">${unreadSuggestionCount > 9 ? "9+" : unreadSuggestionCount}</span>` : "", "navigate('vendorSuggestionsInbox')")}
       ${hubRow('<img class="vh-3d" src="/icons3d/lv/support.webp" alt="" loading="lazy" decoding="async">', "Support", "Get help or contact our support team.", "", "navigate('supportRequest')")}
@@ -305,7 +305,7 @@ function lvDrawQr(canvas, text, colours, initials, centreImg) {
   return rad / size;   // the picture's radius as a share of the code's width
 }
 // The small map picture at the top of a "find it on the map" share card
-const LV_MAPQR_BANNER = '<svg class="lvqr-mapart" viewBox="0 0 300 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="92" fill="#e7f1ec"/><ellipse cx="248" cy="82" rx="62" ry="24" fill="#cfe7f5"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M0 62 L300 30" stroke-width="9"/><path d="M96 0 L128 92" stroke-width="7"/><path d="M200 0 L176 92" stroke-width="6"/><path d="M0 18 L210 70" stroke-width="5"/></g><path d="M150 14c-11 0-19 8-19 18 0 14 19 34 19 34s19-20 19-34c0-10-8-18-19-18Z" fill="var(--g2,#22c55e)"/><circle cx="150" cy="32" r="7" fill="#fff"/></svg>';
+const LV_MAPQR_BANNER = '<svg class="lvqr-mapart" viewBox="0 0 300 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="92" fill="#e7f1ec"/><ellipse cx="248" cy="82" rx="62" ry="24" fill="#cfe7f5"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M0 62 L300 30" stroke-width="9"/><path d="M96 0 L128 92" stroke-width="7"/><path d="M200 0 L176 92" stroke-width="6"/><path d="M0 18 L210 70" stroke-width="5"/></g><path d="M150 14c-11 0-19 8-19 18 0 14 19 34 19 34s19-20 19-34c0-10-8-18-19-18Z" fill="var(--g2,#0f9d6a)"/><circle cx="150" cy="32" r="7" fill="#fff"/></svg>';
 async function lvOpenProfileShare(kind, targetId) {
   document.getElementById("lvqrSheet")?.remove();
   const isProduct = kind === "product" && targetId;

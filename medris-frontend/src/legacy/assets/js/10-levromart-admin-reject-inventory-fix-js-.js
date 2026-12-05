@@ -270,7 +270,7 @@
 #app .storefront-profile .follow-mode-row:active{background:color-mix(in srgb,var(--text) 5%,transparent)!important;}
 #app .storefront-profile .follow-mode-icon{width:42px!important;height:42px!important;border-radius:13px!important;display:grid!important;place-items:center!important;font-size:1rem!important;}
 #app .storefront-profile .follow-mode-icon-all{background:color-mix(in srgb,#3b82f6 12%,var(--card))!important;color:#3b82f6!important;}
-#app .storefront-profile .follow-mode-icon-relevant{background:color-mix(in srgb,#22c55e 12%,var(--card))!important;color:#22c55e!important;}
+#app .storefront-profile .follow-mode-icon-relevant{background:color-mix(in srgb,#0f9d6a 12%,var(--card))!important;color:#0f9d6a!important;}
 #app .storefront-profile .follow-mode-icon-off{background:color-mix(in srgb,var(--text) 8%,var(--card))!important;color:var(--text-muted)!important;}
 #app .storefront-profile .follow-mode-copy{min-width:0!important;display:flex!important;flex-direction:column!important;gap:.15rem!important;}
 #app .storefront-profile .follow-mode-copy b{font-size:.86rem!important;line-height:1.25!important;}
