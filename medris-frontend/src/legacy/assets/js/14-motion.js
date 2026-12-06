@@ -3168,7 +3168,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Wallet colours: a small palette button next to the "Wallet" label; the choice is remembered on this phone ===== */
 (function () {
   "use strict";
-  var THEMES = ["", "green", "ocean", "sunset", "rose", "midnight"];
+  var THEMES = ["", "green", "violet", "ocean", "sunset", "rose", "midnight"];
   var KEY = "lv-wallet-theme";
   function read() {
     try { var v = localStorage.getItem(KEY); if (v !== null) return v; } catch (_) {}
@@ -3184,7 +3184,7 @@ window.lvAskCancel = async function (orderId) {
   document.addEventListener("visibilitychange", function () { if (!document.hidden) apply(read()); });
   window.addEventListener("pageshow", function () { apply(read()); });
   // the colour choice lives in the wallet's help sheet (the "?" beside the wallet's name)
-  var NAMES = { "": "Levi green", green: "Forest green", violet: "Violet", ocean: "Ocean", sunset: "Sunset", rose: "Rose", midnight: "Midnight" };
+  var NAMES = { "": "Levi green", green: "Forest green", violet: "Purple", ocean: "Ocean", sunset: "Sunset", rose: "Rose", midnight: "Midnight" };
   window.lvWalletColoursHtml = function () {
     var cur = document.documentElement.getAttribute("data-lvw-theme") || "";
     return '<div class="lvw-colours"><div class="lvw-colours-h">Wallet colour</div><div class="lvw-swatches" role="radiogroup" aria-label="Wallet colour">' +
@@ -9324,11 +9324,12 @@ window.lvNoImageHtml = function (seed) {
     });
   }
   // under the search bar on the notifications page: ready-made filters by time and by kind (like the filters in an e-mail app)
+  var nfHold = false;   // iPhone does not give a tapped button the focus, so the search box lost it and the row vanished: a touch on the row now keeps it open
   function nfChips() {
     var inp = document.getElementById("lvVdSearch"), box = document.getElementById("lvNfChips");
-    if (!onNotifs() || !inp) { if (box) box.remove(); nfTime = nfKind = ""; return; }
+    if (!onNotifs() || !inp) { if (box) box.remove(); nfTime = nfKind = ""; nfHold = false; return; }
     var inBox = box && box.contains(document.activeElement);
-    var show = document.activeElement === inp || inp.value || inBox || (box && box.querySelector(".lv-nf-dd.open"));
+    var show = document.activeElement === inp || inp.value || inBox || nfHold || (box && box.querySelector(".lv-nf-dd.open"));
     if (!show) { if (box) box.remove(); if (nfTime || nfKind) { nfTime = nfKind = ""; filterNotifs(); } return; }
     if (box) return;
     box = document.createElement("div"); box.id = "lvNfChips"; box.className = "lv-nf-chips";
@@ -9341,6 +9342,8 @@ window.lvNoImageHtml = function (seed) {
     box.innerHTML = dd("t", "When", NF_TIME, nfTime) + dd("k", "Kind", NF_KIND, nfKind);
     var closeMenus = function (except) { box.querySelectorAll(".lv-nf-dd").forEach(function (d) { if (d === except) return; d.classList.remove("open"); d.querySelector(".lv-nf-menu").hidden = true; d.querySelector(".lv-nf-btn").setAttribute("aria-expanded", "false"); }); };
     box.addEventListener("mousedown", function (e) { e.preventDefault(); });   // keep the search box focused while choosing
+    box.addEventListener("pointerdown", function () { nfHold = true; }, true);
+    box.addEventListener("touchstart", function () { nfHold = true; }, { capture: true, passive: true });
     box.addEventListener("click", function (e) {
       var d = e.target.closest(".lv-nf-dd"); if (!d) return;
       var opt = e.target.closest(".lv-nf-menu [data-v]");
@@ -9356,7 +9359,7 @@ window.lvNoImageHtml = function (seed) {
         d.classList.toggle("open", open); d.querySelector(".lv-nf-menu").hidden = !open; d.querySelector(".lv-nf-btn").setAttribute("aria-expanded", open ? "true" : "false");
       }
     });
-    document.addEventListener("pointerdown", function (e) { if (box.isConnected && !e.target.closest("#lvNfChips")) closeMenus(); }, true);
+    document.addEventListener("pointerdown", function (e) { if (box.isConnected && !e.target.closest("#lvNfChips")) { closeMenus(); if (e.target.id !== "lvVdSearch") { nfHold = false; setTimeout(nfChips, 300); } } }, true);
     var host = document.querySelector("#app .notifications-page-shell") || document.getElementById("app");
     if (host) host.insertBefore(box, host.firstChild);
   }
@@ -9857,6 +9860,36 @@ window.lvNoImageHtml = function (seed) {
       cv.style.setProperty("--sfc1", c[0]); cv.style.setProperty("--sfc2", c[1]); cv.style.setProperty("--sfc3", c[2]);
     } catch (_) {}
   }
+  // Android draws the page below the clock bar, so the banner cannot go under it like on iPhone; instead the bar itself takes the banner's top colour
+  var barLast = "", barImg = {};
+  function mixHex(x, y) { function p(h) { h = String(h || "").trim().replace("#", ""); if (h.length === 3) h = h.replace(/(.)/g, "$1$1"); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) || 0; }); } var a = p(x), b = p(y); return "#" + a.map(function (v, i) { return ("0" + Math.round((v + b[i]) / 2).toString(16)).slice(-2); }).join(""); }
+  function setBar(col) {
+    if (col === barLast) return; barLast = col;
+    if (!col) { try { var t = document.documentElement.getAttribute("data-theme") || "light"; syncSystemBarColorForTheme(t); } catch (_) {} return; }
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute("content", col); });
+  }
+  function barFor(cv, wallet) {
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent || "")) return;
+    var col = "";
+    if (cv) {
+      var img = cv.querySelector("img[src]");
+      if (img && img.src) {
+        if (barImg[img.src] === undefined) {
+          barImg[img.src] = "";
+          var im = new Image(); im.crossOrigin = "anonymous";
+          im.onload = function () { try { var cn = document.createElement("canvas"); cn.width = 8; cn.height = 2; var cx = cn.getContext("2d"); cx.drawImage(im, 0, 0, im.naturalWidth, Math.max(1, im.naturalHeight * 0.12), 0, 0, 8, 2); var d = cx.getImageData(0, 0, 8, 2).data, r = 0, g = 0, bl = 0, n = d.length / 4; for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; bl += d[i + 2]; } barImg[im.src] = "#" + [r, g, bl].map(function (v) { return ("0" + Math.round(v / n).toString(16)).slice(-2); }).join(""); sched(); } catch (_) {} };
+          im.src = img.src;
+        }
+        col = barImg[img.src];
+      } else {
+        var c1 = cv.style.getPropertyValue("--sfc1"), c2 = cv.style.getPropertyValue("--sfc2");
+        if (c1) col = c2 ? mixHex(c1, c2) : c1;
+      }
+    } else if (wallet) {
+      col = getComputedStyle(document.documentElement).getPropertyValue("--lvw-a").trim();
+    }
+    setBar(col || "");
+  }
   function pin() {
     // the wallet is not shown on the My account page any more (it lives on Orders and its own page)
     if (document.querySelector("#app .lv-profile-hero, #app .vendor-profile-header-card")) document.querySelectorAll("#app [data-lv-wallet], #app [data-lv-rwallet], #app .lvw-card").forEach(function (n) { n.remove(); });
@@ -9869,6 +9902,7 @@ window.lvNoImageHtml = function (seed) {
     b.classList.toggle("lv-pd-top", !!pd);
     if (pd) pdHeaderButtons(pd); else if (!lb) sfHeaderButtons(cv);
     b.classList.toggle("lv-wallet-top", !!c || !!cv || !!pd || !!lb);
+    try { barFor(cv, c); } catch (_) {}
     // a wallet card stays hidden until the page has decided whether it is the one at the top, so the boxed look is never seen
     document.querySelectorAll(".lvw-card.lvw3:not(.lvw-pinned)").forEach(function (x) { if (x === c) x.classList.add("lvw-pinned"); else if (!x.__lvW) { x.__lvW = 1; setTimeout(function () { x.classList.add("lvw-pinned"); }, 700); } });
     document.querySelectorAll(".lvw-card.lvw3.lvw-top").forEach(function (x) { if (x !== c) { x.classList.remove("lvw-top"); x.style.marginTop = ""; } });

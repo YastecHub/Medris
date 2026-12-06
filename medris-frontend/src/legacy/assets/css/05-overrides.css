@@ -11309,3 +11309,17 @@ html:root:root:root body #app#app .pg-ad-btn em i{color:#fff!important;font-size
 html:root:root:root body #app#app .pg-ad-btn:active{transform:scale(.97);background:#fff!important}
 /* Popular-shop cards no longer carry a "Popular shop" tag */
 html:root:root:root body #app#app .pg-ad-tag{display:none!important}
+
+/* ===== Round-up: history amounts follow the theme, Purple wallet is purple again, shop tabs all Levi green, order steps ===== */
+/* transaction history: the amounts are plain text colour (white in dark, dark in light); only a failed one stays red */
+html:root:root:root body #app#app .lwa-amt.in,html:root:root:root body #app#app .lwa-amt.out,html:root:root:root body #app#app .lwa-amt.wait,html:root:root:root body #app#app .lwa-amt.back,html:root:root:root body #app#app .ltx-amt.in,html:root:root:root body #app#app .ltx-amt.out{color:var(--text,#111)!important;-webkit-text-fill-color:var(--text,#111)!important}
+html:root:root:root body #app#app .lwa-amt.fail{color:#b91c1c!important;-webkit-text-fill-color:#b91c1c!important}
+/* wallet: Purple is a real purple again, Levi green and Forest green stay their own greens */
+html[data-lvw-theme="violet"]{--lvw-a:#4c1d95;--lvw-b:#7c3aed;--lvw-c:#a78bfa;--lvw-g:#8b5cf6}
+html[data-lvw-theme="violet"] body .lvw-card{background:radial-gradient(120% 120% at 100% 0%,rgba(255,255,255,.18),transparent 55%),linear-gradient(135deg,#4c1d95,#7c3aed 55%,#a78bfa)!important}
+.lvw-sw-violet .lvw-sw-dot{background:linear-gradient(135deg,#4c1d95,#a78bfa)!important}
+/* shop page tabs: the same Levi green under every tab */
+html:root:root:root:root body #app .storefront-catalog-tabs #storefrontProductsTab,html:root:root:root:root body #app .storefront-catalog-tabs #storefrontServicesTab,html:root:root:root:root body #app .storefront-catalog-tabs #storefrontPackagesTab{--tab-color:#12a35f}
+/* order progress: finished steps are Levi green, only the step the order is on takes the status colour */
+html:root:root:root body #app .od-page .od-tracker .od-step.is-done .od-step-dot{background:#12a35f!important}
+html:root:root:root body #app .od-page .od-tracker .od-step.is-done::before{border-top-color:#12a35f!important}
