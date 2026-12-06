@@ -10161,14 +10161,29 @@ window.lvNoImageHtml = function (seed) {
     if (n) names[id] = String(n);
     return n ? names[id] : undefined;
   }
+  var secIds = {};
+  function sectorOf(id) {
+    var sid = secIds[id];
+    if (sid === undefined) { var m = window.__searchResultProducts, p = m && m.get ? m.get(String(id)) : null; sid = p && p.category && p.category.sector_id; }
+    if (!sid) return "";
+    try { var l = (typeof sectors !== "undefined" ? sectors : window.sectors) || []; for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(sid)) return String(l[i].name || ""); } catch (_) {}
+    return "";
+  }
   function loose(sec) { return [].slice.call(sec.querySelectorAll(":scope > .search-result-row[data-product-id]:not([data-lvcat])")); }
   function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function group(sec, rows) {
     var MORE = "More for you", order = [], by = {};
     var firstBatch = !sec.querySelector(":scope > .lv-scat-h");
+    var catN = {}, secN = {};
+    if (firstBatch) rows.forEach(function (r) { var id = r.getAttribute("data-product-id"), c = catOf(id), sn = sectorOf(id); if (c) catN[c] = (catN[c] || 0) + 1; if (sn) secN[sn] = (secN[sn] || 0) + 1; });
     rows.forEach(function (r) {
       // later batches carry on under the last heading
-      var c = firstBatch ? (catOf(r.getAttribute("data-product-id")) || MORE) : MORE;
+      var c = MORE;
+      if (firstBatch) {
+        var id = r.getAttribute("data-product-id"), cn = catOf(id), sn = sectorOf(id);
+        // the product's own category when 3 or more share it, else its wider sector when 3 or more share that, else "More for you"
+        c = cn && catN[cn] >= 3 ? cn : (sn && secN[sn] >= 3 ? sn : MORE);
+      }
       if (!by[c]) { by[c] = []; order.push(c); }
       by[c].push(r);
     });
@@ -10251,8 +10266,8 @@ window.lvNoImageHtml = function (seed) {
     var done = function () { busy = false; secs.forEach(function (s) { var r = loose(s); if (r.length) group(s, r); }); };
     if (!need.length || typeof sb === "undefined") return done();
     busy = true; need.forEach(function (id) { asked[id] = 1; });
-    Promise.resolve(sb.from("products").select("id,category:categories(name)").in("id", need.slice(0, 100))).then(function (r) {
-      ((r && r.data) || []).forEach(function (p) { names[p.id] = (p.category && p.category.name) || null; });
+    Promise.resolve(sb.from("products").select("id,category:categories(name,sector_id)").in("id", need.slice(0, 100))).then(function (r) {
+      ((r && r.data) || []).forEach(function (p) { names[p.id] = (p.category && p.category.name) || null; secIds[p.id] = (p.category && p.category.sector_id) || ""; });
     }, function () {}).then(done, done);
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { run(); } catch (_) { busy = false; } }); }).observe(document.body, { childList: true, subtree: true });
