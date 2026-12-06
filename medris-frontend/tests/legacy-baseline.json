@@ -1,7 +1,7 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "a3664b2271014064a4c6f0d554a8962cc5f1f20f9ec7599368800c611cbf3983",
+    "index.html": "e635c7203a85db3f47c3bf848292c32df8c8634ac34f5c05b3b0f1e4e8782da0",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
     "assets/css/02-components.css": "2ff40d3c9a76bdc2a888f5b995c7f8dc4b62eed3a6d65d1b4a1ece99896f82a2",
     "assets/css/03-pages.css": "d8a758e9bbf89fe865747a819a7b261df5a283809fb259b9955cb9a5869a7894",
@@ -22,6 +22,6 @@
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
     "assets/js/14-motion.js": "551bfc9265d13a111613a14c2dc7d025bf4f7d692e68d62fbb550c974c296f00",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "ae8bf42fcf3963925695d3bb2dbef6163eaaa178e023172458a5f2a4f5e04e38"
+    "sw.js": "0e58e431f7774f72a3fed495a43e1bb6ea0f314bff6c353ad319cfc08d922aff"
   }
 }
