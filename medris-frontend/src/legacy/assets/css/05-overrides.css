@@ -11294,3 +11294,16 @@ html body .lvst-v .lvst-who .lvst-song i{font-size:.64rem}
 html body .lvst-v .lvst-mu span{display:none}
 html body .lvst-v .lvst-mu{padding:.5rem .65rem}
 html:root body .lvst-v .lvst-mu{left:auto!important;right:4.1rem!important;top:calc(max(.8rem,env(safe-area-inset-top)) + 1.05rem)!important}
+
+/* ===== Popular-shop carousel: poppy colour per card (Levi green, orange, pink, gold), solid tag, filled pill button ===== */
+html:root:root:root body #app#app .pg-ad-card{--a:#22c06f;--b:#064e2b;border:0;box-shadow:0 12px 26px color-mix(in srgb,var(--a) 38%,transparent),0 0 0 1.5px color-mix(in srgb,var(--a) 70%,transparent)}
+html:root:root:root body #app#app .pg-ad-card:nth-child(4n+2){--a:#ff8a3d;--b:#7c2d06}
+html:root:root:root body #app#app .pg-ad-card:nth-child(4n+3){--a:#ff5c8a;--b:#7f1038}
+html:root:root:root body #app#app .pg-ad-card:nth-child(4n+4){--a:#f5b82e;--b:#6b3f02}
+html:root:root:root body #app#app .pg-ad-card::before{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 22%,transparent) 0,rgba(0,0,0,0) 32%,color-mix(in srgb,var(--b) 55%,transparent) 60%,color-mix(in srgb,var(--b) 94%,#000) 100%)!important}
+html:root:root:root body #app#app .pg-ad-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:.35rem;background:var(--a)!important;color:#fff!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;font-weight:800;font-size:.72rem;letter-spacing:.02em;padding:.3rem .65rem;border-radius:999px;box-shadow:0 4px 12px color-mix(in srgb,var(--a) 55%,transparent);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+html:root:root:root body #app#app .pg-ad-btn{background:#fff!important;color:var(--b)!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:999px;padding:.35rem .35rem .35rem 1.1rem;justify-content:space-between;font-size:1rem;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+html:root:root:root body #app#app .pg-ad-btn span{color:var(--b)!important;-webkit-text-fill-color:var(--b)!important}
+html:root:root:root body #app#app .pg-ad-btn em{font-style:normal;width:2.3rem;height:2.3rem;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center}
+html:root:root:root body #app#app .pg-ad-btn em i{color:#fff!important;font-size:.95rem}
+html:root:root:root body #app#app .pg-ad-btn:active{transform:scale(.97);background:#fff!important}
