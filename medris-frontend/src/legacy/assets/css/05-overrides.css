@@ -11288,3 +11288,9 @@ html[data-lvw-theme="green"] body .lvw-card{background:radial-gradient(120% 120%
 .lvw-sw-green .lvw-sw-dot{background:linear-gradient(135deg,#052e22,#139a6a)!important}
 /* request photo strip: no jump between the empty box and the thumbnails */
 html:root:root:root body #app .rqf .rqf-photos #reqPhotoBox{min-height:5.6rem}
+/* update viewer: the song under the shop name, like WhatsApp */
+html body .lvst-v .lvst-who .lvst-song{display:flex;align-items:center;gap:.3rem;margin-top:1px;max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.74rem;font-weight:600;opacity:.95}
+html body .lvst-v .lvst-who .lvst-song i{font-size:.64rem}
+html body .lvst-v .lvst-mu span{display:none}
+html body .lvst-v .lvst-mu{padding:.5rem .65rem}
+html:root body .lvst-v .lvst-mu{left:auto!important;right:4.1rem!important;top:calc(max(.8rem,env(safe-area-inset-top)) + 1.05rem)!important}
