@@ -1906,7 +1906,7 @@ async function deleteSelectedDiscardedItems(){
   const TITLES = { desc: "Description", category: "Category", price: "Price and type", variants: "Varieties", stock: "Stock", delivery: "Delivery and orders", more: "Likes and comments" };
   const $ = (id) => document.getElementById(id);
   const modal = () => $("productModal");
-  let savedScroll = 0, tick = 0;
+  let savedScroll = 0, tick = 0, openedAt = 0;
   const money = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? "₦" + n.toLocaleString("en-NG", { maximumFractionDigits: 2 }) : ""; };
   function optText(sel, other) {
     if (!sel) return "";
@@ -1984,7 +1984,7 @@ async function deleteSelectedDiscardedItems(){
   HTMLElement.prototype.focus = function () {
     try {
       const m = modal(), sec = m && this.closest && this.closest(".lm-sec[data-lm]");
-      if (sec && m.contains(this) && m.dataset.lmView !== sec.dataset.lm) open(sec.dataset.lm);
+      if (sec && m.contains(this) && m.dataset.lmView !== sec.dataset.lm && Date.now() - openedAt > 1500) open(sec.dataset.lm);
     } catch (_) {}
     return nativeFocus.apply(this, arguments);
   };
@@ -1993,6 +1993,7 @@ async function deleteSelectedDiscardedItems(){
     m.__lm = true;
     const onOpen = () => {
       if (m.classList.contains("hidden")) return;
+      openedAt = Date.now();
       if (m.dataset.lmView !== "main") m.dataset.lmView = "main";
       const g = $("lmMoreGroup"); if (g && !g.hidden) toggleMore();
       savedScroll = 0; refresh();
