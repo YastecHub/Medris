@@ -11476,3 +11476,5 @@ html:root:root:root:root:root body .lv-tx-acts button i{width:auto!important;hei
 html:root:root:root:root:root body .lv-tx-acts button.on i{color:#e11d48!important}
 /* onboarding slide 2: the original 3D shopper is back (the earlier rule hid it) */
 html:root:root:root .lv-onb .lv-slide:nth-child(2) .lv-hero{display:block!important}
+/* welcome slide 1: just the shopper, no floating icon tiles */
+html:root:root:root .lv-onb .lv-fb{display:none!important}
