@@ -11398,3 +11398,40 @@ html:root:root body .lw-sheet .lw-hint{margin:.5rem 0 1rem;font-size:.85rem}
 html:root:root body .lw-sheet .lw-go{height:3.3rem;border-radius:999px!important;background:linear-gradient(135deg,#17b978,#0e8a57)!important;color:#fff!important;font-weight:800;font-size:1rem;border:0!important;box-shadow:0 12px 24px -12px rgba(14,138,87,.8)!important;transition:transform .12s}
 html:root:root body .lw-sheet .lw-go:active{transform:scale(.97)}
 html:root:root body .lw-sheet .lw-person{border-radius:16px;transition:background .12s}
+
+/* ===== Voice call screen: WhatsApp-style (blurred picture backdrop, name on top, avatar with sound waves, controls rising from the bottom) ===== */
+@keyframes lcUp{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes lcFade{from{opacity:0}to{opacity:1}}
+@keyframes lcWave{0%{transform:scale(1);opacity:.45}100%{transform:scale(1.9);opacity:0}}
+@keyframes lcChev{0%{opacity:.15;transform:translateY(6px)}50%{opacity:1}100%{opacity:.15;transform:translateY(-6px)}}
+@keyframes lcRing{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}50%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+html:root:root:root body #levroCallOverlay{position:fixed;inset:0;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;padding:calc(env(safe-area-inset-top,0px) + 1rem) 1.2rem calc(env(safe-area-inset-bottom,0px) + 1.4rem);background:#06231a;color:#fff;text-align:center;overflow:hidden;animation:lcFade .25s ease both}
+html:root:root:root body #levroCallOverlay .lc-bg{position:absolute;inset:-12%;background:center/cover no-repeat linear-gradient(160deg,#0f5a3f,#06231a);filter:blur(38px) saturate(1.3);opacity:.85;transform:scale(1.1)}
+html:root:root:root body #levroCallOverlay .lc-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,20,14,.55) 0%,rgba(3,20,14,.35) 40%,rgba(3,20,14,.85) 100%)}
+html:root:root:root body #levroCallOverlay>*{position:relative;z-index:1}
+html:root:root:root body #levroCallOverlay>.lc-bg,html:root:root:root body #levroCallOverlay>.lc-shade{position:absolute}
+html:root:root:root body #levroCallOverlay .lc-top{display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600;opacity:.8;margin-top:.4rem}
+html:root:root:root body #levroCallOverlay .lc-mid{display:flex;flex-direction:column;align-items:center;gap:.35rem;margin-top:-2rem}
+html:root:root:root body #levroCallOverlay .lc-name{font-size:1.9rem;font-weight:800;letter-spacing:-.01em;max-width:18rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root:root:root body #levroCallOverlay .lc-status{font-size:1.02rem;opacity:.85;min-height:1.4rem;font-variant-numeric:tabular-nums}
+html:root:root:root body #levroCallOverlay .lc-av-wrap{position:relative;display:grid;place-items:center;width:11rem;height:11rem;margin:2.2rem 0 1.6rem}
+html:root:root:root body #levroCallOverlay .lc-avatar{position:relative;z-index:2;width:9.5rem;height:9.5rem;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:3.6rem;font-weight:800;box-shadow:0 14px 40px -10px rgba(0,0,0,.55);animation:none}
+html:root:root:root body #levroCallOverlay .lc-avatar img{width:100%;height:100%;object-fit:cover}
+html:root:root:root body #levroCallOverlay .lc-wave{position:absolute;inset:.75rem;border-radius:50%;border:2px solid rgba(255,255,255,.55);animation:lcWave 2.4s ease-out infinite}
+html:root:root:root body #levroCallOverlay .lc-wave.w2{animation-delay:.8s}html:root:root:root body #levroCallOverlay .lc-wave.w3{animation-delay:1.6s}
+html:root:root:root body #levroCallOverlay.lc-connected .lc-wave{animation-duration:3.6s;opacity:.7}
+html:root:root:root body #levroCallOverlay .lc-hint{font-size:.78rem;opacity:.6;max-width:none}
+html:root:root:root body #levroCallOverlay .lc-bottom{width:100%;display:flex;flex-direction:column;align-items:center;gap:1rem;animation:lcUp .45s cubic-bezier(.2,.9,.3,1) both}
+html:root:root:root body #levroCallOverlay .lc-swipe{display:flex;flex-direction:column;align-items:center;gap:0;font-size:.85rem;font-weight:600;opacity:calc(1 - var(--lc-pull,0))}
+html:root:root:root body #levroCallOverlay .lc-swipe i{font-size:.95rem;line-height:.7;animation:lcChev 1.4s ease-in-out infinite}
+html:root:root:root body #levroCallOverlay .lc-swipe i+i{animation-delay:.2s}
+html:root:root:root body #levroCallOverlay .lc-swipe span{margin-top:.5rem;opacity:.85}
+html:root:root:root body #levroCallOverlay .lc-actions{display:flex;justify-content:center;gap:3.2rem!important;margin:0;width:100%}
+html:root:root:root body #levroCallOverlay.lc-connected .lc-bottom{padding:1rem 1.4rem .7rem;border-radius:32px;background:rgba(10,30,24,.62);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);width:auto;min-width:16rem}
+html:root:root:root body #levroCallOverlay .lc-act{display:flex;flex-direction:column;align-items:center;gap:.45rem}
+html:root:root:root body #levroCallOverlay .lc-cap{font-size:.78rem;font-weight:600;opacity:.8}
+html:root:root:root body #levroCallOverlay .lc-btn{width:4.4rem;height:4.4rem;border-radius:50%;border:0;display:grid;place-items:center;font-size:1.45rem;color:#fff;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .12s,background .15s;touch-action:none}
+html:root:root:root body #levroCallOverlay .lc-btn:active{transform:scale(.92)}
+html:root:root:root body #levroCallOverlay .lc-btn.end,html:root:root:root body #levroCallOverlay .lc-btn.decline{background:#ef4444}
+html:root:root:root body #levroCallOverlay .lc-btn.accept{background:#25d366;animation:lcRing 1.6s ease-in-out infinite}
+html:root:root:root body #levroCallOverlay .lc-btn.on{background:#fff;color:#0f172a}

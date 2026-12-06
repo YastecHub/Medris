@@ -472,12 +472,24 @@ function hideLeviFromPanel() {
     const el=document.createElement("div"); el.id="levroCallOverlay";
     const initial=(String(name||"?").trim()[0]||"?").toUpperCase();
     const face=avatar?`<img src="${esc(avatar)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(initial)}'))">`:esc(initial);
-    el.innerHTML=`<div class="lc-avatar">${face}</div><div class="lc-name">${esc(name||"Levromart call")}</div><div class="lc-status" id="lcStatus">${kind==="incoming"?"Incoming voice call…":"Calling…"}</div>
-      <div class="lc-actions">${kind==="incoming"
-        ? `<button class="lc-btn decline" id="lcDecline" aria-label="Decline"><i class="fa-solid fa-phone-slash"></i></button><button class="lc-btn accept" id="lcAccept" aria-label="Answer"><i class="fa-solid fa-phone"></i></button>`
-        : `<button class="lc-btn" id="lcMute" aria-label="Mute"><i class="fa-solid fa-microphone"></i></button><button class="lc-btn end" id="lcEnd" aria-label="End call"><i class="fa-solid fa-phone-slash"></i></button>`}</div>
-      <div class="lc-hint">Voice call inside Levromart. Your phone number is never shared.</div>`;
+    const act=(id,cls,icon,label,aria)=>`<div class="lc-act"><button class="lc-btn ${cls}" id="${id}" aria-label="${aria||label}"><i class="fa-solid ${icon}"></i></button><span class="lc-cap">${label}</span></div>`;
+    el.innerHTML=`<div class="lc-bg"${avatar?` style="background-image:url('${esc(avatar)}')"`:""}></div><div class="lc-shade"></div>
+      <div class="lc-top"><i class="fa-solid fa-lock"></i> Voice call inside Levromart</div>
+      <div class="lc-mid"><div class="lc-name">${esc(name||"Levromart call")}</div><div class="lc-status" id="lcStatus">${kind==="incoming"?"Incoming voice call…":"Calling…"}</div>
+        <div class="lc-av-wrap"><span class="lc-wave"></span><span class="lc-wave w2"></span><span class="lc-wave w3"></span><div class="lc-avatar">${face}</div></div>
+        <div class="lc-hint">Your phone number is never shared.</div></div>
+      <div class="lc-bottom">${kind==="incoming"?`<div class="lc-swipe" aria-hidden="true"><i class="fa-solid fa-chevron-up"></i><i class="fa-solid fa-chevron-up"></i><span>Swipe up to answer</span></div>`:""}<div class="lc-actions">${kind==="incoming"
+        ? act("lcDecline","decline","fa-phone-slash","Decline")+act("lcAccept","accept","fa-phone","Answer")
+        : act("lcMute","","fa-microphone","Mute")+act("lcEnd","end","fa-phone-slash","End")}</div></div>`;
     document.body.appendChild(el);
+    if(kind==="incoming"){
+      const a=el.querySelector("#lcAccept"); let y0=null,moved=false;
+      if(a){
+        a.addEventListener("touchstart",(e)=>{y0=e.touches[0].clientY;moved=false;a.style.transition="none";},{passive:true});
+        a.addEventListener("touchmove",(e)=>{if(y0==null)return;const dy=Math.min(0,e.touches[0].clientY-y0);if(dy<-6)moved=true;a.style.transform=`translateY(${dy}px)`;el.style.setProperty("--lc-pull",String(Math.min(1,-dy/110)));},{passive:true});
+        a.addEventListener("touchend",(e)=>{if(y0==null)return;const dy=(e.changedTouches[0].clientY-y0);y0=null;a.style.transition="transform .2s";a.style.transform="";el.style.setProperty("--lc-pull","0");if(moved){e.preventDefault();if(dy<-90)a.click();}});
+      }
+    }
     return el;
   }
   function setStatus(t){const e=document.getElementById("lcStatus"); if(e)e.textContent=t;}
@@ -485,7 +497,7 @@ function hideLeviFromPanel() {
     const el=document.getElementById("levroCallOverlay"); if(!el)return;
     el.classList.add("lc-connected");
     const actions=el.querySelector(".lc-actions");
-    actions.innerHTML=`<button class="lc-btn" id="lcMute" aria-label="Mute"><i class="fa-solid fa-microphone"></i></button><button class="lc-btn end" id="lcEnd" aria-label="End call"><i class="fa-solid fa-phone-slash"></i></button>`;
+    actions.innerHTML=`<div class="lc-act"><button class="lc-btn" id="lcMute" aria-label="Mute"><i class="fa-solid fa-microphone"></i></button><span class="lc-cap">Mute</span></div><div class="lc-act"><button class="lc-btn end" id="lcEnd" aria-label="End call"><i class="fa-solid fa-phone-slash"></i></button><span class="lc-cap">End</span></div>`;
     bindActive();
     const t0=Date.now(); clearInterval(tickTimer);
     tickTimer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);setStatus(`Connected · ${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`);},1000);
