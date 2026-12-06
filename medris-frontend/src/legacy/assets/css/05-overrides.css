@@ -11474,3 +11474,16 @@ html:root:root:root:root:root body .lv-tx-acts button{flex:1 1 calc(50% - .3rem)
 html:root:root:root:root:root body .lv-tx-acts button:first-child{flex:1 1 100%!important;background:#12a35f!important;color:#fff!important;font-size:.95rem!important;padding:1rem!important}
 html:root:root:root:root:root body .lv-tx-acts button i{width:auto!important;height:auto!important;background:none!important;font-size:.9rem!important;color:inherit!important}
 html:root:root:root:root:root body .lv-tx-acts button.on i{color:#e11d48!important}
+
+/* onboarding slide 2: origami shop scene (replaces the mock story strip and update card) */
+html:root:root:root .lvo-art{position:relative;display:block!important;width:min(100%,25rem);aspect-ratio:1/.92;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);margin:0!important;padding:0!important}
+html:root:root:root .lvo-art>svg{position:absolute;display:block;overflow:visible}
+html:root:root:root .lvo-shop{left:12%;top:14%;width:76%;filter:drop-shadow(0 18px 18px rgba(11,107,74,.28));animation:lvoFloat 6s ease-in-out infinite}
+html:root:root:root .lvo-heart{right:4%;top:2%;width:21%;animation:lvoPop 3.4s ease-in-out infinite}
+html:root:root:root .lvo-bell{left:0;top:6%;width:26%;animation:lvoFloat 5s ease-in-out -1.5s infinite}
+html:root:root:root .lvo-plane{left:2%;bottom:6%;width:30%;animation:lvoFly 5.5s ease-in-out infinite}
+html:root:root:root .lvo-bag{right:0;bottom:8%;width:26%;animation:lvoFloat 5.5s ease-in-out -2.5s infinite}
+@keyframes lvoFloat{50%{transform:translateY(-8px)}}
+@keyframes lvoPop{0%,100%{transform:scale(1) rotate(-6deg)}50%{transform:scale(1.14) rotate(6deg)}}
+@keyframes lvoFly{50%{transform:translate(10px,-10px) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.lvo-art>svg{animation:none!important}}
