@@ -11487,3 +11487,8 @@ html:root:root:root:root:root body .lvw-card.lvw3.lvw-top::after{content:""!impo
 @keyframes lvwMoonBreathe{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:.6;transform:scale(1.08,1.18)}}
 @media (prefers-reduced-motion:reduce){html:root:root:root:root:root:root body .lvw-card.lvw3.lvw-top::after{animation:none!important;opacity:.7!important;transform:none!important}}
 html[data-levro-motion="calm"]:root:root:root:root:root:root body .lvw-card.lvw3.lvw-top::after{animation:none!important;opacity:.7!important;transform:none!important}
+
+/* ===== Business profile page: the little icons beside the words sit flat in the normal text colour (no green tile, no green) ===== */
+html:root:root:root body .ve-row .ve-row-ico{background:none!important;box-shadow:none!important;border-radius:0;width:2rem;height:2rem;font-size:1.2rem;color:var(--text,#111)!important}
+html:root:root:root body .ve-row .ve-row-ico i{color:inherit!important}
+html:root:root:root body[data-view="vendorEditProfile"] #app .dash-actions .quick-action-icon,html:root:root:root body[data-view="vendorEditProfile"] #app .dash-actions .quick-action-icon i{color:var(--text,#111)!important}
