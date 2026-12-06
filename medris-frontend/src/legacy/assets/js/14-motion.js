@@ -7546,10 +7546,10 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
       '<div class="lv-tx-hero' + (done ? "" : " lv-tx-hero-d") + '">' + (done ? '<div class="lv-tx-check' + (ok ? "" : " bad") + '"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="currentColor"/><path d="M15 27l8 8 15-17" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" pathLength="40"/></svg></div>' : '<div class="lv-tx-logo">' + LV_FLAT_LOGO + "</div><small class=\"lv-tx-brand\">Levromart Wallet</small>") +
       '<h2>' + E(done ? s.title : (s.title || "Transaction")) + '</h2><div class="lv-tx-amt">' + (done ? "" : inKind ? "+" : "−") + nair(s.amountKobo) + '</div>' + (who ? '<p class="lv-tx-sub">' + E((inKind && s.person ? "from " : s.kind === "topup" ? "" : "to ") + (s.kind === "topup" ? "your wallet" : who)) + '</p>' : "") + '<span class="lv-tx-pill' + (ok ? "" : " bad") + '">' + E(s.status || "Successful") + '</span></div>' +
       '<div class="lv-tx-card" id="lvTxRows">' + rowsOf(s).map(function (r) { return '<div><span>' + E(r[0]) + '</span><b>' + E(r[1]) + '</b></div>'; }).join("") + '</div>' +
-      '<div class="lv-tx-acts"><button type="button" data-a="share">' + ic("moved-up", "fa-share-nodes") + '<span>Share receipt</span></button>' +
-      (s.person && s.person.handle && !s.received ? '<button type="button" data-a="fav"' + (isFav ? ' class="on"' : "") + '>' + ic("points", "fa-heart") + '<span>' + (isFav ? "In favourites" : "Add to favourites") + '</span></button>' : "") +
-      '<button type="button" data-a="add">' + ic("cash", "fa-plus") + '<span>Add money</span></button>' +
-      (s.orderId ? '<button type="button" data-a="order">' + ic("order-confirmed", "fa-bag-shopping") + '<span>View order</span></button>' : "") + '</div>' +
+      '<div class="lv-tx-acts"><button type="button" data-a="share">' + '<i class="fa-solid fa-share-nodes"></i>' + '<span>Share receipt</span></button>' +
+      (s.person && s.person.handle && !s.received ? '<button type="button" data-a="fav"' + (isFav ? ' class="on"' : "") + '>' + '<i class="fa-solid fa-heart"></i>' + '<span>' + (isFav ? "In favourites" : "Add to favourites") + '</span></button>' : "") +
+      '<button type="button" data-a="add">' + '<i class="fa-solid fa-plus"></i>' + '<span>Add money</span></button>' +
+      (s.orderId ? '<button type="button" data-a="order">' + '<i class="fa-solid fa-bag-shopping"></i>' + '<span>View order</span></button>' : "") + '</div>' +
       (done ? '<button type="button" class="btn lv-tx-done" data-x>Done</button>' : "");
     document.body.appendChild(p); document.body.classList.add("lv-tx-open");
     p.onclick = function (ev) {
@@ -10481,4 +10481,30 @@ window.lvNoImageHtml = function (seed) {
     };
     wrapped.__lvGuard = 1; window.lvOpenProfileShare = wrapped;
   }
+})();
+
+
+/* ===== Empty product / service / package lists: a different origami for each (green tag, yellow bulb, purple box) ===== */
+(function () {
+  var SHAPES = {
+    product: '<polygon points="30,26 104,26 138,60 104,94 30,94" fill="#34d399"/><polygon points="30,26 104,26 80,60 30,60" fill="#6ee7b7"/><polygon points="104,26 138,60 80,60" fill="#0f9d6a"/><polygon points="30,60 80,60 104,94 30,94" fill="#19b585"/><circle cx="52" cy="60" r="7" fill="#0b6b4a"/>',
+    service: '<polygon points="80,8 112,32 100,68 60,68 48,32" fill="#fde047"/><polygon points="48,32 80,8 80,46" fill="#fef9c3"/><polygon points="80,8 112,32 80,46" fill="#facc15"/><polygon points="48,32 80,46 60,68" fill="#eab308"/><polygon points="112,32 80,46 100,68" fill="#ca8a04"/><polygon points="62,74 98,74 94,90 66,90" fill="#a16207"/><polygon points="70,90 90,90 86,101 74,101" fill="#713f12"/>',
+    package: '<polygon points="80,16 132,40 80,64 28,40" fill="#c4b5fd"/><polygon points="28,40 80,64 80,106 28,82" fill="#8b5cf6"/><polygon points="132,40 80,64 80,106 132,82" fill="#6d28d9"/><polygon points="80,16 92,22 54,40 28,40" fill="#ddd6fe"/><polygon points="66,52 80,59 80,100 66,93" fill="#a78bfa"/>'
+  };
+  var TONE = { product: "#0f9d6a", service: "#ca8a04", package: "#6d28d9" };
+  function svg(kind, w) { return '<svg class="lv-origami lv-ori-' + kind + '" width="' + w + '" height="' + Math.round(w * 0.75) + '" viewBox="0 0 160 120" aria-hidden="true"><ellipse cx="80" cy="110" rx="48" ry="5" fill="currentColor" opacity=".1"/>' + SHAPES[kind] + "</svg>"; }
+  window.lvOrigamiList = svg;
+  function scan() {
+    document.querySelectorAll(".empty-state:not([data-lvori])").forEach(function (el) {
+      var t = (el.textContent || "").trim(), m = /^No (product|service|package)s?\b/i.exec(t);
+      if (!m || t.length > 140) return;
+      el.setAttribute("data-lvori", "1");
+      var kind = m[1].toLowerCase();
+      var box = document.createElement("div"); box.className = "lv-ori-wrap"; box.innerHTML = svg(kind, 104);
+      el.insertBefore(box, el.firstChild);
+    });
+  }
+  var T = 0;
+  new MutationObserver(function () { if (T) return; T = setTimeout(function () { T = 0; try { scan(); } catch (_) {} }, 60); }).observe(document.body, { childList: true, subtree: true });
+  scan();
 })();

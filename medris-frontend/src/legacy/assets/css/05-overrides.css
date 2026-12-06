@@ -11356,3 +11356,45 @@ html:root:root:root body #app .od-page:has(.od-tone-unresolved){--lva:#f59e0b;--
 html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-unresolved){--lva-ink:#fcd34d;--odx-ink:#fcd34d;--lva-soft:color-mix(in srgb,#f59e0b 18%,transparent);--odx-soft:color-mix(in srgb,#f59e0b 18%,transparent)}
 html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-unresolved){--lva-ink:#fcd34d;--odx-ink:#fcd34d;--lva-soft:color-mix(in srgb,#f59e0b 18%,transparent);--odx-soft:color-mix(in srgb,#f59e0b 18%,transparent)}
 html:root:root:root body #app .od-page .od-hero.od-tone-cancelled .od-status-icon,html:root:root:root body #app .od-page .od-hero.od-tone-disputed .od-status-icon,html:root:root:root body #app .od-page .od-hero.od-tone-done .od-status-icon{background:linear-gradient(135deg,var(--lva2),var(--lva))!important}
+
+/* ===== Empty lists: one origami each (green tag, yellow bulb, purple box) ===== */
+.lv-ori-wrap{display:flex;justify-content:center;margin:0 0 .4rem;animation:lvOriFloat 3.2s ease-in-out infinite}
+.empty-state[data-lvori] > i.fa-solid:first-of-type,.empty-state[data-lvori] > i.fa-box-open{display:none!important}
+.lv-ori-wrap .lv-origami{display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+@keyframes lvOriFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ===== Receipt / transaction details: modern, quick, flat ===== */
+@keyframes lvTxIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+html:root:root body .lv-tx-hero.lv-tx-hero-d{background:linear-gradient(160deg,#17b978 0%,#0e8a57 62%,#0a6b44 100%)!important;color:#fff;border-bottom:2px dashed rgba(255,255,255,.35);box-shadow:0 18px 34px -18px rgba(14,138,87,.7)!important;animation:lvTxIn .26s cubic-bezier(.2,.9,.3,1) both;overflow:hidden}
+html:root:root body .lv-tx-hero.lv-tx-hero-d::marker{content:""}
+html:root:root body .lv-tx-hero-d .lv-tx-logo svg{box-shadow:0 0 0 6px rgba(255,255,255,.18),0 10px 22px -8px rgba(0,0,0,.45)}
+html:root:root body .lv-tx-hero-d .lv-tx-brand{color:rgba(255,255,255,.78)!important}
+html:root:root body .lv-tx-hero-d h2{color:rgba(255,255,255,.9)!important}
+html:root:root body .lv-tx-hero-d .lv-tx-amt{color:#fff!important;font-size:2.7rem!important;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+html:root:root body .lv-tx-hero-d .lv-tx-sub{color:rgba(255,255,255,.82)!important}
+html:root:root body .lv-tx-hero-d .lv-tx-pill{background:rgba(255,255,255,.22)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html:root:root body .lv-tx-hero-d .lv-tx-pill.bad{background:rgba(0,0,0,.28)!important}
+html:root:root body .lv-tx-card{animation:lvTxIn .3s .05s cubic-bezier(.2,.9,.3,1) both}
+html:root:root body .lv-tx-card>div{animation:lvTxIn .28s cubic-bezier(.2,.9,.3,1) both}
+html:root:root body .lv-tx-card>div:nth-child(1){animation-delay:.08s}html:root:root body .lv-tx-card>div:nth-child(2){animation-delay:.12s}html:root:root body .lv-tx-card>div:nth-child(3){animation-delay:.16s}html:root:root body .lv-tx-card>div:nth-child(4){animation-delay:.2s}html:root:root body .lv-tx-card>div:nth-child(5){animation-delay:.24s}html:root:root body .lv-tx-card>div:nth-child(n+6){animation-delay:.28s}
+html:root:root body .lv-tx-card>div:last-child b{font-size:.78rem;font-weight:600;letter-spacing:.01em;opacity:.85;font-variant-numeric:tabular-nums}
+html:root:root body .lv-tx-acts{gap:.6rem;animation:lvTxIn .3s .14s cubic-bezier(.2,.9,.3,1) both}
+html:root:root body .lv-tx-acts button{flex-direction:column;gap:.45rem;padding:.8rem .3rem!important;border-radius:20px!important;transition:transform .12s ease}
+html:root:root body .lv-tx-acts button:active{transform:scale(.95)}
+html:root:root body .lv-tx-acts button i{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;font-size:1.05rem!important;color:#fff!important;background:linear-gradient(135deg,#17b978,#0e8a57)}
+html:root:root body .lv-tx-acts button.on i{background:linear-gradient(135deg,#fb7185,#e11d48)}
+html:root:root body .lv-tx-done{height:3.1rem;border-radius:999px!important;background:linear-gradient(135deg,#17b978,#0e8a57)!important;color:#fff!important;font-weight:800;border:0!important}
+
+/* ===== Transfer / send sheet: roomy fields, big amount, one green action ===== */
+html:root:root body .lw-sheet .lw-l{display:block;margin:0 0 .45rem;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted,#6b7280)}
+html:root:root body .lw-sheet .lw-to,html:root:root body .lw-sheet .lw-amt,html:root:root body .lw-sheet .lw-in{border-radius:18px!important;border:1.5px solid transparent!important;background:color-mix(in srgb,var(--text,#111) 7%,transparent)!important;transition:border-color .15s,background .15s}
+html:root:root body .lw-sheet .lw-to:focus-within,html:root:root body .lw-sheet .lw-amt:focus-within,html:root:root body .lw-sheet .lw-in:focus{border-color:#12a35f!important;background:color-mix(in srgb,#12a35f 8%,transparent)!important}
+html:root:root body .lw-sheet .lw-to input,html:root:root body .lw-sheet .lw-amt input{color:var(--text,#111)!important}
+html:root:root body .lw-sheet .lw-to input{height:3.2rem;font-size:1.05rem}
+html:root:root body .lw-sheet .lw-amt input{height:4rem;font-size:2.1rem;font-weight:900;letter-spacing:-.02em}
+html:root:root body .lw-sheet .lw-amt span{font-size:1.8rem;color:#12a35f}
+html:root:root body .lw-sheet .lw-in{height:3.2rem;padding:0 1rem;color:var(--text,#111)}
+html:root:root body .lw-sheet .lw-hint{margin:.5rem 0 1rem;font-size:.85rem}
+html:root:root body .lw-sheet .lw-go{height:3.3rem;border-radius:999px!important;background:linear-gradient(135deg,#17b978,#0e8a57)!important;color:#fff!important;font-weight:800;font-size:1rem;border:0!important;box-shadow:0 12px 24px -12px rgba(14,138,87,.8)!important;transition:transform .12s}
+html:root:root body .lw-sheet .lw-go:active{transform:scale(.97)}
+html:root:root body .lw-sheet .lw-person{border-radius:16px;transition:background .12s}
