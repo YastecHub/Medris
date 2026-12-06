@@ -11456,3 +11456,5 @@ html:root:root:root:root body .lv-tx-acts button{flex:1;background:none!importan
 html:root:root:root:root body .lv-tx-acts button i{width:3rem;height:3rem;font-size:1.05rem!important;color:#12a35f!important;background:color-mix(in srgb,#12a35f 13%,transparent)!important;border:0}
 html:root:root:root:root body .lv-tx-acts button.on i{color:#e11d48!important;background:color-mix(in srgb,#e11d48 13%,transparent)!important}
 html:root:root:root:root body .lv-tx-done{background:#12a35f!important;box-shadow:none!important}
+/* Cancel Order sits at the very bottom of the order page, with room above it */
+html:root:root body #app .od-page .od-actions.od-cancel-last{margin:1.6rem 0 1.2rem}

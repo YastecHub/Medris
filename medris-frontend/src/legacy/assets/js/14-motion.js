@@ -7416,7 +7416,7 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
   function close() { var p = document.getElementById("lvTxPage"); if (p) { p.classList.add("out"); setTimeout(function () { p.remove(); }, 180); } document.body.classList.remove("lv-tx-open"); }
   // receipt looks (like a bank app's: pick one for a normal day, a celebration or something urgent)
   var RTHEMES = [
-    { id: "classic", name: "Classic", a: "#0f9a69", b: "#06402e", ink: "#ffffff", tint: "#e8f7f0" },
+    { id: "classic", name: "Classic", a: "#17b978", b: "#0b7a4d", ink: "#ffffff", tint: "#e6f6ee" },
     { id: "midnight", name: "Midnight", a: "#1e293b", b: "#0b1220", ink: "#ffffff", tint: "#e8edf5" },
     { id: "royal", name: "Royal", a: "#34d399", b: "#065f46", ink: "#ffffff", tint: "#eeeaff" },
     { id: "sunset", name: "Sunset", a: "#ff8a3d", b: "#c2410c", ink: "#ffffff", tint: "#fff0e6" },
@@ -7439,8 +7439,13 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
     x.fillStyle = g; x.fillRect(0, 0, W, headH);
     x.fillStyle = "rgba(255,255,255,.08)"; x.beginPath(); x.arc(W - 90, 60, 190, 0, 7); x.fill(); x.beginPath(); x.arc(70, headH - 20, 130, 0, 7); x.fill();
     if (T.deco === "snow") { x.fillStyle = "rgba(255,255,255,.85)"; for (var i = 0; i < 46; i++) { var sx = (i * 197) % W, sy = (i * 83) % headH; if (sy < 150 && sx < 560) continue; x.beginPath(); x.arc(sx, sy, 2 + (i % 4), 0, 7); x.fill(); } }
-    x.fillStyle = T.ink; x.textAlign = "left"; x.font = "800 40px " + F; x.fillText("Levromart", pad, 84);
-    x.font = "600 24px " + F; x.globalAlpha = .85; x.fillText("Transaction receipt", pad, 122); x.globalAlpha = 1;
+    // the real Levromart mark (two arcs and a dot) on a white tile
+    rr(x, pad, 50, 72, 72, 20); x.fillStyle = "#fff"; x.fill();
+    x.save(); x.translate(pad + 8, 58); x.scale(0.56, 0.56); x.strokeStyle = "#12a35f"; x.lineWidth = 10.3; x.lineCap = "round";
+    x.stroke(new Path2D("M34.61 67.09A23 23 0 0 1 42.89 28.12")); x.stroke(new Path2D("M65.39 32.91A23 23 0 0 1 57.11 71.88"));
+    x.fillStyle = "#12a35f"; x.beginPath(); x.arc(50, 50, 9.8, 0, 7); x.fill(); x.restore();
+    x.fillStyle = T.ink; x.textAlign = "left"; x.font = "800 40px " + F; x.fillText("Levromart", pad + 92, 84);
+    x.font = "600 24px " + F; x.globalAlpha = .85; x.fillText("Transaction receipt", pad + 92, 118); x.globalAlpha = 1;
     if (T.tag) { x.font = "800 22px " + F; var tw = x.measureText(T.tag).width + 44; rr(x, W - pad - tw, 56, tw, 46, 23); x.fillStyle = "rgba(255,255,255,.22)"; x.fill(); x.fillStyle = T.ink; x.textAlign = "center"; x.fillText(T.tag, W - pad - tw / 2, 88); x.textAlign = "left"; }
     // the amount card
     var ok = !/not sent|not approved|returned/i.test(s.status || ""), inKind = s.kind === "topup" || s.received;
@@ -7536,7 +7541,7 @@ window.adminUnverifyVendor = async function (id, filterStatus, name) {
     }
     close();
     // the flat Levromart brand mark (the app icon's arcs and dot, white on brand green): no ring, shadow or depth
-    var LV_FLAT_LOGO = '<svg viewBox="0 0 64 64" width="60" height="60" role="img" aria-label="Levromart"><defs><linearGradient id="lvTxLogoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2bbb7d"/><stop offset="1" stop-color="#0e7a4e"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lvTxLogoG)"/><g fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round"><path d="M25.5 44.3A13.9 13.9 0 0 1 25.5 19.7"/><path d="M38.5 19.7A13.9 13.9 0 0 1 38.5 44.3"/></g><circle cx="32" cy="32" r="5.8" fill="#fff"/></svg>';
+    var LV_FLAT_LOGO = '<svg viewBox="0 0 64 64" width="60" height="60" role="img" aria-label="Levromart"><defs><linearGradient id="lvTxLogoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17b978"/><stop offset="1" stop-color="#0b7a4d"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lvTxLogoG)"/><g fill="none" stroke="#fff" stroke-width="5.2" stroke-linecap="round"><path d="M25.5 44.3A13.9 13.9 0 0 1 25.5 19.7"/><path d="M38.5 19.7A13.9 13.9 0 0 1 38.5 44.3"/></g><circle cx="32" cy="32" r="5.8" fill="#fff"/></svg>';
     var done = !s.detail, ok = !/not sent|not approved|returned/i.test(s.status || "");
     var p = document.createElement("div"); p.id = "lvTxPage"; p.className = "lv-tx";
     var inKind = s.kind === "topup" || s.received;
@@ -10507,4 +10512,20 @@ window.lvNoImageHtml = function (seed) {
   var T = 0;
   new MutationObserver(function () { if (T) return; T = setTimeout(function () { T = 0; try { scan(); } catch (_) {} }, 60); }).observe(document.body, { childList: true, subtree: true });
   scan();
+})();
+
+
+/* ===== Order details: the Cancel Order button always sits at the very bottom of the page ===== */
+(function () {
+  var T = 0;
+  function move() {
+    document.querySelectorAll(".od-page .od-actions:not([data-lvlast])").forEach(function (box) {
+      var b = box.querySelector("button.od-btn-outline-danger, button.od-btn-danger");
+      if (!b || !/cancel order/i.test(b.textContent || "") || box.querySelectorAll("button").length !== 1) return;
+      var page = box.closest(".od-page"); if (!page) return;
+      box.setAttribute("data-lvlast", "1"); box.classList.add("od-cancel-last");
+      page.appendChild(box);
+    });
+  }
+  new MutationObserver(function () { if (T) return; T = setTimeout(function () { T = 0; try { move(); } catch (_) {} }, 50); }).observe(document.body, { childList: true, subtree: true });
 })();
