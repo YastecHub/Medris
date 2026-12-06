@@ -11323,3 +11323,12 @@ html:root:root:root:root body #app .storefront-catalog-tabs #storefrontProductsT
 /* order progress: finished steps are Levi green, only the step the order is on takes the status colour */
 html:root:root:root body #app .od-page .od-tracker .od-step.is-done .od-step-dot{background:#12a35f!important}
 html:root:root:root body #app .od-page .od-tracker .od-step.is-done::before{border-top-color:#12a35f!important}
+
+/* ===== My account: Levi green text on the active button; "Shops you follow" rings only for shops with a live update ===== */
+html:root:root:root:root body #app#app .lv-profile-actions .lv-profile-action.active,html:root:root:root:root body #app#app .lv-profile-actions .lv-profile-action.active *{color:#12a35f!important;-webkit-text-fill-color:#12a35f!important}
+html:root:root:root:root body #app#app .lv-fol-head button{color:#12a35f!important}
+html:root:root:root:root body #app#app .lv-fol-av{padding:0!important;background:none!important;border-radius:50%;box-shadow:none!important}
+html:root:root:root:root body #app#app .lv-fol-av>*{border:0!important;box-shadow:none!important;outline:0!important;border-radius:50%}
+html:root:root:root:root body #app#app .lv-fol-av>*::before,html:root:root:root:root body #app#app .lv-fol-av>*::after,html:root:root:root:root body #app#app .lv-fol-av::before,html:root:root:root:root body #app#app .lv-fol-av::after{display:none!important}
+html:root:root:root:root body #app#app .lv-fol-item[data-st="1"] .lv-fol-av{padding:3px!important;background:linear-gradient(135deg,#34d399,#0f9d6a 55%,#f97316)!important}
+html:root:root:root:root body #app#app .lv-fol-item[data-st="1"] .lv-fol-av>*{border:2.5px solid var(--bg,#000)!important}

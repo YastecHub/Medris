@@ -8389,6 +8389,14 @@ window.lvNoImageHtml = function (seed) {
   function vtick(v) { return v && v.verification_status === "verified" ? ' <i class="fa-solid fa-circle-check lvst-tick" title="Verified" aria-label="Verified"></i>' : ""; }
   function ago(d) { var m = Math.max(1, Math.round((Date.now() - new Date(d)) / 60000)); return m < 60 ? m + "m ago" : Math.round(m / 60) + "h ago"; }
 
+  // "Shops you follow" (My account): a shop gets a ring only while it has a live update
+  function markFol() {
+    var items = document.querySelectorAll(".lv-fol-item[data-vid]:not([data-st])"); if (!items.length) return;
+    var ids = {}; (cache.rows || []).forEach(function (s) { ids[String(s.vendor_id)] = 1; });
+    items.forEach(function (it) { it.setAttribute("data-st", ids[it.getAttribute("data-vid")] ? "1" : "0"); });
+  }
+  var folT = 0;
+  new MutationObserver(function () { if (folT) return; folT = setTimeout(function () { folT = 0; try { if (!document.querySelector(".lv-fol-item[data-vid]:not([data-st])")) return; if (cache.rows && cache.rows.length) { markFol(); return; } load(false).then(function () { document.querySelectorAll(".lv-fol-item[data-vid]").forEach(function (i) { i.removeAttribute("data-st"); }); markFol(); }, function () { markFol(); }); } catch (_) {} }, 120); }).observe(document.body, { childList: true, subtree: true });
   /* ---- the strip on the Vendors page ---- */
   async function paintStrip() {
     var host = document.getElementById("lvStStrip"); if (!host) return;

@@ -27,7 +27,7 @@ async function renderBuyerProfile() {
   <section class="lv-fol-strip" aria-label="Shops you follow">
     <div class="lv-fol-head"><h3>Shops you follow</h3>${followed.length ? `<button type="button" onclick="navigate('customerFollowing')">See all</button>` : ""}</div>
     ${followed.length
-      ? `<div class="lv-fol-row">${followed.map((v) => `<button type="button" class="lv-fol-item" onclick="navigate('storefront',{vendorId:'${esc(v.id)}'})"><span class="lv-fol-av">${profileAvatarHtml(lvVendorPic(v), v.business_name || "Shop", "3.6rem", { stableKey: v.id })}</span><small>${esc(v.business_name || "Shop")}</small></button>`).join("")}</div>`
+      ? `<div class="lv-fol-row">${followed.map((v) => `<button type="button" class="lv-fol-item" data-vid="${esc(v.id)}" onclick="navigate('storefront',{vendorId:'${esc(v.id)}'})"><span class="lv-fol-av">${profileAvatarHtml(lvVendorPic(v), v.business_name || "Shop", "3.6rem", { stableKey: v.id })}</span><small>${esc(v.business_name || "Shop")}</small></button>`).join("")}</div>`
       : `<button type="button" class="lv-fol-empty" onclick="navigate('vendors')"><i class="fa-solid fa-store"></i> Follow shops to see them here</button>`}
   </section>
   <button type="button" class="lv-map-card" onclick="navigate('vendorsMap')">

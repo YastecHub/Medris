@@ -1,13 +1,13 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "1ba295a90bb39e0fa17200a9f5f679f68b5f3184607dc513ebeb274531b02a48",
+    "index.html": "3b1473c0a1df8443e38010fe79eb734ec2436b25a1ef3d5dc5077ba4726cebec",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
     "assets/css/02-components.css": "2ff40d3c9a76bdc2a888f5b995c7f8dc4b62eed3a6d65d1b4a1ece99896f82a2",
     "assets/css/03-pages.css": "d8a758e9bbf89fe865747a819a7b261df5a283809fb259b9955cb9a5869a7894",
     "assets/css/04-shell.css": "731d774fc8f3fc91962897064c5f5fbb720d4b9ab9aebd2055ff2c274b2a8e9d",
-    "assets/css/05-overrides.css": "047c1c811962f73b441946b49ea48c486cb7487443bfe046129498bd06cc7647",
-    "assets/js/01-app.js": "7df11adf2d027f0940feb1c6a23b7d45235d4844e54d36d2407952a8af728db2",
+    "assets/css/05-overrides.css": "322b02d50ceb7169c5405fc3d70aa9ff8d6faa1e86c9fac1e111a4b368837c4b",
+    "assets/js/01-app.js": "d69c7c079047b55b27db561efee6b0b12441f0c9c1df867db5d12d3b2a010b79",
     "assets/js/02-levromart-legal-consent-final-js.js": "720a8f4753d379bad17e3eb85950afb753a32720694ab79097a84d28f83cb76b",
     "assets/js/03-levromart-2026-09-09-vendor-logic-fixes.js": "f82acf1a01c06b57f28780c2b1b570f38a87ea0f33259d471c2b1fb60f5be880",
     "assets/js/04-levromart-vendor-location-auto-script.js": "8ad4c70934c78c99e5de9b9dbe3b0990c2ae79f4bb7f84bdf889ee5e042b5cdd",
@@ -20,8 +20,8 @@
     "assets/js/11-levromart-global-broken-image-fallback.js": "c8c8694e4c431ed606141dd99e438f6959ebc9a3bd884f5051906ef0b66f9150",
     "assets/js/12-lv-onboarding-auth-js.js": "ede7e03d25b68bd743982367dfe3075d3f6ec30c36c83efa963e1f264bb4c818",
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
-    "assets/js/14-motion.js": "5da95ec63875a3b3eac22a70560b9bd15ceb2ddfd0f0459bcccc1256d115ec4f",
+    "assets/js/14-motion.js": "5a5c94a4d468702eb1cb0222a553654296da4e9471d2124e0869cc09f4f3c874",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "2e32774a98eb5864e5cdf89b794bab78525d25d1b7d0361e366f0cd27865c659"
+    "sw.js": "11ff579fb104485bc420a2410d9f96ab48ffb69dea3ec7129f1a3872afcc91f4"
   }
 }
