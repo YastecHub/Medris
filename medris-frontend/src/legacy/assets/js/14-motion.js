@@ -7608,7 +7608,26 @@ window.lvGoToNewOrder = function (orderId) {
     if (!(t && Date.now() - t < TTL)) return true;
     try { return await showConfirmDialog(o.text, { title: o.title, okLabel: o.okLabel, cancelLabel: o.cancelLabel || "No, cancel", three: "order-reminder" }); } catch (_) { return false; }
   };
-  var running = {}, asking = false, okAt = 0;
+  var running = {}, asking = false, okAt = 0, repeatCtx = null;
+  var DEFER = { checkoutCartAll: 1, checkoutCartVendor: 1, buyNow: 1, confirmRental: 1 };
+  // Placing the same order again soon: the normal "Buy now / Checkout" sheet opens first; only after the buyer agrees there do we ask "Repeat order detected".
+  (function () {
+    var sc0 = window.showConfirmDialog; if (typeof sc0 !== "function" || sc0.__lvRep) return;
+    var sc = function (msg, opts) {
+      var ctx = repeatCtx;
+      if (ctx && !ctx.done && !(opts && (opts.danger || opts.title === "Repeat order detected"))) {
+        ctx.done = true; var self = this;
+        return Promise.resolve(sc0.apply(self, arguments)).then(function (ok) {
+          if (!ok) return ok;
+          return sc0.call(self, "This looks like the order you just placed. Placing it again will send the shop another order.", { title: "Repeat order detected", okLabel: "Place another order", cancelLabel: "No, don't repeat", three: "order-reminder" });
+        });
+      }
+      return sc0.apply(this, arguments);
+    };
+    sc.__lvRep = 1; window.showConfirmDialog = sc;
+  })();
+  window.__lvRepeatGuard = function (n) { guard(n); };
+  window.__lvRepeatState = function () { return JSON.stringify({ recent: RECENT, running: running, okAt: okAt, ctx: !!repeatCtx }); };
   var prevGo = window.lvGoToNewOrder;
   window.lvGoToNewOrder = function () { okAt = Date.now(); return prevGo.apply(this, arguments); };   // an order really went through
   function guard(name) {
@@ -7616,7 +7635,8 @@ window.lvGoToNewOrder = function (orderId) {
     var w = async function () {
       var args = [].slice.call(arguments), key = "order:" + name + ":" + JSON.stringify(args) + ":" + (function () { try { return JSON.stringify(currentViewParams || {}); } catch (_) { return ""; } })();
       var recent = RECENT[key] && Date.now() - RECENT[key] < TTL;
-      if (running[key] || recent) {
+      var deferred = !!(recent && !running[key] && DEFER[name]);   // the buy / checkout sheet comes first; the repeat question comes after it
+      if ((running[key] || recent) && !deferred) {
         if (asking) return;   // already asking: more taps do nothing
         asking = true;
         var ok = false;
@@ -7625,8 +7645,9 @@ window.lvGoToNewOrder = function (orderId) {
         if (!ok) return;
       }
       var started = Date.now(); running[key] = (running[key] || 0) + 1;
+      var mine = deferred ? { done: false } : null; if (mine) repeatCtx = mine;
       try { return await f.apply(this, args); }
-      finally { running[key]--; if (!running[key]) delete running[key]; if (okAt >= started) RECENT[key] = Date.now(); }
+      finally { running[key]--; if (!running[key]) delete running[key]; if (repeatCtx === mine) repeatCtx = null; if (okAt >= started) RECENT[key] = Date.now(); }
     };
     w.__lvOnce = true; window[name] = w;
   }
