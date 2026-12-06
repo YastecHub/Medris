@@ -11458,3 +11458,19 @@ html:root:root:root:root body .lv-tx-acts button.on i{color:#e11d48!important;ba
 html:root:root:root:root body .lv-tx-done{background:#12a35f!important;box-shadow:none!important}
 /* Cancel Order sits at the very bottom of the order page, with room above it */
 html:root:root body #app .od-page .od-actions.od-cancel-last{margin:1.6rem 0 1.2rem}
+
+/* ===== Receipt page, final: clean badge, one dark details card, green Share receipt, quiet pills for the rest ===== */
+html:root:root:root:root:root body .lv-tx-hero.lv-tx-hero-d{padding:1.4rem 0 .6rem!important}
+html:root:root:root:root:root body .lv-tx-hero-d .lv-tx-logo{display:grid;place-items:center;width:4.6rem;height:4.6rem;margin:0 auto;border-radius:50%;background:#12a35f;box-shadow:0 0 0 10px rgba(18,163,95,.15)}
+html:root:root:root:root:root body .lv-tx-hero-d .lv-tx-logo svg{width:2.7rem;height:2.7rem;border-radius:0!important;background:none;box-shadow:none!important}
+html:root:root:root:root:root body .lv-tx-hero-d .lv-tx-logo svg rect{fill:none}
+html:root:root:root:root:root body .lv-tx-hero-d .lv-tx-brand{display:none!important}
+html:root:root:root:root:root body .lv-tx-hero-d h2{margin-top:1rem!important}
+html:root:root:root:root:root body .lv-tx-card{background:var(--card,#1a1d21)!important;border:0!important;border-radius:24px!important;padding:.4rem 1.2rem!important;margin:.8rem 0 1.2rem!important}
+:root[data-theme="dark"] html:root:root:root:root:root body .lv-tx-card,html:root[data-theme="dark"] body .lv-tx-card,html:root[data-theme="black"] body .lv-tx-card{background:#1a1d21!important}
+html:root:root:root:root:root body .lv-tx-card>div{border-bottom-color:color-mix(in srgb,var(--text,#111) 9%,transparent)!important}
+html:root:root:root:root:root body .lv-tx-acts{display:flex!important;flex-wrap:wrap;gap:.6rem!important;justify-content:stretch!important}
+html:root:root:root:root:root body .lv-tx-acts button{flex:1 1 calc(50% - .3rem)!important;flex-direction:row!important;justify-content:center;gap:.5rem!important;padding:.85rem .6rem!important;border-radius:999px!important;background:color-mix(in srgb,var(--text,#111) 8%,transparent)!important;color:var(--text,#111)!important;font-size:.85rem!important;font-weight:700!important}
+html:root:root:root:root:root body .lv-tx-acts button:first-child{flex:1 1 100%!important;background:#12a35f!important;color:#fff!important;font-size:.95rem!important;padding:1rem!important}
+html:root:root:root:root:root body .lv-tx-acts button i{width:auto!important;height:auto!important;background:none!important;font-size:.9rem!important;color:inherit!important}
+html:root:root:root:root:root body .lv-tx-acts button.on i{color:#e11d48!important}
