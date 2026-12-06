@@ -11320,9 +11320,6 @@ html[data-lvw-theme="violet"] body .lvw-card{background:radial-gradient(120% 120
 .lvw-sw-violet .lvw-sw-dot{background:linear-gradient(135deg,#4c1d95,#a78bfa)!important}
 /* shop page tabs: the same Levi green under every tab */
 html:root:root:root:root body #app .storefront-catalog-tabs #storefrontProductsTab,html:root:root:root:root body #app .storefront-catalog-tabs #storefrontServicesTab,html:root:root:root:root body #app .storefront-catalog-tabs #storefrontPackagesTab{--tab-color:#12a35f}
-/* order progress: finished steps are Levi green, only the step the order is on takes the status colour */
-html:root:root:root body #app .od-page .od-tracker .od-step.is-done .od-step-dot{background:#12a35f!important}
-html:root:root:root body #app .od-page .od-tracker .od-step.is-done::before{border-top-color:#12a35f!important}
 
 /* ===== My account: Levi green text on the active button; "Shops you follow" rings only for shops with a live update ===== */
 html:root:root:root:root body #app#app .lv-profile-actions .lv-profile-action.active,html:root:root:root:root body #app#app .lv-profile-actions .lv-profile-action.active *{color:#12a35f!important;-webkit-text-fill-color:#12a35f!important}
@@ -11332,3 +11329,30 @@ html:root:root:root:root body #app#app .lv-fol-av>*{border:0!important;box-shado
 html:root:root:root:root body #app#app .lv-fol-av>*::before,html:root:root:root:root body #app#app .lv-fol-av>*::after,html:root:root:root:root body #app#app .lv-fol-av::before,html:root:root:root:root body #app#app .lv-fol-av::after{display:none!important}
 html:root:root:root:root body #app#app .lv-fol-item[data-st="1"] .lv-fol-av{padding:3px!important;background:linear-gradient(135deg,#34d399,#0f9d6a 55%,#f97316)!important}
 html:root:root:root:root body #app#app .lv-fol-item[data-st="1"] .lv-fol-av>*{border:2.5px solid var(--bg,#000)!important}
+
+/* ===== Order details: every status has its own colour again, and the whole page follows it as the order moves on ===== */
+html:root:root:root body #app .od-page:has(.od-tone-pending){--lva:#f59e0b;--lva2:#fbbf24;--lva-ink:#b45309;--lva-soft:color-mix(in srgb,#f59e0b 13%,transparent);--odx:#f59e0b;--odx2:#fbbf24;--odx-ink:#b45309;--odx-soft:color-mix(in srgb,#f59e0b 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-pending){--lva-ink:#fcd34d;--odx-ink:#fcd34d;--lva-soft:color-mix(in srgb,#f59e0b 18%,transparent);--odx-soft:color-mix(in srgb,#f59e0b 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-pending){--lva-ink:#fcd34d;--odx-ink:#fcd34d;--lva-soft:color-mix(in srgb,#f59e0b 18%,transparent);--odx-soft:color-mix(in srgb,#f59e0b 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-confirmed){--lva:#3b82f6;--lva2:#60a5fa;--lva-ink:#1d4ed8;--lva-soft:color-mix(in srgb,#3b82f6 13%,transparent);--odx:#3b82f6;--odx2:#60a5fa;--odx-ink:#1d4ed8;--odx-soft:color-mix(in srgb,#3b82f6 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-confirmed){--lva-ink:#93c5fd;--odx-ink:#93c5fd;--lva-soft:color-mix(in srgb,#3b82f6 18%,transparent);--odx-soft:color-mix(in srgb,#3b82f6 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-confirmed){--lva-ink:#93c5fd;--odx-ink:#93c5fd;--lva-soft:color-mix(in srgb,#3b82f6 18%,transparent);--odx-soft:color-mix(in srgb,#3b82f6 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-paid){--lva:#0d9488;--lva2:#14b8a6;--lva-ink:#0f766e;--lva-soft:color-mix(in srgb,#0d9488 13%,transparent);--odx:#0d9488;--odx2:#14b8a6;--odx-ink:#0f766e;--odx-soft:color-mix(in srgb,#0d9488 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-paid){--lva-ink:#5eead4;--odx-ink:#5eead4;--lva-soft:color-mix(in srgb,#0d9488 18%,transparent);--odx-soft:color-mix(in srgb,#0d9488 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-paid){--lva-ink:#5eead4;--odx-ink:#5eead4;--lva-soft:color-mix(in srgb,#0d9488 18%,transparent);--odx-soft:color-mix(in srgb,#0d9488 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-handed){--lva:#7c3aed;--lva2:#a78bfa;--lva-ink:#6d28d9;--lva-soft:color-mix(in srgb,#7c3aed 13%,transparent);--odx:#7c3aed;--odx2:#a78bfa;--odx-ink:#6d28d9;--odx-soft:color-mix(in srgb,#7c3aed 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-handed){--lva-ink:#c4b5fd;--odx-ink:#c4b5fd;--lva-soft:color-mix(in srgb,#7c3aed 18%,transparent);--odx-soft:color-mix(in srgb,#7c3aed 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-handed){--lva-ink:#c4b5fd;--odx-ink:#c4b5fd;--lva-soft:color-mix(in srgb,#7c3aed 18%,transparent);--odx-soft:color-mix(in srgb,#7c3aed 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-done){--lva:#12a35f;--lva2:#34d399;--lva-ink:#0b7a4d;--lva-soft:color-mix(in srgb,#12a35f 13%,transparent);--odx:#12a35f;--odx2:#34d399;--odx-ink:#0b7a4d;--odx-soft:color-mix(in srgb,#12a35f 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-done){--lva-ink:#6ee7b7;--odx-ink:#6ee7b7;--lva-soft:color-mix(in srgb,#12a35f 18%,transparent);--odx-soft:color-mix(in srgb,#12a35f 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-done){--lva-ink:#6ee7b7;--odx-ink:#6ee7b7;--lva-soft:color-mix(in srgb,#12a35f 18%,transparent);--odx-soft:color-mix(in srgb,#12a35f 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-cancelled){--lva:#dc2626;--lva2:#f97316;--lva-ink:#b91c1c;--lva-soft:color-mix(in srgb,#dc2626 13%,transparent);--odx:#dc2626;--odx2:#f97316;--odx-ink:#b91c1c;--odx-soft:color-mix(in srgb,#dc2626 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-cancelled){--lva-ink:#fca5a5;--odx-ink:#fca5a5;--lva-soft:color-mix(in srgb,#dc2626 18%,transparent);--odx-soft:color-mix(in srgb,#dc2626 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-cancelled){--lva-ink:#fca5a5;--odx-ink:#fca5a5;--lva-soft:color-mix(in srgb,#dc2626 18%,transparent);--odx-soft:color-mix(in srgb,#dc2626 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-disputed){--lva:#f97316;--lva2:#fb923c;--lva-ink:#c2410c;--lva-soft:color-mix(in srgb,#f97316 13%,transparent);--odx:#f97316;--odx2:#fb923c;--odx-ink:#c2410c;--odx-soft:color-mix(in srgb,#f97316 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-disputed){--lva-ink:#fdba74;--odx-ink:#fdba74;--lva-soft:color-mix(in srgb,#f97316 18%,transparent);--odx-soft:color-mix(in srgb,#f97316 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-disputed){--lva-ink:#fdba74;--odx-ink:#fdba74;--lva-soft:color-mix(in srgb,#f97316 18%,transparent);--odx-soft:color-mix(in srgb,#f97316 18%,transparent)}
+html:root:root:root body #app .od-page:has(.od-tone-unresolved){--lva:#f59e0b;--lva2:#fbbf24;--lva-ink:#b45309;--lva-soft:color-mix(in srgb,#f59e0b 13%,transparent);--odx:#f59e0b;--odx2:#fbbf24;--odx-ink:#b45309;--odx-soft:color-mix(in srgb,#f59e0b 13%,transparent)}
+html:root:root[data-theme="dark"] body #app .od-page:has(.od-tone-unresolved){--lva-ink:#fcd34d;--odx-ink:#fcd34d;--lva-soft:color-mix(in srgb,#f59e0b 18%,transparent);--odx-soft:color-mix(in srgb,#f59e0b 18%,transparent)}
+html:root:root[data-theme="black"] body #app .od-page:has(.od-tone-unresolved){--lva-ink:#fcd34d;--odx-ink:#fcd34d;--lva-soft:color-mix(in srgb,#f59e0b 18%,transparent);--odx-soft:color-mix(in srgb,#f59e0b 18%,transparent)}
+html:root:root:root body #app .od-page .od-hero.od-tone-cancelled .od-status-icon,html:root:root:root body #app .od-page .od-hero.od-tone-disputed .od-status-icon,html:root:root:root body #app .od-page .od-hero.od-tone-done .od-status-icon{background:linear-gradient(135deg,var(--lva2),var(--lva))!important}
