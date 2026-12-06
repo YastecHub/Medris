@@ -11435,3 +11435,24 @@ html:root:root:root body #levroCallOverlay .lc-btn:active{transform:scale(.92)}
 html:root:root:root body #levroCallOverlay .lc-btn.end,html:root:root:root body #levroCallOverlay .lc-btn.decline{background:#ef4444}
 html:root:root:root body #levroCallOverlay .lc-btn.accept{background:#25d366;animation:lcRing 1.6s ease-in-out infinite}
 html:root:root:root body #levroCallOverlay .lc-btn.on{background:#fff;color:#0f172a}
+
+/* ===== Receipt, flat and sleek: no cards, no big colour block - just the page, big numbers and hairlines ===== */
+html:root:root:root:root body .lv-tx-hero.lv-tx-hero-d{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:1.6rem 0 1.2rem!important;color:var(--text,#111)!important;overflow:visible}
+html:root:root:root:root body .lv-tx-hero.lv-tx-hero-d::before,html:root:root:root:root body .lv-tx-hero.lv-tx-hero-d::after{display:none!important}
+html:root:root:root:root body .lv-tx-hero-d .lv-tx-logo svg{width:44px;height:44px;border-radius:14px;box-shadow:none!important}
+html:root:root:root:root body .lv-tx-hero-d .lv-tx-brand{margin:.7rem 0 .1rem;font-size:.66rem;letter-spacing:.2em;color:var(--text-muted,#8a8f98)!important}
+html:root:root:root:root body .lv-tx-hero-d h2{font-size:.95rem!important;font-weight:600!important;color:var(--text-muted,#8a8f98)!important;margin:.1rem 0 0!important}
+html:root:root:root:root body .lv-tx-hero-d .lv-tx-amt{color:var(--text,#111)!important;text-shadow:none!important;font-size:3.1rem!important;font-weight:800!important;letter-spacing:-.04em!important;margin:.35rem 0 .2rem!important}
+html:root:root:root:root body .lv-tx-hero-d .lv-tx-sub{color:var(--text-muted,#8a8f98)!important;margin:0 0 .9rem!important}
+html:root:root:root:root body .lv-tx-hero-d .lv-tx-pill{background:color-mix(in srgb,#12a35f 14%,transparent)!important;color:#12a35f!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:.3rem .85rem}
+html:root:root:root:root body .lv-tx-hero-d .lv-tx-pill.bad{background:color-mix(in srgb,#dc2626 14%,transparent)!important;color:#dc2626!important}
+html:root:root:root:root body .lv-tx-card{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0 !important;margin:0 0 1.4rem!important;border-top:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent)}
+html:root:root:root:root body .lv-tx-card>div{padding:.95rem 0!important;border-bottom:1px solid color-mix(in srgb,var(--text,#111) 8%,transparent)!important;align-items:baseline}
+html:root:root:root:root body .lv-tx-card>div:last-child{border-bottom:0!important}
+html:root:root:root:root body .lv-tx-card span{font-size:.8rem!important;font-weight:600;letter-spacing:.02em;color:var(--text-muted,#8a8f98)!important}
+html:root:root:root:root body .lv-tx-card b{font-size:.95rem!important;font-weight:700}
+html:root:root:root:root body .lv-tx-acts{gap:0!important;justify-content:space-around;margin:0 0 1.2rem}
+html:root:root:root:root body .lv-tx-acts button{flex:1;background:none!important;box-shadow:none!important;border-radius:0!important;padding:.3rem 0!important;gap:.5rem!important;font-size:.76rem!important;font-weight:600!important;color:var(--text-muted,#8a8f98)!important}
+html:root:root:root:root body .lv-tx-acts button i{width:3rem;height:3rem;font-size:1.05rem!important;color:#12a35f!important;background:color-mix(in srgb,#12a35f 13%,transparent)!important;border:0}
+html:root:root:root:root body .lv-tx-acts button.on i{color:#e11d48!important;background:color-mix(in srgb,#e11d48 13%,transparent)!important}
+html:root:root:root:root body .lv-tx-done{background:#12a35f!important;box-shadow:none!important}
