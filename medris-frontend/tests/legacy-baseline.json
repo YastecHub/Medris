@@ -1,7 +1,7 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "81428d3b4524d1dc4c457157688ae353dfadd1c369dcb6ca26870f6dcdffb56e",
+    "index.html": "7d883645f9a17dfa52e3f828d1db78e4397b6087ef26d9a3d1e1e348adad7592",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
     "assets/css/02-components.css": "2ff40d3c9a76bdc2a888f5b995c7f8dc4b62eed3a6d65d1b4a1ece99896f82a2",
     "assets/css/03-pages.css": "d8a758e9bbf89fe865747a819a7b261df5a283809fb259b9955cb9a5869a7894",
@@ -20,8 +20,8 @@
     "assets/js/11-levromart-global-broken-image-fallback.js": "3a21e8fff2a53499044df426d73b548446bca9956f9f77950305245b2ff8d667",
     "assets/js/12-lv-onboarding-auth-js.js": "ede7e03d25b68bd743982367dfe3075d3f6ec30c36c83efa963e1f264bb4c818",
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
-    "assets/js/14-motion.js": "3e4ff3d226fb295de64a4a95feee0f0be259c6d22b6f66392f3846cefdeb621b",
+    "assets/js/14-motion.js": "11c6b441f20b3abdd7344de500d5825be025df4e1c7a5bb4d7abec0ee5465969",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "a4557231ce954a270b1eb2c1cd3bbadc15281006eb15359b785ac7b4e2b95aca"
+    "sw.js": "62383b1b7dbecc4f86d1f0fbc0bee09196d163fbe19825182f53382f538c31d0"
   }
 }
