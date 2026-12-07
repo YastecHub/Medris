@@ -908,33 +908,84 @@ const lvInitial = (n) => esc(String(n || "?").trim().charAt(0).toUpperCase() || 
 const lvAvInner = (url, name) => (url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${lvInitial(name)}'))">` : lvInitial(name));
 
 // ---------- Team page (the shop owner) ----------
-async function lvOpenTeamPage() {
+// Two tabs: "Team" (people with a Levromart account who help with orders and chats) and "Campus reps" (people who sell
+// your goods in person - no account needed - with a simple stock and money log so you can see who got what and sold what).
+const lvNaira = (n) => "₦" + Number(n || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 });
+function lvRepStats(entries) {
+  const s = { given: 0, sold: 0, returned: 0, revenue: 0, cash: 0 };
+  (entries || []).forEach((e) => {
+    if (e.kind === "given") s.given += Number(e.qty || 0);
+    else if (e.kind === "sold") { s.sold += Number(e.qty || 0); s.revenue += Number(e.qty || 0) * Number(e.unit_price || 0); }
+    else if (e.kind === "returned") s.returned += Number(e.qty || 0);
+    else if (e.kind === "cash") s.cash += Number(e.amount || 0);
+  });
+  s.left = Math.max(0, s.given - s.sold - s.returned);
+  s.owes = Math.max(0, s.revenue - s.cash);
+  return s;
+}
+async function lvOpenTeamPage(startTab) {
   if (!session || typeof vendor === "undefined" || !vendor) { showToast("Only shop owners can manage a team.", "info"); return; }
   const el = lvTeamOverlay("lvTeamPage", "Team", `<p class="muted">Loading…</p>`, vendor.business_name || "");
+  let tab = startTab === "reps" ? "reps" : "team";
   const draw = async () => {
-    const { data, error } = await sb.rpc("list_shop_team");
-    const rows = Array.isArray(data) ? data : [];
+    const [tr, rr, er] = await Promise.all([
+      sb.rpc("list_shop_team"),
+      sb.from("shop_reps").select("id,name,campus,phone,active,created_at").eq("vendor_id", vendor.id).eq("active", true).order("created_at"),
+      sb.from("shop_rep_entries").select("id,rep_id,kind,product,qty,unit_price,amount,note,created_at").eq("vendor_id", vendor.id).order("created_at", { ascending: false }).limit(3000),
+    ]);
+    const error = tr.error;
+    const rows = Array.isArray(tr.data) ? tr.data : [];
+    const reps = Array.isArray(rr.data) ? rr.data : [];
+    const entries = Array.isArray(er.data) ? er.data : [];
+    const repsOff = !!(rr.error || er.error);
     const active = rows.filter((m) => m.status !== "pending"), pending = rows.filter((m) => m.status === "pending");
+    const byRep = {}; entries.forEach((e) => (byRep[e.rep_id] = byRep[e.rep_id] || []).push(e));
     const body = el.querySelector("[data-lv-body]");
-    const member = (m) => `<div class="tm-member"><div class="tm-av">${lvAvInner(m.avatar_url, m.name)}</div>
+    const member = (m) => `<div class="tm2-row"><div class="tm-av">${lvAvInner(m.avatar_url, m.name)}</div>
         <div class="tm-grow"><div class="tm-name">${esc(m.name || "Member")}</div>
-          <div class="tm-member-meta"><span class="tm-chip ${m.role === "manager" ? "violet" : ""}">${esc(LV_ROLE_LABEL[m.role] || m.role)}</span>${m.status === "pending" ? `<span class="tm-chip amber">Waiting for reply</span>` : ""}</div></div>
-        <button type="button" class="tm-more" data-more="${esc(m.user_id)}" aria-label="Options for ${esc(m.name || "member")}"><i class="fa-solid fa-ellipsis"></i></button></div>`;
-    body.innerHTML = `
+          <div class="tm2-meta"><span class="tm2-tag ${m.role === "manager" ? "violet" : ""}">${esc(LV_ROLE_LABEL[m.role] || m.role)}</span>${m.status === "pending" ? `<span class="tm2-tag amber">Waiting for reply</span>` : ""}</div></div>
+        <button type="button" class="tm2-more" data-more="${esc(m.user_id)}" aria-label="Options for ${esc(m.name || "member")}"><i class="fa-solid fa-ellipsis"></i></button></div>`;
+    const teamTab = () => `
       ${error ? `<div class="tm-err">${esc(/not valid/i.test(error.message || "") ? "Teams aren't switched on yet. Please try again shortly." : error.message)}</div>` : ""}
-      <div class="tm-hero tm-hero-soft"><div class="tm-hero-ic"><i class="fa-solid fa-people-group"></i></div><div><div class="tm-hero-name">${active.length ? `${active.length} ${active.length === 1 ? "person" : "people"} on your team` : "Build your team"}</div><div class="tm-hero-sub">${pending.length ? `${pending.length} invitation${pending.length === 1 ? "" : "s"} waiting for a reply` : "Share the work of running your shop"}</div></div></div>
-      ${active.length ? `<p class="tm-label">Members</p><div class="tm-list">${active.map(member).join("")}</div>` : ""}
-      ${pending.length ? `<p class="tm-label">Waiting for a reply</p><div class="tm-list">${pending.map(member).join("")}</div>` : ""}
-      ${!rows.length ? `<div class="tm-empty"><i class="fa-solid fa-user-plus"></i><b>No one on your team yet</b>Invite someone below to help with orders and chats.</div>` : ""}
-      <p class="tm-label">Invite someone</p>
-      <div class="tm-card">
-        <input id="lvTeamWho" class="tm-input" type="text" inputmode="email" autocomplete="off" placeholder="Their e-mail or phone number" />
-        <div class="tm-roles" id="lvTeamRoles">
-          <button type="button" class="tm-role on" data-role="staff"><i class="fa-solid fa-user-check"></i><b>Staff</b><span>Orders and chats</span></button>
-          <button type="button" class="tm-role" data-role="manager"><i class="fa-solid fa-user-gear"></i><b>Manager</b><span>Orders, chats and listings</span></button></div>
-        <div id="lvTeamErr" class="tm-err hidden"></div>
-        <button type="button" class="tm-btn block" id="lvTeamAdd"><i class="fa-regular fa-paper-plane"></i> Send invitation</button>
-        <p class="tm-fine">They'll get a notification and must accept before they can see anything. Wallet, bank details and settings always stay with you.</p></div>`;
+      <div class="tm2-lead"><div class="tm2-big">${active.length}</div><div><div class="tm2-lead-t">${active.length === 1 ? "person" : "people"} on your team</div><div class="tm2-lead-s">${pending.length ? `${pending.length} invitation${pending.length === 1 ? "" : "s"} waiting for a reply` : "Help with orders and chats"}</div></div></div>
+      ${active.length ? `<p class="tm2-h">Members</p>${active.map(member).join("")}` : ""}
+      ${pending.length ? `<p class="tm2-h">Waiting for a reply</p>${pending.map(member).join("")}` : ""}
+      ${!rows.length ? `<p class="tm2-empty">No one yet. Invite someone below.</p>` : ""}
+      <p class="tm2-h">Invite someone</p>
+      <input id="lvTeamWho" class="tm2-input" type="text" inputmode="email" autocomplete="off" placeholder="Their e-mail or phone number" />
+      <div class="tm2-roles" id="lvTeamRoles">
+        <button type="button" class="tm2-role on" data-role="staff"><i class="fa-solid fa-user-check"></i><span><b>Staff</b>Orders and chats</span></button>
+        <button type="button" class="tm2-role" data-role="manager"><i class="fa-solid fa-user-gear"></i><span><b>Manager</b>Orders, chats, listings</span></button></div>
+      <div id="lvTeamErr" class="tm-err hidden"></div>
+      <button type="button" class="tm2-go" id="lvTeamAdd"><i class="fa-regular fa-paper-plane"></i> Send invitation</button>
+      <p class="tm2-fine">They get a notification and must accept before they can see anything. Wallet, bank details and settings always stay with you.</p>`;
+    const repsTab = () => {
+      if (repsOff) return `<p class="tm2-empty">Campus reps are being switched on. Please try again shortly.</p>`;
+      const all = lvRepStats(entries);
+      const list = reps.map((r) => ({ r, s: lvRepStats(byRep[r.id]) }));
+      const pct = (s) => (s.given ? Math.min(100, Math.round((s.sold / s.given) * 100)) : 0);
+      return `
+      <div class="tm2-sum"><div class="tm2-sum-l">Revenue from your reps</div><div class="tm2-sum-n">${lvNaira(all.revenue)}</div>
+        <div class="tm2-sum-g"><div><b>${all.given}</b><span>Given out</span></div><div><b>${all.sold}</b><span>Sold</span></div><div><b>${all.left}</b><span>Left with reps</span></div></div>
+        ${all.owes > 0 ? `<div class="tm2-owes"><i class="fa-solid fa-hand-holding-dollar"></i> ${lvNaira(all.owes)} still to be handed in</div>` : ""}</div>
+      <p class="tm2-h">Your reps${reps.length ? ` · ${reps.length}` : ""}</p>
+      ${list.map(({ r, s }) => `<button type="button" class="tm2-rep" data-rep="${esc(r.id)}"><div class="tm-av">${lvInitial(r.name)}</div>
+          <div class="tm-grow"><div class="tm-name">${esc(r.name)}</div><div class="tm2-sub2">${r.campus ? `<i class="fa-solid fa-location-dot"></i> ${esc(r.campus)}` : "No campus set"}</div>
+            <div class="tm2-bar"><i style="width:${pct(s)}%"></i></div>
+            <div class="tm2-nums"><span>${s.given} given</span><span>${s.sold} sold</span><span>${s.left} left</span></div></div>
+          <div class="tm2-rev"><b>${lvNaira(s.revenue)}</b>${s.owes > 0 ? `<span class="amber">Owes ${lvNaira(s.owes)}</span>` : `<span>${s.revenue ? "Settled" : "No sales yet"}</span>`}</div></button>`).join("")}
+      ${!reps.length ? `<p class="tm2-empty">Add one person for each campus. Give them stock, record what they sell and see who owes you.</p>` : ""}
+      <button type="button" class="tm2-go" id="lvRepAdd"><i class="fa-solid fa-plus"></i> Add a campus rep</button>
+      <p class="tm2-fine">Reps don't need a Levromart account. Only you can see this log.</p>`;
+    };
+    body.innerHTML = `<div class="tm2-tabs" role="tablist"><button type="button" role="tab" class="${tab === "team" ? "on" : ""}" data-tab="team">Team</button><button type="button" role="tab" class="${tab === "reps" ? "on" : ""}" data-tab="reps">Campus reps</button></div>
+      <div class="tm2-pane">${tab === "team" ? teamTab() : repsTab()}</div>`;
+    body.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.getAttribute("data-tab"); draw(); }));
+    if (tab === "reps") {
+      body.querySelectorAll("[data-rep]").forEach((b) => (b.onclick = () => lvOpenRepPage(reps.find((x) => x.id === b.getAttribute("data-rep")), byRep[b.getAttribute("data-rep")] || [], draw)));
+      const add = byId("lvRepAdd"); if (add) add.onclick = () => lvRepForm(null, draw);
+      return;
+    }
     let role = "staff";
     body.querySelectorAll("[data-role]").forEach((b) => (b.onclick = () => { role = b.getAttribute("data-role"); body.querySelectorAll("[data-role]").forEach((x) => x.classList.toggle("on", x === b)); }));
     body.querySelectorAll("[data-more]").forEach((b) => (b.onclick = () => {
@@ -968,6 +1019,101 @@ async function lvOpenTeamPage() {
     if (!ok) return;
     const r = await sb.rpc("remove_shop_team_member", { p_user_id: uid });
     if (r.error) showToast(r.error.message, "error"); else { showToast(isPending ? "Invitation cancelled." : "Removed.", "success"); draw(); }
+  };
+  draw();
+}
+
+// a small bottom sheet with a form (add/edit a rep, or log stock and money)
+function lvRepSheet(title, innerHtml, onSave, saveLabel) {
+  document.getElementById("lvRepSheet")?.remove();
+  const m = document.createElement("div");
+  m.id = "lvRepSheet"; m.className = "tm2-sheet";
+  m.innerHTML = `<div class="tm2-sheet-bg" data-x></div><div class="tm2-sheet-box" role="dialog" aria-modal="true"><div class="tm2-grab"></div><h3>${esc(title)}</h3>${innerHtml}<div class="tm-err hidden" data-err></div><button type="button" class="tm2-go" data-save>${esc(saveLabel || "Save")}</button></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelector("[data-x]").onclick = close;
+  m.querySelector("[data-save]").onclick = async (ev) => {
+    const btn = ev.currentTarget, err = m.querySelector("[data-err]"); err.classList.add("hidden"); btn.disabled = true;
+    const msg = await onSave(m);
+    btn.disabled = false;
+    if (msg) { err.textContent = msg; err.classList.remove("hidden"); return; }
+    close();
+  };
+  return m;
+}
+function lvRepForm(rep, done) {
+  lvRepSheet(rep ? "Edit rep" : "Add a campus rep", `
+    <input class="tm2-input" data-f="name" maxlength="80" placeholder="Their name" value="${esc(rep ? rep.name : "")}">
+    <input class="tm2-input" data-f="campus" maxlength="80" placeholder="Campus or hostel (e.g. UNILAG)" value="${esc(rep && rep.campus ? rep.campus : "")}">
+    <input class="tm2-input" data-f="phone" maxlength="30" inputmode="tel" placeholder="Phone number (optional)" value="${esc(rep && rep.phone ? rep.phone : "")}">`,
+  async (m) => {
+    const v = (k) => m.querySelector(`[data-f="${k}"]`).value.trim();
+    if (!v("name")) return "Please enter their name.";
+    const row = { name: v("name"), campus: v("campus") || null, phone: v("phone") || null };
+    const r = rep ? await sb.from("shop_reps").update(row).eq("id", rep.id) : await sb.from("shop_reps").insert(Object.assign({ vendor_id: vendor.id }, row));
+    if (r.error) return r.error.message;
+    showToast(rep ? "Saved." : "Rep added.", "success"); done();
+  }, rep ? "Save" : "Add rep");
+}
+const LV_REP_KIND = {
+  given: { title: "Give stock", icon: "fa-box-open", label: "Stock given", save: "Record stock given" },
+  sold: { title: "Record sales", icon: "fa-bag-shopping", label: "Sold", save: "Record sales" },
+  returned: { title: "Stock returned", icon: "fa-rotate-left", label: "Brought back", save: "Record return" },
+  cash: { title: "Cash received", icon: "fa-money-bill-wave", label: "Handed in", save: "Record cash" },
+};
+function lvRepEntryForm(rep, kind, products, done) {
+  const isCash = kind === "cash";
+  lvRepSheet(`${LV_REP_KIND[kind].title} · ${rep.name}`, isCash
+    ? `<input class="tm2-input" data-f="amount" inputmode="decimal" placeholder="Amount handed in (₦)"><input class="tm2-input" data-f="note" maxlength="300" placeholder="Note (optional)">`
+    : `<input class="tm2-input" data-f="product" list="lvRepProducts" maxlength="120" placeholder="Product (e.g. Meat pie)"><datalist id="lvRepProducts">${products.map((p) => `<option value="${esc(p)}">`).join("")}</datalist>
+       <div class="tm2-two"><input class="tm2-input" data-f="qty" inputmode="numeric" placeholder="How many"><input class="tm2-input" data-f="price" inputmode="decimal" placeholder="Price each (₦)"></div>
+       <input class="tm2-input" data-f="note" maxlength="300" placeholder="Note (optional)">`,
+  async (m) => {
+    const v = (k) => (m.querySelector(`[data-f="${k}"]`) || { value: "" }).value.trim();
+    const row = { vendor_id: vendor.id, rep_id: rep.id, kind, note: v("note") || null };
+    if (isCash) { const a = Number(v("amount").replace(/,/g, "")); if (!(a > 0)) return "Enter the amount handed in."; row.amount = a; }
+    else {
+      const q = Math.floor(Number(v("qty"))), p = Number(v("price").replace(/,/g, ""));
+      if (!v("product")) return "Which product?";
+      if (!(q > 0)) return "Enter how many.";
+      if (!(p >= 0) || v("price") === "") return "Enter the price for one.";
+      row.product = v("product"); row.qty = q; row.unit_price = p;
+    }
+    const r = await sb.from("shop_rep_entries").insert(row);
+    if (r.error) return r.error.message;
+    showToast("Recorded.", "success"); done();
+  }, LV_REP_KIND[kind].save);
+}
+async function lvOpenRepPage(rep, entries0, refreshTeam) {
+  if (!rep) return;
+  const el = lvTeamOverlay("lvRepPage", rep.name, `<p class="muted">Loading…</p>`, rep.campus || "Campus rep");
+  const draw = async () => {
+    const { data, error } = await sb.from("shop_rep_entries").select("id,rep_id,kind,product,qty,unit_price,amount,note,created_at").eq("rep_id", rep.id).order("created_at", { ascending: false }).limit(500);
+    const entries = Array.isArray(data) ? data : entries0;
+    const s = lvRepStats(entries);
+    const products = [...new Set(entries.map((e) => e.product).filter(Boolean))];
+    const line = (e) => {
+      const k = e.kind, when = new Date(e.created_at).toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+      const what = k === "cash" ? `Handed in ${lvNaira(e.amount)}` : `${LV_REP_KIND[k].label}: ${e.qty} × ${esc(e.product || "item")}${k === "sold" ? ` · ${lvNaira(e.qty * e.unit_price)}` : ""}`;
+      return `<div class="tm2-log"><i class="fa-solid ${LV_REP_KIND[k].icon} ${k}"></i><div class="tm-grow"><div>${what}</div>${e.note ? `<div class="tm2-sub2">${esc(e.note)}</div>` : ""}</div><span class="tm2-when">${when}</span></div>`;
+    };
+    el.querySelector("[data-lv-body]").innerHTML = `
+      ${error ? `<div class="tm-err">${esc(error.message)}</div>` : ""}
+      <div class="tm2-sum"><div class="tm2-sum-l">Revenue</div><div class="tm2-sum-n">${lvNaira(s.revenue)}</div>
+        <div class="tm2-sum-g"><div><b>${s.given}</b><span>Given</span></div><div><b>${s.sold}</b><span>Sold</span></div><div><b>${s.left}</b><span>Left</span></div></div>
+        <div class="tm2-sum-g two"><div><b>${lvNaira(s.cash)}</b><span>Handed in</span></div><div><b class="${s.owes > 0 ? "amber" : ""}">${lvNaira(s.owes)}</b><span>Still to hand in</span></div></div></div>
+      <div class="tm2-acts"><button type="button" data-k="given"><i class="fa-solid fa-box-open"></i>Give stock</button><button type="button" data-k="sold"><i class="fa-solid fa-bag-shopping"></i>Record sales</button><button type="button" data-k="returned"><i class="fa-solid fa-rotate-left"></i>Stock back</button><button type="button" data-k="cash"><i class="fa-solid fa-money-bill-wave"></i>Cash in</button></div>
+      <p class="tm2-h">History</p>${entries.length ? entries.map(line).join("") : `<p class="tm2-empty">Nothing yet. Start by giving ${esc(rep.name)} some stock.</p>`}
+      <div class="tm2-foot"><button type="button" class="tm2-link" id="lvRepEdit">Edit details</button><button type="button" class="tm2-link danger" id="lvRepDel">Remove rep</button></div>`;
+    el.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => lvRepEntryForm(rep, b.getAttribute("data-k"), products, async () => { await draw(); refreshTeam(); })));
+    byId("lvRepEdit").onclick = () => lvRepForm(rep, async () => { const { data: r2 } = await sb.from("shop_reps").select("id,name,campus,phone,active,created_at").eq("id", rep.id).single(); if (r2) Object.assign(rep, r2); el.querySelector(".tm-title").textContent = rep.name; el.querySelector(".tm-sub").textContent = rep.campus || "Campus rep"; refreshTeam(); });
+    byId("lvRepDel").onclick = async () => {
+      const ok = await showConfirmDialog("Their history stays safe, but they will disappear from your list.", { title: "Remove this rep?", okLabel: "Remove" });
+      if (!ok) return;
+      const r = await sb.from("shop_reps").update({ active: false }).eq("id", rep.id);
+      if (r.error) { showToast(r.error.message, "error"); return; }
+      showToast("Removed.", "success"); el.querySelector("[data-lv-close]").click(); refreshTeam();
+    };
   };
   draw();
 }
