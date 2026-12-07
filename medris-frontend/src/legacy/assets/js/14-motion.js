@@ -10562,6 +10562,23 @@ window.lvNoImageHtml = function (seed) {
     if (d.charAt(0) === "0") return "+234" + d.slice(1);
     return "+234" + d;
   }
+  // same choice sheet, for a shop calling its customer: the number is the delivery phone the customer gave on the order
+  window.lvCallCustomer = async function (orderId) {
+    var old = document.getElementById("lvCallSheet"); if (old) old.remove();
+    var name = "the customer", phone = "";
+    try { var r = await sb.from("orders").select("delivery_phone").eq("id", orderId).maybeSingle(); if (r && r.data) phone = telOf(r.data.delivery_phone); } catch (_) {}
+    var w = document.createElement("div"); w.id = "lvCallSheet"; w.className = "lvcs";
+    w.innerHTML = '<div class="lvcs-back"></div><div class="lvcs-card" role="dialog" aria-modal="true"><span class="lvcs-handle"></span><strong class="lvcs-title">Call ' + esc2(name) + '</strong>'
+      + (phone ? '<a class="lvcs-opt" href="tel:' + esc2(phone) + '" data-phone="1"><i class="fa-solid fa-phone"></i><span><b>Call on your phone</b><small>' + esc2(phone) + ' · opens your phone app</small></span></a>' : '<p class="lvcs-none">The customer did not leave a phone number on this order.</p>')
+      + '<button type="button" class="lvcs-opt" data-app="1"><i class="fa-solid fa-wave-square"></i><span><b>Call in Levromart</b><small>Free, uses your internet. Your number stays private.</small></span></button>'
+      + '<button type="button" class="lvcs-cancel">Cancel</button></div>';
+    document.body.appendChild(w);
+    w.addEventListener("click", function (e) {
+      if (e.target.closest(".lvcs-back,.lvcs-cancel")) { w.remove(); return; }
+      if (e.target.closest("[data-phone]")) { setTimeout(function () { w.remove(); }, 200); return; }
+      if (e.target.closest("[data-app]")) { w.remove(); try { callCustomerFromOrder(orderId); } catch (_) {} }
+    });
+  };
   window.lvCallVendor = async function (vendorId) {
     var old = document.getElementById("lvCallSheet"); if (old) old.remove();
     var name = "this vendor", phone = "";
