@@ -237,7 +237,10 @@ async function searchProducts(args, ctx) {
   const catalog = await getCatalog(ctx.url, ctx.serviceHeaders);
   const products = await getProductSnapshot(ctx.url, ctx.serviceHeaders);
   const q = cleanQuery(cleanText(args.query, 120));
+  const priceNow = (p) => { const v = Number(p.discount_price != null && Number(p.discount_price) > 0 ? p.discount_price : p.sale_price != null ? p.sale_price : p.rental_rate); return Number.isFinite(v) ? v : NaN; };
+  const lo = args.minPrice != null ? Number(args.minPrice) : null, hi = args.maxPrice != null ? Number(args.maxPrice) : null;
   let scored = products.map((p) => ({ p, score: productSearchScore(p, q, catalog, args) })).filter((x) => x.score > 0);
+  if (lo != null || hi != null) scored = scored.filter((x) => { const v = priceNow(x.p); return Number.isFinite(v) && v > 0 && (lo == null || v >= lo) && (hi == null || v <= hi); });
   // what the person asked for must be what the product IS: keep only products whose name/category contains the search words
   // (the best-covered ones). Only when nothing matches that way do the looser description matches stay.
   let exact = false, coreAny = false;
@@ -257,6 +260,8 @@ async function searchProducts(args, ctx) {
       const db = haversineKm(buyerLat, buyerLng, Number(b.p.vendor?.lat), Number(b.p.vendor?.lng));
       if (da !== db) return da - db;
     }
+    if (args.sort === "cheapest") return (priceNow(a.p) || Infinity) - (priceNow(b.p) || Infinity);
+    if (args.sort === "priciest") return (priceNow(b.p) || 0) - (priceNow(a.p) || 0);
     if (args.sort === "rating") return Number(b.p.vendor?.avg_rating || 0) - Number(a.p.vendor?.avg_rating || 0);
     if (args.sort === "newest") return new Date(b.p.created_at || 0) - new Date(a.p.created_at || 0);
     if (args.sort === "popular") return Number(b.p.view_count || 0) - Number(a.p.view_count || 0);
@@ -637,9 +642,9 @@ async function getDeliveryToCampus(args, ctx) {
 const TOOL_DECLARATIONS = [
   {
     name: "search_products",
-    description: "Search the live Levromart catalogue using product names, descriptions, categories and sectors. Use this for exact products and broad concepts such as shoes, watches, jewelry, food, medical equipment, ice cream, etc. Related terms are supported.",
+    description: "Search the live Levromart catalogue using product names, descriptions, categories and sectors. Use this for exact products and broad concepts such as shoes, watches, jewelry, food, medical equipment, ice cream, etc. Related terms are supported. Supports a naira price range (minPrice, maxPrice, for example products at 500 to 1000 naira) and sort=cheapest. For a price-only request leave query empty.",
     parameters: { type: "OBJECT", properties: {
-      query: { type: "STRING" }, sector: { type: "STRING" }, category: { type: "STRING" }, listingType: { type: "STRING", enum: ["sale", "rent", "both"] }, buyOnly: { type: "BOOLEAN" }, rentOnly: { type: "BOOLEAN" }, nearest: { type: "BOOLEAN" }, sort: { type: "STRING", enum: ["relevance", "rating", "newest", "popular"] }, limit: { type: "INTEGER" }
+      query: { type: "STRING" }, sector: { type: "STRING" }, category: { type: "STRING" }, listingType: { type: "STRING", enum: ["sale", "rent", "both"] }, buyOnly: { type: "BOOLEAN" }, rentOnly: { type: "BOOLEAN" }, nearest: { type: "BOOLEAN" }, sort: { type: "STRING", enum: ["relevance", "rating", "newest", "popular", "cheapest", "priciest"] }, minPrice: { type: "NUMBER" }, maxPrice: { type: "NUMBER" }, limit: { type: "INTEGER" }
     }, required: ["query"] }
   },
   {
@@ -939,6 +944,9 @@ function priceRange(text) {
   if (m) { const b = nairaOf(m[1]); if (b != null) return { min: 0, max: b, text: m[0] }; }
   m = new RegExp(`(?:above|over|more than|at least|from|min(?:imum)?)\\s*(${NUM})`).exec(t);
   if (m) { const a = nairaOf(m[1]); if (a != null) return { min: a, max: Infinity, text: m[0] }; }
+  // one price ("sold for 500", "at ₦1k", "around 2000"): that price and a little either side of it
+  m = new RegExp(`(?:sold for|selling for|sells? for|costs?|costing|priced? (?:at|of)|price of|around|about|roughly|for|at)\\s*(${NUM})`).exec(t);
+  if (m) { const a = nairaOf(m[1]); if (a != null && (a >= 50 || /k|m|₦|naira/.test(m[1]))) return { min: Math.round(a * 0.75), max: Math.round(a * 1.25), text: m[0], around: a }; }
   return null;
 }
 // "something to stand my phone" -> "phone stand"; "something for my hair" -> "hair"
@@ -1017,10 +1025,42 @@ function nameMatches(results, term) {
 function stars(v) { const r = Number(v.avg_rating || 0), n = Number(v.review_count || 0); return n > 0 ? `⭐ ${r.toFixed(1)} (${n} review${n === 1 ? "" : "s"})` : "new shop, no reviews yet"; }
 const EMOJI = [[/skin|cream|lotion|serum|soap|beauty|makeup|lip/, "🧴"], [/hair|wig|bundle/, "💇🏾‍♀️"], [/shoe|sneaker|slide|sandal/, "👟"], [/bag|backpack|purse/, "👜"], [/dress|gown|cloth|shirt|top|jean|wear|fashion/, "👗"], [/phone|iphone|charger|gadget|laptop|earpod|airpod|power/, "📱"], [/food|chips|snack|drink|juice|cake|shawarma|rice|meal/, "🍔"], [/perfume|scent|fragrance|spray/, "🌸"], [/book|stationery|pen/, "📚"], [/jewel|ring|necklace|watch|bracelet/, "💍"]];
 function emojiFor(term) { for (const [re, e] of EMOJI) if (re.test(term)) return e; return "🛍️"; }
+// "I need products for 500 and 1000", "what do you have under 2k", "something cheap": no product named, only a price (or "cheap").
+// Answer straight from the live catalogue, closest to the price first, and offer to narrow by category.
+const PRICE_FILLER = new Set("something anything somethings i me my we you levi please pls need needs want wants like looking look for find show give get got me any some all every product products item items thing things stuff good goods that who which what whats what's where do does did have has there is are was can could would will sold sell sells selling sale buy buying buyable costs cost costing price prices priced pricing worth from between and to at around about roughly under below above over less more than least most max maximum min minimum budget within up naira ngn cheap cheaper cheapest affordable inexpensive lowest low very super the a an of on in with can be it its it's the one ones".split(" "));
+async function priceOnlyAnswer(latest, messages, ctx) {
+  let low = normalize(latest); for (let i = 0; i < 3 && CORRECTION.test(low); i++) low = low.replace(CORRECTION, "");
+  const range = priceRange(low);
+  const cheap = /\b(cheap|cheapest|affordable|inexpensive|lowest price|budget friendly)\b/.test(low);
+  if (!range && !cheap) return null;
+  let rest = low; if (range) rest = rest.replace(range.text, " ");
+  const leftover = rest.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w && !PRICE_FILLER.has(w) && !/^\d[\d,]*(k|m)?$/.test(w));
+  if (leftover.length) return null;   // a product was named: the normal search handles it with the price range
+  const sort = range && range.around ? null : (cheap || (range && range.min === 0) ? "cheapest" : null);
+  const r = await searchProducts({ query: "", limit: 60, minPrice: range ? range.min : null, maxPrice: range && range.max !== Infinity ? range.max : null, sort: sort || "popular", nearest: ctx.lat != null }, ctx);
+  let rows = (r.results || []).filter((p) => p.vendor);
+  const pv = (p) => Number(p.discount_price != null && Number(p.discount_price) > 0 ? p.discount_price : p.sale_price != null ? p.sale_price : p.rental_rate);
+  if (range && range.around) rows.sort((a, b) => Math.abs(pv(a) - range.around) - Math.abs(pv(b) - range.around));
+  const label = !range ? "" : range.around ? `around ${money(range.around)}` : range.max === Infinity ? `above ${money(range.min)}` : range.min ? `between ${money(range.min)} and ${money(range.max)}` : `under ${money(range.max)}`;
+  if (!rows.length) {
+    const any = await searchProducts({ query: "", limit: 8, sort: "cheapest", nearest: ctx.lat != null }, ctx);
+    const cheapest = (any.results || []).filter((p) => p.vendor).slice(0, 6);
+    if (!cheapest.length) return null;
+    return `🛍️ I couldn't find products ${label || "like that"} on Levromart right now.\n\n**The cheapest I have:**\n${cheapest.map((p, i) => `${i + 1}. **${p.name}** · ${money(pv(p))} from **${p.vendor.business_name}**`).join("\n")}\n\nWant me to look at a different price? ${"[[PRODUCTS:" + cheapest.map((p) => p.id).join(",") + "]]"}`;
+  }
+  const top = rows.slice(0, 8);
+  const lines = top.map((p, i) => `${i + 1}. **${p.name}** · ${money(pv(p))} from **${p.vendor.business_name}**${p.category ? ` · ${p.category}` : ""}`);
+  const cats = [...new Set(rows.map((p) => p.category).filter(Boolean))].slice(0, 5);
+  const more = rows.length > top.length ? ` (${rows.length} in total)` : "";
+  const ask = cats.length > 1 ? `\n\nWant one kind? Tell me: ${cats.join(", ")}.` : "";
+  return `💸 **${range ? "Products " + label : "The cheapest products on Levromart"}${more}:**\n${lines.join("\n")}${ask}\n\n[[PRODUCTS:${top.map((p) => p.id).join(",")}]]`;
+}
 async function quickFind(messages, ctx) {
   const latest = String([...messages].reverse().find((m) => m?.role === "user")?.content || "");
   const low = normalize(latest);
   if (!low || NOT_PRODUCT_INTENT.test(low)) return null;
+  const priceAns = await priceOnlyAnswer(latest, messages, ctx).catch(() => null);
+  if (priceAns) return priceAns;
   const direct = productTerm(latest);
   const followup = FOLLOWUP.test(low.replace(CORRECTION, ""));
   const range = priceRange(low) || (followup ? lastRange(messages) : null);
