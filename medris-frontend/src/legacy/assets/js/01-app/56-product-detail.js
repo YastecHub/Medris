@@ -204,7 +204,7 @@ async function __levroOriginalRenderProductDetail(productId, opts) {
         // details stay off the storefront entirely (see the chat contact-info
         // guard for why: this is the same "don't let a sale move off-platform
         // before the platform's been paid" decision, applied here too).
-        return `<button class="btn btn-sm" onclick="startConversationWithVendor('${product.vendor.id}')"><i class='fa-solid fa-comment-dots'></i> Message vendor</button>`;
+        return `<button class="btn btn-sm" onclick="startConversationWithVendor('${product.vendor.id}')"><i class='fa-solid fa-comment-dots'></i> Message vendor</button><button class="btn btn-sm btn-outline" onclick="lvCallVendor('${product.vendor.id}')"><i class='fa-solid fa-phone'></i> Call</button>`;
       })()}
       ${`<span class="badge ${ratingBadgeClass(Number(st.avg_rating ?? 0))}"><i class="fa-solid fa-star"></i> ${Number(st.avg_rating ?? 0).toFixed(1)} (${Number(st.review_count ?? 0)})</span>`}
     </div>
