@@ -266,7 +266,6 @@ function storefrontFollowWrapLoadingInnerHtml() {
 }
 function storefrontPackagesInnerHtml(v, packages) {
   return `<div class="storefront-section-head">
-      <h3>Special packages</h3>
       ${packages && packages.length ? `<button type="button" class="icon-btn package-search-toggle" aria-label="Search special packages" title="Search packages" onclick="toggleStorefrontPackageSearch(event)"><i class="fa-solid fa-magnifying-glass"></i></button>` : ""}
     </div>
     ${packages && packages.length ? `<div class="storefront-packages-body" id="storefrontPackagesBody">
@@ -279,7 +278,7 @@ function storefrontPackagesInnerHtml(v, packages) {
     </div>` : `<div class="empty-state">No packages listed yet.</div>`}`;
 }
 function storefrontPackagesLoadingInnerHtml() {
-  return `<div class="storefront-section-head"><h3>Special packages</h3></div><p class="muted">Loading…</p>`;
+  return `<p class="muted">Loading…</p>`;
 }
 function storefrontReviewsInnerHtml(st, reviews) {
   if (reviews && reviews.length > 0) {
