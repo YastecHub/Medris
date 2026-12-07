@@ -10550,3 +10550,33 @@ window.lvNoImageHtml = function (seed) {
   }
   new MutationObserver(function () { if (T) return; T = setTimeout(function () { T = 0; try { move(); } catch (_) {} }, 50); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ===== Call a vendor: choose to call on your phone (opens the phone app straight away) or in Levromart ===== */
+(function () {
+  "use strict";
+  function esc2(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function telOf(raw) {
+    var d = String(raw || "").replace(/[^\d+]/g, ""); if (!d) return "";
+    if (d.indexOf("+") === 0) return d;
+    if (d.indexOf("234") === 0) return "+" + d;
+    if (d.charAt(0) === "0") return "+234" + d.slice(1);
+    return "+234" + d;
+  }
+  window.lvCallVendor = async function (vendorId) {
+    var old = document.getElementById("lvCallSheet"); if (old) old.remove();
+    var name = "this vendor", phone = "";
+    try { var r = await sb.from("vendors").select("business_name,phone").eq("id", vendorId).maybeSingle(); if (r && r.data) { name = r.data.business_name || name; phone = telOf(r.data.phone); } } catch (_) {}
+    var w = document.createElement("div"); w.id = "lvCallSheet"; w.className = "lvcs";
+    w.innerHTML = '<div class="lvcs-back"></div><div class="lvcs-card" role="dialog" aria-modal="true"><span class="lvcs-handle"></span><strong class="lvcs-title">Call ' + esc2(name) + '</strong>'
+      + (phone ? '<a class="lvcs-opt" href="tel:' + esc2(phone) + '" data-phone="1"><i class="fa-solid fa-phone"></i><span><b>Call on your phone</b><small>' + esc2(phone) + ' · opens your phone app</small></span></a>' : '<p class="lvcs-none">This vendor has not added a phone number.</p>')
+      + '<button type="button" class="lvcs-opt" data-app="1"><i class="fa-solid fa-wave-square"></i><span><b>Call in Levromart</b><small>Free, uses your internet. Your number stays private.</small></span></button>'
+      + '<button type="button" class="lvcs-cancel">Cancel</button></div>';
+    document.body.appendChild(w);
+    function close() { w.remove(); }
+    w.addEventListener("click", function (e) {
+      if (e.target.closest(".lvcs-back,.lvcs-cancel")) { close(); return; }
+      if (e.target.closest("[data-phone]")) { setTimeout(close, 200); return; }   // the link itself opens the phone app
+      if (e.target.closest("[data-app]")) { close(); try { callVendorFromOrder(vendorId); } catch (_) {} }
+    });
+  };
+})();

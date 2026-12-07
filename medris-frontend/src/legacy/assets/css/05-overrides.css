@@ -11492,3 +11492,19 @@ html[data-levro-motion="calm"]:root:root:root:root:root:root body .lvw-card.lvw3
 html:root:root:root body .ve-row .ve-row-ico{background:none!important;box-shadow:none!important;border-radius:0;width:2rem;height:2rem;font-size:1.2rem;color:var(--text,#111)!important}
 html:root:root:root body .ve-row .ve-row-ico i{color:inherit!important}
 html:root:root:root body[data-view="vendorEditProfile"] #app .dash-actions .quick-action-icon,html:root:root:root body[data-view="vendorEditProfile"] #app .dash-actions .quick-action-icon i{color:var(--text,#111)!important}
+
+/* ===== Call sheet: phone or Levromart ===== */
+.lvcs{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center}
+.lvcs-back{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.lvcs-card{position:relative;width:100%;max-width:520px;background:var(--bg,#fff);color:var(--text,#111);border-radius:24px 24px 0 0;padding:.7rem 1.1rem calc(1rem + env(safe-area-inset-bottom,0px));animation:lvcsUp .22s ease both}
+@keyframes lvcsUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.lvcs-handle{display:block;width:42px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--text,#111) 22%,transparent);margin:0 auto .8rem}
+.lvcs-title{display:block;font-size:1.15rem;font-weight:800;margin:0 0 .6rem}
+.lvcs-opt{display:flex;align-items:center;gap:.9rem;width:100%;padding:.9rem 0;background:transparent;border:0;border-top:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent);text-align:left;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+.lvcs-opt i{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#05b97f,#0a9bd0 55%,#2556e8)}
+.lvcs-opt b{display:block;font-size:1rem}.lvcs-opt small{display:block;color:var(--text-muted,#667);font-size:.82rem;margin-top:.1rem}
+.lvcs-none{margin:.2rem 0 .6rem;color:var(--text-muted,#667);font-size:.9rem}
+.lvcs-cancel{display:block;width:100%;margin-top:.4rem;padding:.8rem;background:transparent;border:0;border-top:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent);font:inherit;font-weight:700;color:var(--text-muted,#667);cursor:pointer}
+html:root:root body #app .lv-sf-call{margin-left:.5rem}
+html:root:root:root body .lvcs .lvcs-cancel{background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent)!important;color:var(--text-muted,#667)!important;box-shadow:none!important;border-radius:0!important}
+html:root:root:root body .lvcs .lvcs-opt{background:transparent!important;box-shadow:none!important}
