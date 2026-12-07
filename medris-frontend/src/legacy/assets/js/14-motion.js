@@ -7601,7 +7601,7 @@ window.lvGoToNewOrder = function (orderId) {
    a moment after it worked, asks "Repeat ... detected" instead of sending it again and flooding the shop. ===== */
 (function () {
   "use strict";
-  var RECENT = {}, TTL = 3 * 60 * 1000;
+  var RECENT = {}, TTL = 15 * 1000, STARTED = {};   // a repeat is only a second tap within 15 seconds of the first, never a fresh order minutes later
   window.lvRepeatMark = function (key) { RECENT[key] = Date.now(); };
   window.lvRepeatCheck = async function (key, o) {
     var t = RECENT[key];
@@ -7634,6 +7634,7 @@ window.lvGoToNewOrder = function (orderId) {
     var f = window[name]; if (typeof f !== "function" || f.__lvOnce) return;
     var w = async function () {
       var args = [].slice.call(arguments), key = "order:" + name + ":" + JSON.stringify(args) + ":" + (function () { try { return JSON.stringify(currentViewParams || {}); } catch (_) { return ""; } })();
+      if (running[key] && STARTED[key] && Date.now() - STARTED[key] > 60000) delete running[key];   // a stuck earlier attempt never counts
       var recent = RECENT[key] && Date.now() - RECENT[key] < TTL;
       var deferred = !!(recent && !running[key] && DEFER[name]);   // the buy / checkout sheet comes first; the repeat question comes after it
       if ((running[key] || recent) && !deferred) {
@@ -7644,7 +7645,7 @@ window.lvGoToNewOrder = function (orderId) {
         asking = false;
         if (!ok) return;
       }
-      var started = Date.now(); running[key] = (running[key] || 0) + 1;
+      var started = Date.now(); STARTED[key] = started; running[key] = (running[key] || 0) + 1;
       var mine = deferred ? { done: false } : null; if (mine) repeatCtx = mine;
       try { return await f.apply(this, args); }
       finally { running[key]--; if (!running[key]) delete running[key]; if (repeatCtx === mine) repeatCtx = null; if (okAt >= started) RECENT[key] = Date.now(); }
@@ -8511,8 +8512,24 @@ window.lvNoImageHtml = function (seed) {
     if (!tune) { tune = new Audio(); tune.preload = "auto"; tune.loop = true; }
     if (tune.getAttribute("data-id") !== m.id) { tune.setAttribute("data-id", m.id); tune.src = "/music/" + m.id + ".mp3"; }
     tune.muted = !!muted;
-    try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {}
+    try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () { retryOnTouch(); }); } catch (_) { retryOnTouch(); }
   }
+  // phones may refuse to start sound that did not begin from a tap: try again on the viewer's first touch
+  function retryOnTouch() {
+    if (retryOnTouch.on) return; retryOnTouch.on = true;
+    var go = function () { retryOnTouch.on = false; ["pointerdown", "touchstart", "click"].forEach(function (ev) { document.removeEventListener(ev, go, true); }); if (tune && tune.getAttribute("data-id") && tune.paused) { try { var pr = tune.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (_) {} } };
+    ["pointerdown", "touchstart", "click"].forEach(function (ev) { document.addEventListener(ev, go, true); });
+  }
+  // the first tap anywhere unlocks the audio element, so music can start by itself later when an update opens
+  (function () {
+    var done = false, tiny = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+    function unlock() {
+      if (done) return; done = true;
+      ["pointerdown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+      try { if (!tune) { tune = new Audio(); tune.preload = "auto"; tune.loop = true; } if (tune.getAttribute("data-id")) return; tune.muted = true; tune.src = tiny; var pr = tune.play(); if (pr && pr.then) pr.then(function () { if (!tune.getAttribute("data-id")) { tune.pause(); tune.removeAttribute("src"); } }).catch(function () {}); } catch (_) {}
+    }
+    ["pointerdown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  })();
   function tuneStop() { if (!tune) return; try { tune.pause(); tune.removeAttribute("data-id"); tune.removeAttribute("src"); tune.load(); } catch (_) {} }
   function musicPill(m) { var off = tuneMuted(); return '<button type="button" class="lvst-mu' + (off ? " off" : "") + '" data-mute aria-pressed="' + off + '" aria-label="Music: ' + E(m.name) + '. Tap to turn the sound on or off"><i class="fa-solid fa-music"></i><span>' + E(m.name) + '</span><i class="lvst-mu-v fa-solid ' + (off ? "fa-volume-xmark" : "fa-volume-high") + '"></i></button>'; }
   function toggleMute() {
