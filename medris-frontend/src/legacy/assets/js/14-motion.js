@@ -9920,6 +9920,8 @@ window.lvNoImageHtml = function (seed) {
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute("content", col); });
   }
   function barFor(cv, wallet) {
+    // the bar always follows the page colour of the current mode (light, dark or black); banners fade into it, so no banner colour is ever painted on the bar
+    try { barLast = ""; var th0 = document.documentElement.getAttribute("data-theme") || "light"; syncSystemBarColorForTheme(th0); } catch (_) {} return;
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent || "")) return;
     var col = "";
     if (cv) {
