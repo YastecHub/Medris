@@ -6,7 +6,7 @@ function syncSystemBarColorForTheme(theme) {
   const liveBg = (rootStyles.getPropertyValue("--bg") || "").trim();
   const fallback = { light: "#f5f7fa", dark: "#1b1f23", black: "#000000" };
   // both tags (the light-phone one and the dark-phone one) follow the app's own theme, so the top of the phone always matches the app
-  metas.forEach((m) => m.setAttribute("content", liveBg || fallback[theme] || fallback.light));
+  metas.forEach((m) => m.setAttribute("content", theme === "black" ? "#000000" : (liveBg || fallback[theme] || fallback.light)));
   // always see-through: the page (carousel) draws under the clock; "default" painted a solid white bar on the installed iPhone app
   if (apple) apple.setAttribute("content", "black-translucent");
 }
