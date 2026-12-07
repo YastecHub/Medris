@@ -2,7 +2,7 @@
 function renderTerms() {
   return `<div class="legal-page">
     <h2>Terms of Service</h2>
-    <p class="muted">Last updated: 7 December 2026</p>
+    <p class="muted">Last updated: 8 December 2026</p>
     <p>Levromart is an online marketplace that connects buyers with independent vendors, mostly students and small businesses around university campuses and cities across Nigeria. Listings include products, services, rentals, packages/bundles, healthcare equipment, food, electronics and more, for both rental and outright purchase. By creating an account or using Levromart, you agree to these terms.</p>
 
     <h3>1. What Levromart is (and isn't)</h3>
@@ -31,7 +31,7 @@ function renderTerms() {
     <h3>4. Messaging, calls &amp; chat history</h3>
     <ul>
       <li>Customers and vendors can message each other only while they have an accepted order together. A vendor cannot see a customer's name until the order is accepted.</li>
-      <li>In-app voice calls are available in the same conversations. Calls run through the Levromart app and your internet connection; your phone number is not shown to the other person. Levromart does not record call audio. A vendor's business phone number is shown on their shop, so customers can also choose to call them on their phone (outside Levromart). Those phone calls are between you and the vendor and are not recorded or monitored by Levromart.</li>
+      <li>In-app voice calls are available in the same conversations. Calls run through the Levromart app and your internet connection; your phone number is not shown to the other person. Levromart does not record call audio. A vendor's business phone number is shown on their shop, so customers can also choose to call them on their phone (outside Levromart). The phone number you give for delivery on an order is shown to that shop, so the shop can also call you on your phone about that order. Those phone calls are between you and the vendor and are not recorded or monitored by Levromart.</li>
       <li>When an order is completed, the conversation stays open for 24 hours (30 minutes after a cancelled order) and then closes, unless you allow a shop's request to message you again (for 24 hours): it leaves your chat list and can no longer be opened or continued, so the two sides do not keep communicating outside an order. The messages are not deleted. They are kept securely as a record for disputes, fraud prevention and legal requirements, and Levromart administrators can review them when needed. If you later place a new order with the same vendor, the conversation reopens with its earlier messages.</li>
       <li>Keep conversations and calls about the order. Do not use them to harass anyone, to share anyone's personal phone number, or to move a sale off Levromart to avoid commission or payment protections. A vendor's business phone number on their shop may be used to call them about their products and orders only. Levromart administrators may review a conversation when a report or dispute is raised, and may restrict messaging or calling for accounts that break these rules.</li>
       <li>Calls need microphone permission. You can allow incoming-call notifications in your device and Levromart settings; if they are off you may miss a call.</li>
@@ -75,12 +75,12 @@ function renderTerms() {
 function renderPrivacy() {
   return `<div class="legal-page">
     <h2>Privacy Policy</h2>
-    <p class="muted">Last updated: 7 December 2026</p>
+    <p class="muted">Last updated: 8 December 2026</p>
     <p>This explains what personal data Levromart collects, why, and how it's protected.</p>
 
     <h3>1. What we collect</h3>
     <ul>
-      <li><strong>Account data:</strong> name, email, phone, city, the school or campus you choose, and (for vendors) business details (a vendor's business phone number is shown on their shop so customers can call them) and verification documents such as a student ID card, biodata page, CAC document or, for sellers who are not students, another valid ID card.</li>
+      <li><strong>Account data:</strong> name, email, phone, city, the school or campus you choose, and (for vendors) business details (a vendor's business phone number is shown on their shop so customers can call them; the delivery phone number a customer gives on an order is shown to that shop so it can call about the order) and verification documents such as a student ID card, biodata page, CAC document or, for sellers who are not students, another valid ID card.</li>
       <li><strong>Payout details (vendors):</strong> the bank name, account number and account name you add so we can pay you. Paystack also keeps them as a transfer recipient so withdrawals can be sent from Levromart's Paystack balance.</li>
       <li><strong>Bank account for withdrawals (customers):</strong> the bank name, the account name and the last four digits of the account you add so we can send money from your Levromart wallet to you. We do not keep the full account number; the payment provider holds it as a transfer recipient. If the account cannot be saved straight away, the number is kept with your own login only until it can be saved, and is then removed.</li>
       <li><strong>Withdrawal records (vendors):</strong> when you withdraw money from your wallet we keep the amount, the time, the orders it covers and the decision, including the reason if Levromart declined a request.</li>
