@@ -10269,7 +10269,7 @@ window.lvNoImageHtml = function (seed) {
       if (firstBatch) {
         var id = r.getAttribute("data-product-id"), cn = catOf(id), sn = sectorOf(id);
         // the product's own category when 3 or more share it, else its wider sector when 3 or more share that, else "More for you"
-        c = cn && catN[cn] >= 3 ? cn : (sn && secN[sn] >= 3 ? sn : MORE);
+        c = cn && catN[cn] >= 2 ? cn : (sn && secN[sn] >= 2 ? sn : (cn || MORE));
       }
       if (!by[c]) { by[c] = []; order.push(c); }
       by[c].push(r);
@@ -10277,7 +10277,7 @@ window.lvNoImageHtml = function (seed) {
     if (firstBatch) {
       // categories with plenty of products first (mixed up, not ranked); the ones with only one or two share "More for you" at the bottom
       order.slice().forEach(function (c) {
-        if (c === MORE || by[c].length >= 3) return;
+        if (c === MORE || by[c].length >= 1) return;
         if (!by[MORE]) { by[MORE] = []; order.push(MORE); }
         by[MORE] = by[MORE].concat(by[c]); by[c] = [];
       });
@@ -10305,7 +10305,15 @@ window.lvNoImageHtml = function (seed) {
     groupRows.forEach(function (r) { used[r.getAttribute("data-product-id")] = 1; });
     sec.querySelectorAll(".lv-ad-fill[data-pid]").forEach(function (x) { used[x.getAttribute("data-pid")] = 1; });
     if (map && map.forEach) map.forEach(function (p, id) { if (!used[id] && p && p.photos && p.photos[0]) pool.push(p); });
-    if (!pool.length) return null;
+    if (!pool.length) {
+      // nothing else to feature: a Levromart tile, so a short row never has a hole
+      var pv0 = document.createElement("div");
+      pv0.className = "lv-ad-fill lv-ad-promo"; pv0.setAttribute("data-pid", "promo" + (window.__lvAdN = (window.__lvAdN || 0) + 1)); pv0.style.gridColumn = "span " + span;
+      pv0.setAttribute("role", "button");
+      pv0.onclick = function () { if (window.lvOpenLevi) window.lvOpenLevi(); };
+      pv0.innerHTML = '<div class="lv-ad-txt"><b>Can\u2019t see it?</b><em>Ask Levi to find it for you</em><span class="lv-ad-go">Ask Levi \u2192</span></div>';
+      return pv0;
+    }
     var p = pool[Math.floor(Math.random() * pool.length)];
     // every other tile advertises a shop (its logo, name, rating and a product picture) instead of one product
     window.__lvAdN = (window.__lvAdN || 0) + 1;
