@@ -11508,3 +11508,46 @@ html:root:root:root body[data-view="vendorEditProfile"] #app .dash-actions .quic
 html:root:root body #app .lv-sf-call{margin-left:.5rem}
 html:root:root:root body .lvcs .lvcs-cancel{background:transparent!important;border:0!important;border-top:1px solid color-mix(in srgb,var(--text,#111) 10%,transparent)!important;color:var(--text-muted,#667)!important;box-shadow:none!important;border-radius:0!important}
 html:root:root:root body .lvcs .lvcs-opt{background:transparent!important;box-shadow:none!important}
+/* ===== Order progress: every step keeps its own colour (not all green once completed), and the line between two steps blends from one colour to the next ===== */
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step:nth-child(1){--st:#f59e0b;--pv:#f59e0b}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step:nth-child(2){--st:#3b82f6;--pv:#f59e0b}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step:nth-child(3){--st:#8b5cf6;--pv:#3b82f6}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step:nth-child(4){--st:#f97316;--pv:#8b5cf6}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step:nth-child(5){--st:#16a34a;--pv:#f97316}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step:nth-child(6){--st:#0ea5a4;--pv:#16a34a}
+/* trackers with only 4 steps: placed, confirmed, out for delivery, delivered */
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker:not(:has(.od-step:nth-child(5))) .od-step:nth-child(3){--st:#f97316;--pv:#3b82f6}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker:not(:has(.od-step:nth-child(5))) .od-step:nth-child(4){--st:#16a34a;--pv:#f97316}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-done .od-step-dot,html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-current .od-step-dot{background:var(--st)!important;color:#fff!important}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-current .od-step-dot{box-shadow:0 0 0 5px color-mix(in srgb,var(--st) 24%,transparent)!important}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-done .od-step-label,html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-current .od-step-label{color:var(--st)!important}
+html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-done::before,html:root:root:root:root:root:rootbody #app#app .od-page .od-tracker .od-step.is-current::before{border-top:0!important;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--pv),var(--st))!important}
+/* Message and Call: neutral, white in light mode and black in dark/black, text and icons follow the mode */
+html:root:root:root:root:root:root body #app#app .od-page .od-btn-light{background:transparent!important;color:var(--text)!important;border:1.5px solid color-mix(in srgb,var(--text) 22%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root:root:root body #app#app .od-page .od-btn-light i{color:var(--text)!important}
+
+/* ===== Order progress: every step keeps its own colour (not all green once completed), and the line between two steps blends from one colour to the next ===== */
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step:nth-child(1){--st:#f59e0b;--pv:#f59e0b}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step:nth-child(2){--st:#3b82f6;--pv:#f59e0b}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step:nth-child(3){--st:#8b5cf6;--pv:#3b82f6}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step:nth-child(4){--st:#f97316;--pv:#8b5cf6}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step:nth-child(5){--st:#16a34a;--pv:#f97316}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step:nth-child(6){--st:#0ea5a4;--pv:#16a34a}
+/* trackers with only 4 steps: placed, confirmed, out for delivery, delivered */
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker:not(:has(.od-step:nth-child(5))) .od-step:nth-child(3){--st:#f97316;--pv:#3b82f6}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker:not(:has(.od-step:nth-child(5))) .od-step:nth-child(4){--st:#16a34a;--pv:#f97316}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-done .od-step-dot,html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-current .od-step-dot{background:var(--st)!important;color:#fff!important}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-current .od-step-dot{box-shadow:0 0 0 5px color-mix(in srgb,var(--st) 24%,transparent)!important}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-done .od-step-label,html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-current .od-step-label{color:var(--st)!important}
+html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-done::before,html:root:root:root:root:root:root[data-theme] body #app#app .od-page .od-tracker .od-step.is-current::before{border-top:0!important;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--pv),var(--st))!important}
+/* Message and Call: neutral, white in light mode and black in dark/black, text and icons follow the mode */
+html:root:root:root:root:root:root body #app#app .od-page .od-btn-light{background:transparent!important;color:var(--text)!important;border:1.5px solid color-mix(in srgb,var(--text) 22%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root:root:root body #app#app .od-page .od-btn-light i{color:var(--text)!important}
+/* ===== Sign-in / onboarding: true black (not dark green), and no floating cart/bag chips around the character ===== */
+#loginModal.lv-auth .lv-auth-art .lv-chip{display:none!important}
+html[data-splash="dark"] .lv-onb,html[data-splash="dark"] #loginModal.lv-auth,html[data-splash="auto"] .lv-onb,html[data-splash="auto"] #loginModal.lv-auth{background:#000!important}
+html[data-splash="dark"] #loginModal.lv-auth .modal-content,html[data-splash="auto"] #loginModal.lv-auth .modal-content{background:transparent!important}
+html[data-splash="dark"] #loginModal.lv-auth :is(input,select,textarea),html[data-splash="auto"] #loginModal.lv-auth :is(input,select,textarea){background:#0b0b0b!important;border-color:#222!important}
+html[data-splash="dark"] #loginModal.lv-auth :is(.lv-card,.lv-field,.lv-form,.lv-social,.lv-oauth,.lv-btn-alt,.lv-ghost,.google-auth-btn),html[data-splash="auto"] #loginModal.lv-auth :is(.lv-card,.lv-field,.lv-form,.lv-social,.lv-oauth,.lv-btn-alt,.lv-ghost,.google-auth-btn){background:#0b0b0b!important;border-color:#222!important}
+html[data-splash="dark"]{--lv-line:#222}
+html[data-splash="dark"] .lv-bgfx i,html[data-splash="auto"] .lv-bgfx i{border-color:rgba(63,185,127,.10);background:rgba(63,185,127,.04)}
