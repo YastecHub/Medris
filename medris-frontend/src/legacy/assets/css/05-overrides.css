@@ -11551,3 +11551,7 @@ html[data-splash="dark"] #loginModal.lv-auth :is(input,select,textarea),html[dat
 html[data-splash="dark"] #loginModal.lv-auth :is(.lv-card,.lv-field,.lv-form,.lv-social,.lv-oauth,.lv-btn-alt,.lv-ghost,.google-auth-btn),html[data-splash="auto"] #loginModal.lv-auth :is(.lv-card,.lv-field,.lv-form,.lv-social,.lv-oauth,.lv-btn-alt,.lv-ghost,.google-auth-btn){background:#0b0b0b!important;border-color:#222!important}
 html[data-splash="dark"]{--lv-line:#222}
 html[data-splash="dark"] .lv-bgfx i,html[data-splash="auto"] .lv-bgfx i{border-color:rgba(63,185,127,.10);background:rgba(63,185,127,.04)}
+
+/* shop banner carousel in Browse: the scroll row must not cut the glow and outline of the rounded banners at the top and bottom */
+html:root:root:root:root body #app#app .pg-ad-row{padding:1.6rem 1rem 3rem!important;margin:-1.6rem -1rem -2.8rem!important;overflow-y:visible!important;clip-path:inset(-3rem 0 -4rem 0)}
+html:root:root:root:root body #app#app .pg-ad{overflow:visible!important}
