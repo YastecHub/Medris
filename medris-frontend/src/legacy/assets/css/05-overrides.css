@@ -11723,3 +11723,6 @@ html:root:root:root:root body #app .lv-cover-actions,html:root:root:root:root bo
 html:root:root:root:root body #app#app .rqf-main{min-height:0!important;padding-bottom:5.5rem!important}
 html:root:root:root:root body #app#app .rqf-main #postEquipmentRequestBtn{position:static!important;margin-top:1.4rem!important;bottom:auto!important}
 #lvPhoneSheet{z-index:100002!important}
+
+/* admin: red number on Orders */
+html:root body .lv-ord-badge.hidden{display:none!important}

@@ -10842,3 +10842,46 @@ window.lvNoImageHtml = function (seed) {
   }
   setTimeout(gate, 2600); setTimeout(gate, 6000);
 })();
+
+/* ===== Admin: a red number on "Orders" for every order that is not finished yet, plus a reminder every 15 minutes ===== */
+(function () {
+  "use strict";
+  var OPEN = ["pending", "confirmed", "handed_over", "payment_unresolved", "disputed"], busy = false, lastNudge = 0, NUDGE_MS = 15 * 60 * 1000;
+  function isAdmin() { return typeof session !== "undefined" && session && typeof profile !== "undefined" && profile && profile.role === "admin"; }
+  function paint(n) {
+    window.__lvOrdersOpen = n;
+    document.querySelectorAll(".lv-ord-badge").forEach(function (b) { b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hidden", !n); });
+    try { if (typeof renderBottomNav === "function") renderBottomNav(); } catch (_) {}
+  }
+  window.lvOrdersOpenRefresh = async function () {
+    if (busy || typeof sb === "undefined" || !isAdmin()) return;
+    busy = true;
+    try {
+      var r = await sb.from("orders").select("id", { count: "exact", head: true }).in("status", OPEN);
+      if (r && !r.error && typeof r.count === "number" && r.count !== (window.__lvOrdersOpen || 0)) paint(r.count);
+      else if (r && !r.error && window.__lvOrdersOpen == null) paint(r.count || 0);
+    } catch (_) {} finally { busy = false; }
+  };
+  function nudge() {
+    if (document.hidden || !isAdmin()) return;
+    var n = Number(window.__lvOrdersOpen || 0); if (!n || Date.now() - lastNudge < NUDGE_MS) return;
+    lastNudge = Date.now();
+    try { showToast(n + (n === 1 ? " order is" : " orders are") + " not completed yet. Open Orders to follow them up.", "info"); } catch (_) {}
+  }
+  setInterval(function () { window.lvOrdersOpenRefresh(); }, 60000);
+  setInterval(nudge, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { window.lvOrdersOpenRefresh(); nudge(); } });
+  setTimeout(function () { window.lvOrdersOpenRefresh(); lastNudge = 0; setTimeout(nudge, 2500); }, 4000);
+  var w = window.renderBottomNav;
+  if (typeof w === "function" && !w.__lvOrd) {
+    var inner = w;
+    window.renderBottomNav = function () { var out = inner.apply(this, arguments); if (isAdmin() && window.__lvOrdersOpen == null) window.lvOrdersOpenRefresh(); return out; };
+    window.renderBottomNav.__lvOrd = true; Object.keys(inner).forEach(function (k) { window.renderBottomNav[k] = inner[k]; });
+  }
+  // the Orders list reads the same numbers, so keep the red number in step when it reloads
+  var ro = window.renderAdminOrders;
+  if (typeof ro === "function" && !ro.__lvOrd) {
+    window.renderAdminOrders = async function () { var out = await ro.apply(this, arguments); setTimeout(window.lvOrdersOpenRefresh, 300); return out; };
+    window.renderAdminOrders.__lvOrd = true;
+  }
+})();

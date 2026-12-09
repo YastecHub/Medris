@@ -79,7 +79,7 @@ function renderBottomNav() {
   if (session && navRole === "admin") {
     nav.classList.remove("has-add", "buyer-no-add", "lv-snap-dock");
     nav.innerHTML = [homeTab, vendorsTab,
-      { icon: lvLineIcon("shield"), label: "Admin", action: "navigate('adminPanel')", view: "adminPanel", badge: Number(window.__lvPayPending||0) },
+      { icon: lvLineIcon("shield"), label: "Admin", action: "navigate('adminPanel')", view: "adminPanel", badge: Number(window.__lvPayPending||0) + Number(window.__lvOrdersOpen||0) },
       { icon: lvLineIcon("wallet"), label: "Finance", action: "navigate('adminFinance')", view: "adminFinance" }].map(itemHtml).join("");
     return;
   }
