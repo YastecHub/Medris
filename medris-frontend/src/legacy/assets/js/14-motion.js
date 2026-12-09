@@ -10261,32 +10261,25 @@ window.lvNoImageHtml = function (seed) {
   function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function group(sec, rows) {
     var MORE = "More for you", order = [], by = {};
-    var firstBatch = !sec.querySelector(":scope > .lv-scat-h");
     var catN = {}, secN = {};
-    if (firstBatch) rows.forEach(function (r) { var id = r.getAttribute("data-product-id"), c = catOf(id), sn = sectorOf(id); if (c) catN[c] = (catN[c] || 0) + 1; if (sn) secN[sn] = (secN[sn] || 0) + 1; });
+    rows.forEach(function (r) { var id = r.getAttribute("data-product-id"), c = catOf(id), sn = sectorOf(id); if (c) catN[c] = (catN[c] || 0) + 1; if (sn) secN[sn] = (secN[sn] || 0) + 1; });
     rows.forEach(function (r) {
-      // later batches carry on under the last heading
-      var c = MORE;
-      if (!firstBatch) { var id2 = r.getAttribute("data-product-id"); c = catOf(id2) || sectorOf(id2) || MORE; }   // later batches get their own category headings too
-      if (firstBatch) {
-        var id = r.getAttribute("data-product-id"), cn = catOf(id), sn = sectorOf(id);
-        // the product's own category when 3 or more share it, else its wider sector when 3 or more share that, else "More for you"
-        c = cn && catN[cn] >= 2 ? cn : (sn && secN[sn] >= 2 ? sn : (cn || MORE));
-      }
+      // the product's own category when 2 or more share it, else its wider sector when 2 or more share that, else its own category or "More for you"
+      var id = r.getAttribute("data-product-id"), cn = catOf(id), sn = sectorOf(id);
+      var c = cn && catN[cn] >= 2 ? cn : (sn && secN[sn] >= 2 ? sn : (cn || MORE));
       if (!by[c]) { by[c] = []; order.push(c); }
       by[c].push(r);
     });
-    if (firstBatch) {
-      // categories with plenty of products first (mixed up, not ranked); the ones with only one or two share "More for you" at the bottom
-      order.slice().forEach(function (c) {
-        if (c === MORE || by[c].length >= 1) return;
-        if (!by[MORE]) { by[MORE] = []; order.push(MORE); }
-        by[MORE] = by[MORE].concat(by[c]); by[c] = [];
-      });
-      order = order.filter(function (c) { return by[c].length; });
-      var big = shuffleArr(order.filter(function (c) { return c !== MORE; }));
-      order = by[MORE] ? big.concat([MORE]) : big;
+    // a different mix every time: shuffle the categories with 3 or more products and the small ones separately, then weave them (big, small, big, big, small ...)
+    var big = shuffleArr(order.filter(function (c) { return c !== MORE && by[c].length >= 3; }));
+    var small = shuffleArr(order.filter(function (c) { return c !== MORE && by[c].length < 3; }));
+    var mixed = [];
+    while (big.length || small.length) {
+      if (big.length) mixed.push(big.shift());
+      if (big.length && Math.random() < 0.5) mixed.push(big.shift());
+      if (small.length) mixed.push(small.shift());
     }
+    order = by[MORE] ? mixed.concat([MORE]) : mixed;
     var anchor = rows[rows.length - 1].nextSibling, parent = sec;
     order.forEach(function (c) {
       var heads = sec.querySelectorAll(":scope > .lv-scat-h"), last = heads[heads.length - 1];

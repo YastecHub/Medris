@@ -222,7 +222,7 @@
   // ---- Search page: endless "Suggested for you" / "Popular right now"
   function initSearchInfinite(sec) {
     sec.dataset.lmInf = "1";
-    var offset = 0, PAGE = 20;
+    var offset = 0, PAGE = 36;
     infinite(sec, async function (sentinel) {
       for (var tries = 0; tries < 4; tries++) {
         var r = await sb.from("products").select(SEARCH_SEL).eq("status", "active")

@@ -252,9 +252,19 @@ async function renderSearchPageSuggestions(forceWithTerm) {
   const { data } = await sb.from("products")
     .select("id,name,photos,sale_price,discount_price,rental_rate,rental_rate_unit,is_service,listing_type,service_price_unit,category:categories(name,sector_id),vendor:vendors!inner(id,business_name,logo_url,verification_status,is_active,lat,lng,avg_rating,review_count)")
     .eq("status", "active").eq("vendor.verification_status", "verified").eq("vendor.is_active", true)
-    .order("view_count", { ascending: false }).limit(60);
+    .order("view_count", { ascending: false }).limit(240);
   if (!stillCurrent()) return; // typing moved on while this was in flight
-  const pool = deterministicBrowseVisibilityShuffle(data || [], "search-suggestions").slice(0, 12);
+  // A different mix on every visit: a few categories shown with 3 to 5 products each, a few with one or two, picked at random.
+  const lvShuf = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const lvByCat = {};
+  (data || []).forEach((p) => { const k = (p.category && p.category.name) || "other"; (lvByCat[k] = lvByCat[k] || []).push(p); });
+  const lvCats = lvShuf(Object.keys(lvByCat));
+  const lvBig = lvCats.filter((k) => lvByCat[k].length >= 3), lvSmall = lvCats.filter((k) => lvByCat[k].length < 3);
+  const lvPick = [];
+  lvBig.slice(0, 5).forEach((k) => { lvPick.push(...lvShuf(lvByCat[k].slice()).slice(0, 3 + Math.floor(Math.random() * 3))); });
+  lvSmall.slice(0, 4).forEach((k) => { lvPick.push(...lvShuf(lvByCat[k].slice()).slice(0, 1 + Math.floor(Math.random() * 2))); });
+  if (lvPick.length < 12) { lvShuf((data || []).slice()).forEach((p) => { if (lvPick.length < 12 && !lvPick.includes(p)) lvPick.push(p); }); }
+  const pool = lvShuf(lvPick);
   const prods = sortSearchResultsByPriceThenDistance(pool, searchResultEffectivePrice);
   if (!prods.length) return;
   searchSuggestionsLoaded = true;
