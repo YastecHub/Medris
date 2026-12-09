@@ -25,62 +25,91 @@
 <meta name="twitter:description" content="A beginner's guide to leading with honesty, service and dedication, by Kennis Dede.">
 <meta name="twitter:image" content="https://levromart.com/handbook/og.jpg">
 <style>
-:root{--bg:#e6ecf3;--bar:#ffffff;--ink:#16324f;--mute:#5a6b7d;--line:#d3dce6;--btn:#2b7bc0;--btnink:#fff;--shadow:0 2px 14px rgba(20,50,80,.18)}
-:root[data-mode="dark"]{--bg:#050608;--bar:#0e1116;--ink:#e6edf5;--mute:#8d9aa9;--line:#232a33;--btn:#3c8fd6;--btnink:#06101a;--shadow:none}
+:root{--bg:#e6ecf3;--bar:#ffffff;--ink:#16324f;--mute:#5a6b7d;--line:#d3dce6;--btn:#2b7bc0;--btnink:#fff;--soft:#eef3f9;--shadow:0 2px 14px rgba(20,50,80,.18)}
+:root[data-mode="dark"]{--bg:#050608;--bar:#0e1116;--ink:#e6edf5;--mute:#8d9aa9;--line:#232a33;--btn:#3c8fd6;--btnink:#06101a;--soft:#171c23;--shadow:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;height:100dvh}
-header{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--bar);border-bottom:1px solid var(--line)}
-header .t{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .t small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+header{flex:none;padding:8px 12px 4px;padding-top:max(8px,env(safe-area-inset-top));background:var(--bar)}
+header .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t small{font-weight:500;font-size:11px;color:var(--mute);margin-left:6px}
+.bar{flex:none;display:flex;align-items:center;gap:6px;padding:4px 12px 8px;background:var(--bar);border-bottom:1px solid var(--line)}
 button{font:inherit;color:inherit;cursor:pointer}
-.tg{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600}
-.tg svg{width:16px;height:16px}
+.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill svg{width:16px;height:16px;flex:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-left:auto}
+.seg button{border:0;background:transparent;padding:7px 11px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
+.seg button svg{width:15px;height:15px}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btnink)}
 main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
 .sheet{position:relative;flex:none;box-shadow:var(--shadow);background:#fff;line-height:0;overflow:hidden}
-.sheet canvas{display:block;width:100%;height:100%;pointer-events:none}
-.sheet .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:1.4;font-size:13px;color:#5a6b7d;text-align:center;padding:20px}
-.sheet a{position:absolute;display:block;z-index:2;-webkit-touch-callout:none}
-footer{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
+.sheet canvas,.sp canvas{display:block;width:100%;height:100%;pointer-events:none}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;line-height:1.4;font-size:13px;color:#5a6b7d;text-align:center;padding:20px}
+.sheet a,.sp a{position:absolute;display:block;z-index:2;-webkit-touch-callout:none}
+#scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 0 24px;display:none;touch-action:pan-y}
+body.scroll #scroller{display:block}
+body.scroll .sheet{display:none}
+.sp{position:relative;margin:0 auto 10px;background:#fff;box-shadow:var(--shadow);line-height:0;overflow:hidden}
+footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
 .nav{flex:none;min-width:104px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:15px;padding:12px 14px}
 .nav[disabled]{opacity:.35;cursor:default}
 .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute)}
 .mid input{width:54px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 4px}
-.mid button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600}
+#drawer{position:fixed;inset:0;z-index:40;display:none}
+#drawer.open{display:block}
+#drawer .back{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#drawer .panel{position:absolute;left:0;right:0;bottom:0;max-height:82dvh;display:flex;flex-direction:column;background:var(--bar);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.3);max-width:560px;margin:0 auto}
+#drawer .ph{flex:none;display:flex;align-items:center;padding:14px 16px 8px;font-weight:800;font-size:16px}
+#drawer .ph button{margin-left:auto;border:0;background:var(--soft);border-radius:99px;width:32px;height:32px;font-size:16px}
+#drawer .list{flex:1;overflow-y:auto;padding:0 8px 10px}
+#drawer .part{display:block;width:100%;text-align:left;border:0;background:transparent;padding:14px 10px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--btn)}
+#drawer .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:10px;font-size:14px;font-weight:600}
+#drawer .row b{flex:none;width:26px;font-size:12px;color:var(--mute);font-weight:700}
+#drawer .row span{flex:1;min-width:0}
+#drawer .row i{flex:none;font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
+#drawer .row.on{background:var(--soft);outline:1.5px solid var(--btn)}
+#drawer .foot{flex:none;padding:8px 16px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 #shield{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);text-align:center;padding:30px;font-weight:700;line-height:1.5}
 #shield small{display:block;font-weight:500;color:var(--mute);margin-top:6px}
 body.away #shield{display:flex}
-@media (max-width:420px){.nav{min-width:78px;padding:12px 10px;font-size:14px}.mid{gap:4px}.mid input{width:44px}.mid button{padding:7px 8px;font-size:12px}footer{gap:6px}}
+#pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;background:rgba(15,25,40,.82);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;display:none;pointer-events:none}
+body.scroll #pill{display:block}
+@media (max-width:420px){.nav{min-width:78px;padding:12px 10px;font-size:14px}footer{gap:6px}.mid input{width:44px}.pill{padding:7px 9px}.seg button{padding:7px 9px}}
 @media print{html,body{display:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="t">The Class Representative's Handbook<small>Kennis Dede · Volume 1 · read online</small></div>
-  <button class="tg" id="tg" type="button" aria-label="Switch between light and dark pages">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="ico" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    <span id="tgt">Dark</span>
-  </button>
-</header>
+<header><div class="t">The Class Representative's Handbook<small>Kennis Dede</small></div></header>
+<div class="bar">
+  <button class="pill" id="chap" type="button" aria-label="Chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button>
+  <div class="seg" role="group" aria-label="How to read">
+    <button id="vPages" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/></svg>Pages</button>
+    <button id="vScroll" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>Scroll</button>
+  </div>
+  <button class="pill" id="tg" type="button" aria-label="Switch between light and dark pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="ico" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tgt">Dark</span></button>
+</div>
 <main id="main">
-  <div class="sheet" id="sheet"><canvas id="cv"></canvas><div class="msg" id="msg">Opening the page…</div></div>
+  <div class="sheet" id="sheet"><canvas id="cv"></canvas><div class="msg" id="msg">Opening the page\u2026</div></div>
+  <div id="scroller"></div>
 </main>
+<div id="pill"></div>
 <footer>
   <button class="nav" id="prev" type="button">&larr; Previous</button>
-  <div class="mid"><button class="toc" id="toc" type="button">Contents</button><input id="num" type="number" inputmode="numeric" min="1" aria-label="Page number"><span id="of"></span></div>
+  <div class="mid"><input id="num" type="number" inputmode="numeric" min="1" aria-label="Page number"><span id="of"></span></div>
   <button class="nav" id="next" type="button">Next &rarr;</button>
 </footer>
+<div id="drawer" role="dialog" aria-label="Chapters"><div class="back" id="dback"></div><div class="panel"><div class="ph">Chapters<button id="dclose" type="button" aria-label="Close">\u2715</button></div><div class="list" id="dlist"></div><div class="foot" id="dfoot"></div></div></div>
 <div id="shield"><div>This book is read here only.<small>Come back to this window to carry on reading.</small></div></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Please turn on JavaScript to read the book.</p></noscript>
 <script>
 (function(){
   "use strict";
-  var N=/*N*/0, PAGES=/*PAGES*/{}, LINKS=/*LINKS*/{};
+  var N=/*N*/0, PAGES=/*PAGES*/{}, LINKS=/*LINKS*/{}, TOC=/*TOC*/[];
   var K=/*KEY*/[], M=/*MASK*/[];
-  var page=1, mode="light", token=0, cache={}, order=[];
-  var root=document.documentElement, sheet=document.getElementById("sheet"), cv=document.getElementById("cv"), msg=document.getElementById("msg");
-  var num=document.getElementById("num"), prev=document.getElementById("prev"), next=document.getElementById("next");
+  var page=1, mode="light", view="pages", token=0, cache={}, order=[], lastBmp=null;
+  var root=document.documentElement, body=document.body, sheet=document.getElementById("sheet"), cv=document.getElementById("cv"), msg=document.getElementById("msg");
+  var scroller=document.getElementById("scroller"), num=document.getElementById("num"), prev=document.getElementById("prev"), next=document.getElementById("next"), pillEl=document.getElementById("pill");
   var sid=(function(){var a=new Uint8Array(4);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("").toUpperCase()})();
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -89,98 +118,174 @@ body.away #shield{display:flex}
     if(!keyP){var raw=new Uint8Array(K.length);for(var i=0;i<K.length;i++)raw[i]=K[i]^M[i%M.length];keyP=crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"])}
     return keyP;
   }
+  function fileOf(n,m){return PAGES[n][(m==="dark"&&n>1)?1:0]}
   function load(n,m){
-    var id=PAGES[n][(m==="dark"&&n>1)?1:0], ck=id;
-    if(cache[ck])return cache[ck];
+    var id=fileOf(n,m);
+    if(cache[id])return cache[id];
     var p=fetch("/handbook/b/"+id+".bin",{credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){if(!r.ok)throw new Error("x");return r.arrayBuffer()})
       .then(function(buf){return key().then(function(k){var a=new Uint8Array(buf);return crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},k,a.slice(12))})})
       .then(function(plain){return createImageBitmap(new Blob([plain],{type:"image/webp"}))});
-    cache[ck]=p; order.push(ck);
-    while(order.length>8){var o=order.shift();var q=cache[o];delete cache[o];if(q&&q.then)q.then(function(b){try{b.close()}catch(e){}},function(){})}
-    p.catch(function(){delete cache[ck]});
+    cache[id]=p; order.push(id);
+    while(order.length>10){var o=order.shift();var q=cache[o];delete cache[o];if(q&&q.then)q.then(function(b){try{b.close()}catch(e){}},function(){})}
+    p.catch(function(){delete cache[id]});
     return p;
   }
-  function fit(){
-    var m=document.getElementById("main"), w=m.clientWidth-16, h=m.clientHeight-16, r=595/842;
-    var ww=Math.min(w,h*r); sheet.style.width=ww+"px"; sheet.style.height=(ww/r)+"px";
-  }
-  var lastBmp=null;
-  function paintCanvas(bmp){
-    var dpr=Math.min(window.devicePixelRatio||1,2.5), w=Math.round(sheet.clientWidth*dpr), h=Math.round(sheet.clientHeight*dpr);
-    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-    var c=cv.getContext("2d");
+  /* ---- drawing a page (with the faint read-online mark) ---- */
+  function draw(canvas,host,bmp){
+    var dpr=Math.min(window.devicePixelRatio||1,2.5), w=Math.round(host.clientWidth*dpr), h=Math.round(host.clientHeight*dpr);
+    if(!w||!h)return;
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    var c=canvas.getContext("2d");
     c.imageSmoothingQuality="high"; c.drawImage(bmp,0,0,w,h);
-    // a faint repeating mark across the whole page: it goes with any copy that gets taken
     c.save(); c.translate(w/2,h/2); c.rotate(-0.5);
     var fs=Math.max(11,w/34); c.font="600 "+fs+"px system-ui,sans-serif"; c.textAlign="center";
     c.fillStyle=mode==="dark"?"rgba(255,255,255,.075)":"rgba(10,40,80,.085)";
-    var line="LEVROMART  ·  READ ONLINE ONLY  ·  "+sid;
+    var line="LEVROMART  \u00b7  READ ONLINE ONLY  \u00b7  "+sid;
     for(var y=-h;y<h;y+=fs*4.2){for(var x=-w;x<w;x+=fs*30){c.fillText(line,x+((Math.round(y/(fs*4.2))%2)?fs*15:0),y)}}
     c.restore();
-    lastBmp=bmp;
   }
-  function hot(){
-    Array.prototype.slice.call(sheet.querySelectorAll("a")).forEach(function(a){a.remove()});
-    var L=LINKS[page]; if(!L)return;
+  function addLinks(host,n){
+    var L=LINKS[n]; if(!L)return;
     L.forEach(function(l){
       var a=document.createElement("a"), t=l[4];
       a.style.cssText="left:"+l[0]+"%;top:"+l[1]+"%;width:"+l[2]+"%;height:"+l[3]+"%";
       if(typeof t==="number"){a.href="#p="+t;a.setAttribute("aria-label","Go to page "+t);a.addEventListener("click",function(e){e.preventDefault();go(t)})}
       else{a.href=t;a.target="_blank";a.rel="noopener noreferrer"}
-      sheet.appendChild(a);
+      host.appendChild(a);
     });
   }
-  function paint(){
+  /* ---- layout ---- */
+  function fit(){
+    var m=document.getElementById("main"), w=m.clientWidth-16, h=m.clientHeight-16, r=595/842;
+    var ww=Math.min(w,h*r); sheet.style.width=ww+"px"; sheet.style.height=(ww/r)+"px";
+    var sw=Math.max(200,Math.min(m.clientWidth-16,780)), sh=sw*842/595;
+    [].forEach.call(scroller.querySelectorAll(".sp"),function(e){e.style.width=sw+"px";e.style.height=sh+"px"});
+  }
+  function paintUi(){
     root.setAttribute("data-mode",mode);
     document.getElementById("tgt").textContent=mode==="dark"?"Light":"Dark";
     document.getElementById("ico").setAttribute("d",mode==="dark"?"M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
     var m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=mode==="dark"?"#0e1116":"#2b7bc0";
-    sheet.style.background=mode==="dark"?"#0b0c0f":"#fff";
+    var bg=mode==="dark"?"#0b0c0f":"#fff"; sheet.style.background=bg;
+    [].forEach.call(scroller.querySelectorAll(".sp"),function(e){e.style.background=bg});
+    document.getElementById("vPages").setAttribute("aria-pressed",view==="pages");
+    document.getElementById("vScroll").setAttribute("aria-pressed",view==="scroll");
+    body.classList.toggle("scroll",view==="scroll");
   }
-  function show(n){
-    var t=++token; msg.style.display="flex"; msg.textContent="Opening the page…";
-    load(n,mode).then(function(b){if(t!==token)return;msg.style.display="none";paintCanvas(b)},function(){if(t!==token)return;msg.style.display="flex";msg.textContent="This page could not be opened. Check your connection and try again."});
-    [n+1,n-1].forEach(function(k){if(k>=1&&k<=N)load(k,mode).catch(function(){})});
-  }
-  function go(n){
-    n=Math.max(1,Math.min(N,n|0)); page=n;
-    num.value=n; document.getElementById("of").textContent="of "+N;
+  function setPageUi(n){
+    page=n; num.value=n; document.getElementById("of").textContent="of "+N;
     prev.disabled=n<=1; next.disabled=n>=N;
     put("hb-page",n); try{history.replaceState(null,"","#p="+n)}catch(e){}
-    hot(); show(n);
+    pillEl.textContent="Page "+n+" of "+N;
   }
-  function setMode(m){mode=m;put("hb-mode",m);paint();go(page)}
-  var saved=get("hb-mode");
-  mode=saved||((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");
-  var p0=parseInt((location.hash.match(/p=(\d+)/)||[])[1],10)||parseInt(get("hb-page"),10)||1;
+  /* ---- pages view ---- */
+  function showPage(n){
+    var t=++token; msg.style.display="flex"; msg.textContent="Opening the page\u2026";
+    [].forEach.call(sheet.querySelectorAll("a"),function(a){a.remove()}); addLinks(sheet,n);
+    load(n,mode).then(function(b){if(t!==token)return;msg.style.display="none";lastBmp=b;draw(cv,sheet,b)},function(){if(t!==token)return;msg.style.display="flex";msg.textContent="This page could not be opened. Open the book once with internet so it can save itself for offline reading."});
+    [n+1,n-1].forEach(function(k){if(k>=1&&k<=N)load(k,mode).catch(function(){})});
+  }
+  /* ---- scroll view ---- */
+  var io=null, vis={}, built=false;
+  function build(){
+    if(built)return; built=true;
+    for(var n=1;n<=N;n++){
+      var d=document.createElement("div"); d.className="sp"; d.setAttribute("data-n",n);
+      var c=document.createElement("canvas"); d.appendChild(c); addLinks(d,n); scroller.appendChild(d);
+    }
+    fit(); paintUi();
+    io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var d=e.target, n=+d.getAttribute("data-n");
+        if(e.isIntersecting){vis[n]=1;renderSp(d,n)}
+        else{delete vis[n];var cc=d.querySelector("canvas");if(cc&&cc.width){cc.width=0;cc.height=0}d.removeAttribute("data-r")}
+      });
+    },{root:scroller,rootMargin:"120% 0px 120% 0px"});
+    [].forEach.call(scroller.querySelectorAll(".sp"),function(d){io.observe(d)});
+    var tick=0; scroller.addEventListener("scroll",function(){if(tick)return;tick=requestAnimationFrame(function(){tick=0;whichPage()})},{passive:true});
+  }
+  function renderSp(d,n){
+    var m=mode; d.setAttribute("data-r",m);
+    load(n,m).then(function(b){if(d.getAttribute("data-r")!==m)return;draw(d.querySelector("canvas"),d,b)},function(){});
+  }
+  function whichPage(){
+    if(view!=="scroll")return;
+    var r=scroller.getBoundingClientRect(), mid=r.top+r.height*0.4, best=0;
+    [].forEach.call(scroller.querySelectorAll(".sp"),function(d){var b=d.getBoundingClientRect();if(b.top<=mid&&b.bottom>=mid)best=+d.getAttribute("data-n")});
+    if(!best){var ks=Object.keys(vis).map(Number).sort(function(a,b){return a-b});best=ks[0]||page}
+    if(best!==page)setPageUi(best);
+  }
+  function scrollToPage(n,smooth){
+    var d=scroller.querySelector('.sp[data-n="'+n+'"]'); if(!d)return;
+    scroller.scrollTo({top:d.offsetTop-8,behavior:smooth?"smooth":"auto"});
+  }
+  /* ---- moving around ---- */
+  function go(n){
+    n=Math.max(1,Math.min(N,n|0));
+    setPageUi(n);
+    if(view==="scroll"){build();scrollToPage(n,false);setTimeout(whichPage,60)} else showPage(n);
+  }
+  function setView(v){
+    view=v; put("hb-view",v); paintUi();
+    if(v==="scroll"){build();fit();setTimeout(function(){scrollToPage(page,false)},30)} else showPage(page);
+  }
+  function setMode(m){
+    mode=m; put("hb-mode",m); paintUi();
+    if(view==="scroll"){[].forEach.call(scroller.querySelectorAll(".sp[data-r]"),function(d){renderSp(d,+d.getAttribute("data-n"))})} else showPage(page);
+  }
+  /* ---- chapter menu ---- */
+  var drawer=document.getElementById("drawer"), dlist=document.getElementById("dlist");
+  function curIdx(){var k=0;for(var i=0;i<TOC.length;i++){if(TOC[i][2]<=page)k=i}return k}
+  function buildToc(){
+    dlist.innerHTML="";
+    TOC.forEach(function(t,i){
+      var b=document.createElement("button"); b.type="button";
+      if(t[0]==="p"){b.className="part";b.textContent=t[1]}
+      else{b.className="row";b.innerHTML='<b>'+(t[3]||"")+'</b><span></span><i>'+t[2]+'</i>';b.querySelector("span").textContent=t[1]}
+      b.setAttribute("data-i",i); b.addEventListener("click",function(){closeDrawer();go(t[2])});
+      dlist.appendChild(b);
+    });
+  }
+  function openDrawer(){
+    if(!dlist.children.length)buildToc();
+    var ci=curIdx(); [].forEach.call(dlist.children,function(b){b.classList.toggle("on",+b.getAttribute("data-i")===ci&&b.className.indexOf("part")<0)});
+    drawer.classList.add("open");
+    var on=dlist.querySelector(".on"); if(on)dlist.scrollTop=Math.max(0,on.offsetTop-dlist.clientHeight/3);
+  }
+  function closeDrawer(){drawer.classList.remove("open")}
+  document.getElementById("chap").onclick=openDrawer;
+  document.getElementById("dclose").onclick=closeDrawer; document.getElementById("dback").onclick=closeDrawer;
+  /* ---- wiring ---- */
   document.getElementById("tg").onclick=function(){setMode(mode==="dark"?"light":"dark")};
+  document.getElementById("vPages").onclick=function(){if(view!=="pages")setView("pages")};
+  document.getElementById("vScroll").onclick=function(){if(view!=="scroll")setView("scroll")};
   prev.onclick=function(){go(page-1)}; next.onclick=function(){go(page+1)};
-  document.getElementById("toc").onclick=function(){go(5)};
   num.addEventListener("change",function(){go(parseInt(num.value,10)||page)});
   var sx=0,sy=0, mainEl=document.getElementById("main");
   mainEl.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-  mainEl.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?page+1:page-1)},{passive:true});
+  mainEl.addEventListener("touchend",function(e){if(view!=="pages")return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?page+1:page-1)},{passive:true});
   window.addEventListener("hashchange",function(){var q=parseInt((location.hash.match(/p=(\d+)/)||[])[1],10);if(q&&q!==page)go(q)});
-  window.addEventListener("resize",function(){fit();if(lastBmp)paintCanvas(lastBmp)});
+  window.addEventListener("resize",function(){fit();if(view==="pages"&&lastBmp)draw(cv,sheet,lastBmp);else [].forEach.call(scroller.querySelectorAll(".sp[data-r]"),function(d){renderSp(d,+d.getAttribute("data-n"))})});
 
   /* ---- keeping the book to this window ---- */
   function stop(e){e.preventDefault();e.stopPropagation();return false}
   ["contextmenu","dragstart","copy","cut","selectstart","beforeprint"].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.tagName==="INPUT")return;return stop(e)},true)});
   function wipeClip(){try{navigator.clipboard&&navigator.clipboard.writeText("Levromart handbook: read online only")}catch(e){}}
+  function away(on){body.classList.toggle("away",!!on)}
   document.addEventListener("keydown",function(e){
     var k=(e.key||"").toLowerCase(), mod=e.ctrlKey||e.metaKey;
-    if(e.target===num){return}
+    if(e.target===num)return;
     if(k==="printscreen"||k==="snapshot"){wipeClip();away(true);setTimeout(function(){away(false)},1500);return stop(e)}
     if(mod&&(k==="s"||k==="p"||k==="u"||k==="c"||k==="a"||k==="x")){return stop(e)}
     if(mod&&e.shiftKey&&(k==="i"||k==="j"||k==="c"||k==="s"||k==="3"||k==="4"||k==="5")){wipeClip();return stop(e)}
     if(k==="f12"){return stop(e)}
-    if(k==="arrowright"||k==="pagedown"||k===" "){e.preventDefault();go(page+1)}
-    else if(k==="arrowleft"||k==="pageup"){e.preventDefault();go(page-1)}
-    else if(k==="home")go(1); else if(k==="end")go(N);
+    if(k==="escape"){closeDrawer();return}
+    if(k==="arrowright"||k==="pagedown"&&view==="pages"||k===" "&&view==="pages"){e.preventDefault();go(page+1)}
+    else if(k==="arrowleft"||k==="pageup"&&view==="pages"){e.preventDefault();go(page-1)}
+    else if(k==="home"&&view==="pages")go(1); else if(k==="end"&&view==="pages")go(N);
     else if(k==="d")setMode(mode==="dark"?"light":"dark");
   },true);
-  document.addEventListener("keyup",function(e){var k=(e.key||"").toLowerCase();if(k==="printscreen"||k==="snapshot"){wipeClip()}},true);
-  function away(on){document.body.classList.toggle("away",!!on)}
+  document.addEventListener("keyup",function(e){var k=(e.key||"").toLowerCase();if(k==="printscreen"||k==="snapshot")wipeClip()},true);
   document.addEventListener("visibilitychange",function(){away(document.hidden)});
   window.addEventListener("blur",function(){away(true)});
   window.addEventListener("focus",function(){away(false)});
@@ -188,7 +293,39 @@ body.away #shield{display:flex}
   window.addEventListener("beforeprint",function(){away(true)});
   if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.body.innerHTML=""}}
 
-  fit(); paint(); go(p0);
+  /* ---- reading without internet: the encrypted pages save themselves on this phone ---- */
+  var foot=document.getElementById("dfoot");
+  function say(t){foot.textContent=t}
+  function savePages(){
+    if(!("serviceWorker" in navigator)||!window.caches){say("Offline reading is not available in this browser.");return}
+    if(navigator.connection&&navigator.connection.saveData){say("Data saver is on, so only the pages you open are kept for offline reading.");return}
+    var files=[];[mode,mode==="dark"?"light":"dark"].forEach(function(m){for(var n=1;n<=N;n++){var f=fileOf(n,m);if(files.indexOf(f)<0)files.push(f)}});
+    var done=0, i=0, total=files.length;
+    say("Saving the book for offline reading\u2026 0 of "+total);
+    function one(){
+      if(i>=files.length)return Promise.resolve();
+      var f=files[i++];
+      return fetch("/handbook/b/"+f+".bin",{credentials:"omit"}).then(function(r){if(r.ok)done++;return r.arrayBuffer()}).catch(function(){}).then(function(){say("Saving the book for offline reading\u2026 "+done+" of "+total);return one()});
+    }
+    Promise.all([one(),one(),one()]).then(function(){say(done>=total?"Saved. You can read this book without internet, and it remembers where you stopped.":"Part of the book is saved. Open it again with internet to finish saving.")});
+  }
+  function startOffline(){
+    if(!("serviceWorker" in navigator))return say("Offline reading is not available in this browser.");
+    navigator.serviceWorker.register("/handbook/sw.js",{scope:"/handbook/"}).then(function(){return navigator.serviceWorker.ready}).then(function(){
+      return navigator.serviceWorker.controller?0:new Promise(function(res){navigator.serviceWorker.addEventListener("controllerchange",res,{once:true});setTimeout(res,3500)});
+    }).then(function(){ if(navigator.onLine)setTimeout(savePages,1200); else say("You are offline. The pages you opened before are available.") }).catch(function(){say("Offline reading could not be set up here.")});
+  }
+  window.addEventListener("online",function(){if(navigator.serviceWorker&&navigator.serviceWorker.controller)savePages()});
+
+  var saved=get("hb-mode");
+  mode=saved||((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");
+  view=get("hb-view")==="scroll"?"scroll":"pages";
+  var p0=parseInt((location.hash.match(/p=(\d+)/)||[])[1],10)||parseInt(get("hb-page"),10)||1;
+  p0=Math.max(1,Math.min(N,p0));
+  paintUi(); fit(); setPageUi(p0);
+  if(view==="scroll"){build();fit();setTimeout(function(){scrollToPage(p0,false);whichPage()},60)} else showPage(p0);
+  say("Open the book once with internet and it saves itself for offline reading.");
+  startOffline();
 })();
 </script>
 </body>

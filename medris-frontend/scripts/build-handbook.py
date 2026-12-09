@@ -6,6 +6,7 @@
 Writes into medris-frontend/public/handbook/:
   index.html      the reader (from handbook-template.html, with the page map and the links filled in)
   b/<name>.bin    every page, light and dark, encrypted (AES-256-GCM) under random file names
+  sw.js           lets the book open without internet (keeps only the encrypted pages)
   og.jpg          the 1200x630 picture shown when the link is pasted into WhatsApp, Instagram, Telegram...
 The PDF itself is never copied into the site. A new key is made on every run, so run it again for every new edition.
 """
@@ -103,6 +104,27 @@ def main():
             elif l["kind"] == 2: L.append(box + [l["uri"]])
         if L: links[n] = L
     os.remove(os.path.join(HERE, "_cover.png"))
+    # contents for the chapter menu: front pages, the four parts and the 24 chapters (read from the contents page links)
+    toc = [["f", "Cover", 1, 0], ["f", "Where this book began", 2, 0], ["f", "A note from me", 3, 0], ["f", "Take what fits you", 4, 0], ["f", "Contents", 5, 0]]
+    cp = doc[4]; chapters = []
+    for l in cp.get_links():
+        if l["kind"] == 1 and l["from"].x0 < 200:
+            chapters.append((l["from"].y0, l["page"] + 1, " ".join(cp.get_textbox(l["from"]).split())))
+    chapters.sort()
+    parts = []
+    for i, pg in enumerate(doc):
+        first = (pg.get_text("text").strip().split("\n") or [""])[0].strip()
+        if first.startswith("PART ") and i >= 5:
+            parts.append((i + 1, first.title(), " ".join(pg.get_text("text").strip().split("\n")[1:3])))
+    assert len(chapters) == 24 and len(parts) == 4, (len(chapters), len(parts))
+    ci = 0
+    for pn, pname, ptitle in parts:
+        toc.append(["p", pname + " \u00b7 " + ptitle.replace("The ", "The ", 1), pn, 0])
+        while ci < 24 and chapters[ci][1] > pn and (len(parts) == 0 or True):
+            nxt = [x for x in parts if x[0] > pn]
+            if nxt and chapters[ci][1] > nxt[0][0]: break
+            toc.append(["c", chapters[ci][2], chapters[ci][1], ci + 1]); ci += 1
+    toc += [["f", "Your complete checklist", 39, 0], ["f", "Questions? Reach out", 40, 0], ["f", "The end", 41, 0]]
     # share picture: the cover (the blue page with the author's photo) on a matching blue canvas
     px = cover.getpixel((6, cover.height // 2)); canvas = Image.new("RGB", (1200, 630), px)
     c = cover.resize((int(cover.width * 630 / cover.height), 630), Image.LANCZOS); canvas.paste(c, ((1200 - c.width) // 2, 0))
@@ -111,10 +133,12 @@ def main():
     masked = [b ^ mask[i % len(mask)] for i, b in enumerate(key)]
     html = open(os.path.join(HERE, "handbook-template.html"), encoding="utf-8").read()
     for token, value in (("/*N*/0", str(len(doc))), ("/*PAGES*/{}", json.dumps(pages, separators=(",", ":"))),
-                         ("/*LINKS*/{}", json.dumps(links, separators=(",", ":"))), ("/*KEY*/[]", json.dumps(masked)), ("/*MASK*/[]", json.dumps(mask))):
+                         ("/*LINKS*/{}", json.dumps(links, separators=(",", ":"))), ("/*KEY*/[]", json.dumps(masked)), ("/*TOC*/[]", json.dumps(toc, separators=(",", ":"), ensure_ascii=False)), ("/*MASK*/[]", json.dumps(mask))):
         assert token in html, token
         html = html.replace(token, value)
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
+    sw = open(os.path.join(HERE, "handbook-sw-template.js"), encoding="utf-8").read().replace("/*BUILD*/", secrets.token_hex(6))
+    open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8").write(sw)
     print("pages", len(doc), "files", len(os.listdir(BIN)))
 
 main()
