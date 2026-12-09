@@ -11716,3 +11716,9 @@ html:root:root:root body #app #searchPageHistoryBlock[hidden],html:root:root:roo
 html:root:root:root:root:root body #app .search-page #lvSearchVendors{order:-1;margin:0 0 .3rem!important;padding-bottom:.2rem;border-bottom:0!important}
 html:root:root:root:root:root body #searchPageResults .search-page-section>.lv-scat-h{margin-top:1.1rem!important}
 html:root:root:root:root:root body #searchPageResults .search-page-section>h3+.lv-scat-h{margin-top:.45rem!important}
+
+/* shop page: the bell and ⋯ buttons sit lower so the phone's top bar never cuts them */
+html:root:root:root:root body #app .lv-cover-actions,html:root:root:root:root body #app .sf-cover-actions{top:calc(max(env(safe-area-inset-top,0px),1.7rem) + 1.1rem)!important}
+/* request form: the Post request button is part of the page (no floating over the fields), with room for the bottom bar */
+html:root:root:root:root body #app#app .rqf-main{min-height:0!important;padding-bottom:5.5rem!important}
+html:root:root:root:root body #app#app .rqf-main #postEquipmentRequestBtn{position:static!important;margin-top:1.4rem!important;bottom:auto!important}

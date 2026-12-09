@@ -1,3 +1,4 @@
+/* global self, caches, fetch, setTimeout, URL, location */
 /* Offline reading for the handbook. Caches only the encrypted page files and the reader page; nothing readable is stored. */
 var V = "hb-/*BUILD*/";
 self.addEventListener("install", function (e) {
