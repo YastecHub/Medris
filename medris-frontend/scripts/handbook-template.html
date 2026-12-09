@@ -73,7 +73,14 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;paddin
 #shield{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);text-align:center;padding:30px;font-weight:700;line-height:1.5}
 #shield small{display:block;font-weight:500;color:var(--mute);margin-top:6px}
 body.away #shield{display:flex}
-body.full header,body.full .bar,body.full footer{display:none}
+body.scroll #top{position:fixed;top:0;left:0;right:0;z-index:12;transition:transform .25s ease}
+body.scroll footer{position:fixed;left:0;right:0;bottom:0;z-index:12;transition:transform .25s ease}
+body.scroll main{position:fixed;inset:0;padding:0}
+body.scroll #scroller{padding-top:calc(var(--tp,110px) + 8px);padding-bottom:calc(var(--bt,70px) + 24px)}
+body.scroll.hide #top{transform:translateY(-105%)}
+body.scroll.hide footer{transform:translateY(105%)}
+body.full #top,body.full footer{display:none}
+body.full.scroll #scroller{padding-top:8px;padding-bottom:24px}
 #fsx{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;display:none;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;background:rgba(15,25,40,.82);color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
 body.full #fsx{display:flex}
 body.full #fsx.on{opacity:1;pointer-events:auto}
@@ -88,7 +95,7 @@ body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header><div class="t">The Class Representative's Handbook<small>Kennis Dede</small></div></header>
+<div id="top"><header><div class="t">The Class Representative's Handbook<small>Kennis Dede</small></div></header>
 <div class="bar">
   <button class="pill" id="chap" type="button" aria-label="Chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chapters</button>
   <div class="seg" role="group" aria-label="How to read">
@@ -96,7 +103,7 @@ body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
     <button id="vScroll" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>Scroll</button>
   </div>
   <button class="pill" id="fs" type="button" aria-label="Read in full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fst">Full</span></button>
-</div>
+</div></div>
 <main id="main">
   <div class="sheet" id="sheet"><canvas id="cv"></canvas><div class="msg" id="msg">Opening the page&hellip;</div></div>
   <div id="scroller"></div>
@@ -288,7 +295,11 @@ body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
   document.getElementById("fs").addEventListener("click",function(){setFull(true)});
   fsx.addEventListener("click",function(){setFull(false)});
   document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&full){full=false;body.classList.remove("full");fsx.classList.remove("on");relayout()}});
-  scroller.addEventListener("scroll",function(){showPill();if(full)showExit()},{passive:true});
+  var hideT=0;
+  function chromeVars(){var t=document.getElementById("top"),f=document.querySelector("footer");root.style.setProperty("--tp",t.offsetHeight+"px");root.style.setProperty("--bt",f.offsetHeight+"px")}
+  scroller.addEventListener("scroll",function(){showPill();if(full)showExit();
+    if(view==="scroll"&&!full){body.classList.add("hide");clearTimeout(hideT);hideT=setTimeout(function(){body.classList.remove("hide")},700)}},{passive:true});
+  chromeVars();setTimeout(chromeVars,300);window.addEventListener("resize",chromeVars);
   sheet.addEventListener("click",function(e){
     if(!full||view!=="pages")return;if(window.visualViewport&&window.visualViewport.scale>1.05)return;
     var x=e.clientX/window.innerWidth;

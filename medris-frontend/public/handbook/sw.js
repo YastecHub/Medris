@@ -1,5 +1,5 @@
 /* Offline reading for the handbook. Caches only the encrypted page files and the reader page; nothing readable is stored. */
-var V = "hb-d57d862db142";
+var V = "hb-98b5e21abbef";
 self.addEventListener("install", function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(function (c) { return Promise.all(["/handbook/", "/handbook/index.html", "/handbook/og.jpg"].map(function (u) { return c.add(u).catch(function () {}); })); }));
