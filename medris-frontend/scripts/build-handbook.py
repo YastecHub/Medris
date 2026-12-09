@@ -66,37 +66,11 @@ def main():
         orig = render(page)
         light = seal(webp_bytes(orig))
         if n == 1:
-            pages[n] = [light, light]
+            pages[n] = [light]
             Image.open(io.BytesIO(webp_bytes(orig))).save(os.path.join(HERE, "_cover.png"))
             cover = orig
         else:
-            infos = page.get_image_info()
-            if infos:
-                d2 = pymupdf.open(SRC); p2 = d2[i]
-                for inf in infos: p2.add_redact_annot(pymupdf.Rect(inf["bbox"]))
-                p2.apply_redactions(images=1, graphics=0, text=1)
-                base = render(p2); d2.close()
-            else:
-                base = orig
-            d = dark(base)
-            if infos:
-                a = np.asarray(orig, dtype=np.int16); b = np.asarray(base, dtype=np.int16)
-                m = np.abs(a - b).max(-1) > 14
-                box = np.zeros(m.shape, bool)
-                for inf in infos:
-                    x0, y0, x1, y1 = [int(c * Z) for c in inf["bbox"]]
-                    box[max(y0, 0):y1 + 1, max(x0, 0):x1 + 1] = True
-                m &= box
-                for inf in infos:
-                    x0, y0, x1, y1 = [int(c * Z) for c in inf["bbox"]]
-                    x0, y0 = max(x0, 0), max(y0, 0)
-                    crop = Image.fromarray((m[y0:y1 + 1, x0:x1 + 1] * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
-                    pad = Image.new("L", (crop.width + 2, crop.height + 2), 0); pad.paste(crop, (1, 1))
-                    ImageDraw.floodfill(pad, (0, 0), 128)
-                    m[y0:y1 + 1, x0:x1 + 1] |= np.asarray(pad)[1:-1, 1:-1] != 128
-                da = np.asarray(d).copy(); da[m] = np.asarray(orig)[m]
-                d = Image.fromarray(da)
-            pages[n] = [light, seal(webp_bytes(d))]
+            pages[n] = [light]
         W, H = page.rect.width, page.rect.height; L = []
         for l in page.get_links():
             r = l["from"]; box = [round(r.x0 / W * 100, 2), round(r.y0 / H * 100, 2), round((r.x1 - r.x0) / W * 100, 2), round((r.y1 - r.y0) / H * 100, 2)]
