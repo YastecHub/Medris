@@ -3168,7 +3168,7 @@ window.lvAskCancel = async function (orderId) {
 /* ===== Wallet colours: a small palette button next to the "Wallet" label; the choice is remembered on this phone ===== */
 (function () {
   "use strict";
-  var THEMES = ["", "green", "violet", "ocean", "sunset", "rose", "midnight"];
+  var THEMES = ["", "violet", "ocean", "sunset", "rose", "midnight"];
   var KEY = "lv-wallet-theme";
   function read() {
     try { var v = localStorage.getItem(KEY); if (v !== null) return v; } catch (_) {}
@@ -3178,13 +3178,13 @@ window.lvAskCancel = async function (orderId) {
     try { localStorage.setItem(KEY, t); } catch (_) {}
     try { document.cookie = KEY + "=" + encodeURIComponent(t) + "; max-age=31536000; path=/; samesite=lax"; } catch (_) {}
   }
-  function apply(t) { if (t) document.documentElement.setAttribute("data-lvw-theme", t); else document.documentElement.removeAttribute("data-lvw-theme"); }
+  function apply(t) { if (THEMES.indexOf(t) < 0) t = ""; if (t) document.documentElement.setAttribute("data-lvw-theme", t); else document.documentElement.removeAttribute("data-lvw-theme"); }
   apply(read());
   // an installed app can be woken from the background: put the saved colour back whenever it comes forward
   document.addEventListener("visibilitychange", function () { if (!document.hidden) apply(read()); });
   window.addEventListener("pageshow", function () { apply(read()); });
   // the colour choice lives in the wallet's help sheet (the "?" beside the wallet's name)
-  var NAMES = { "": "Levi green", green: "Forest green", violet: "Purple", ocean: "Ocean", sunset: "Sunset", rose: "Rose", midnight: "Midnight" };
+  var NAMES = { "": "Levi green", violet: "Purple", ocean: "Ocean", sunset: "Sunset", rose: "Rose", midnight: "Midnight" };
   window.lvWalletColoursHtml = function () {
     var cur = document.documentElement.getAttribute("data-lvw-theme") || "";
     return '<div class="lvw-colours"><div class="lvw-colours-h">Wallet colour</div><div class="lvw-swatches" role="radiogroup" aria-label="Wallet colour">' +
@@ -8379,7 +8379,7 @@ window.lvNoImageHtml = function (seed) {
         try {
           var qs = function (withMusic) { return sb.from("vendor_statuses").select("id,vendor_id,product_id,caption,show_price,animation," + (withMusic ? "music_id," : "") + "created_at,expires_at,vendor:vendors(id,business_name,logo_url,verification_status),product:products(id,name,photos,sale_price,discount_price,is_service)").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true }).limit(200); };
           var r = await qs(true); if (r && r.error && /music_id/i.test(r.error.message || "")) r = await qs(false);
-          if (r && !r.error && Array.isArray(r.data)) { cache = { at: Date.now(), rows: r.data }; try { localStorage.setItem(KEEP, JSON.stringify({ rows: r.data })); } catch (_) {} return cache.rows; }
+          if (r && !r.error && Array.isArray(r.data)) { r.data.forEach(unpackTune); cache = { at: Date.now(), rows: r.data }; try { localStorage.setItem(KEEP, JSON.stringify({ rows: r.data })); } catch (_) {} return cache.rows; }
         } catch (_) {}
         await new Promise(function (ok) { setTimeout(ok, 700 * (tries + 1)); });
       }
@@ -8388,6 +8388,10 @@ window.lvNoImageHtml = function (seed) {
     })();
     try { return await loading; } finally { loading = null; }
   }
+  // until the database has the music column, the chosen clip travels inside the caption as an invisible tag (U+2063 U+2063 "m:" + clip name) and is taken back out when updates are read
+  var TUNE_TAG = /\u2063\u2063m:([a-z0-9][a-z0-9-]{0,39})$/;
+  function unpackTune(row) { if (!row || row.music_id || typeof row.caption !== "string") return row; var m = TUNE_TAG.exec(row.caption); if (m) { row.music_id = m[1]; row.caption = row.caption.slice(0, m.index) || null; } return row; }
+  function packTune(caption, music) { if (!music) return caption; var tag = "\u2063\u2063m:" + music; return String(caption || "").slice(0, 140 - tag.length) + tag; }
   function unseenCount() { var seen = seenMap(), mine = myVendorId(); return cache.rows.filter(function (s) { return s.vendor && s.vendor_id !== mine && followed(s.vendor_id) && !seen[s.id] && new Date(s.expires_at) > new Date(); }).length; }
   function paintNavBadge() {
     var n = unseenCount();
@@ -8911,7 +8915,7 @@ window.lvNoImageHtml = function (seed) {
       if (!picks.length) return; go.disabled = true; go.textContent = "Posting…";
       var rowsA = picks.map(function (id) { return { vendor_id: vid, product_id: id, caption: (caps[id] || "").trim() || null, show_price: showPrice, animation: anim, music_id: music || null }; });
       var ins = await sb.from("vendor_statuses").insert(rowsA), noMusic = false;
-      if (ins.error && /music_id/i.test(ins.error.message || "")) { noMusic = !!music; ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: x.caption, show_price: x.show_price, animation: x.animation }; })); }
+      if (ins.error && /music_id/i.test(ins.error.message || "")) { ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: packTune(x.caption, x.music_id), show_price: x.show_price, animation: x.animation }; })); }
       if (ins.error && /animation|column/i.test(ins.error.message || "")) ins = await sb.from("vendor_statuses").insert(rowsA.map(function (x) { return { vendor_id: x.vendor_id, product_id: x.product_id, caption: x.caption, show_price: x.show_price }; }));
       if (ins.error) { drawBar(); showToast(/not valid|does not exist|relation/i.test(ins.error.message || "") ? "Status is not switched on yet. Please try again shortly." : (ins.error.message || "Could not post it."), "error"); return; }
       cache.at = 0; showToast((picks.length > 1 ? picks.length + " statuses are live for 24 hours." : "Your status is live for 24 hours.") + (noMusic ? " Music is not switched on yet, so it went up without it." : ""), "success"); try { history.back(); } catch (_) { el.remove(); } setTimeout(paintStrip, 300);
