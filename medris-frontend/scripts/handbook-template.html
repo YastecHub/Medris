@@ -100,7 +100,7 @@ body.scroll #pill{display:block}
   <button class="nav" id="next" type="button">Next &rarr;</button>
 </footer>
 <div id="drawer" role="dialog" aria-label="Chapters"><div class="back" id="dback"></div><div class="panel"><div class="ph">Chapters<button id="dclose" type="button" aria-label="Close">\u2715</button></div><div class="list" id="dlist"></div><div class="foot" id="dfoot"></div></div></div>
-<div id="shield"><div>This book is read here only.<small>Come back to this window to carry on reading.</small></div></div>
+<div id="shield"><div><span id="shmsg">This book is read here only.</span><small id="shsub">Come back to this window to carry on reading.</small></div></div>
 <noscript><p style="padding:24px;font-family:sans-serif">Please turn on JavaScript to read the book.</p></noscript>
 <script>
 (function(){
@@ -270,14 +270,18 @@ body.scroll #pill{display:block}
   /* ---- keeping the book to this window ---- */
   function stop(e){e.preventDefault();e.stopPropagation();return false}
   ["contextmenu","dragstart","copy","cut","selectstart","beforeprint"].forEach(function(t){document.addEventListener(t,function(e){if(e.target&&e.target.tagName==="INPUT")return;return stop(e)},true)});
-  function wipeClip(){try{navigator.clipboard&&navigator.clipboard.writeText("Levromart handbook: read online only")}catch(e){}}
-  function away(on){body.classList.toggle("away",!!on)}
+  function wipeClip(){try{navigator.clipboard&&navigator.clipboard.writeText("Levromart handbook: read online only").catch(function(){})}catch(e){}}
+  function away(on,shot){
+    var m=document.getElementById("shmsg"),u=document.getElementById("shsub");
+    if(shot){m.textContent="Screenshots are not allowed on this site.";u.textContent="This book can only be read here. It cannot be saved, copied or shared."}
+    else{m.textContent="This book is read here only.";u.textContent="Come back to this window to carry on reading."}
+    body.classList.toggle("away",!!on)}
   document.addEventListener("keydown",function(e){
     var k=(e.key||"").toLowerCase(), mod=e.ctrlKey||e.metaKey;
     if(e.target===num)return;
-    if(k==="printscreen"||k==="snapshot"){wipeClip();away(true);setTimeout(function(){away(false)},1500);return stop(e)}
+    if(k==="printscreen"||k==="snapshot"){wipeClip();away(true,true);setTimeout(function(){away(false)},2500);return stop(e)}
     if(mod&&(k==="s"||k==="p"||k==="u"||k==="c"||k==="a"||k==="x")){return stop(e)}
-    if(mod&&e.shiftKey&&(k==="i"||k==="j"||k==="c"||k==="s"||k==="3"||k==="4"||k==="5")){wipeClip();return stop(e)}
+    if(mod&&e.shiftKey&&(k==="i"||k==="j"||k==="c"||k==="s"||k==="3"||k==="4"||k==="5")){wipeClip();if(k==="3"||k==="4"||k==="5"){away(true,true);setTimeout(function(){away(false)},2500)}return stop(e)}
     if(k==="f12"){return stop(e)}
     if(k==="escape"){closeDrawer();return}
     if(k==="arrowright"||k==="pagedown"&&view==="pages"||k===" "&&view==="pages"){e.preventDefault();go(page+1)}
