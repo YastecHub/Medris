@@ -293,6 +293,8 @@ function openCheckoutAllSheet() {
   if (byId("checkoutAllSheet")) return;
   const n = (window.__cartByVendor && window.__cartByVendor.size) || 0;
   if (!n) { showToast("Your cart is empty.", "error"); return; }
+  // no extra "Checkout everything?" step: the full breakdown dialog inside checkoutCartAll is the one confirmation
+  checkoutCartAll(); return;
   const wrap = document.createElement("div");
   wrap.id = "checkoutAllSheet";
   wrap.className = "cc-backdrop";
