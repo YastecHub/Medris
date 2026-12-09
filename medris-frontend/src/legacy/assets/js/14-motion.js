@@ -10625,3 +10625,79 @@ window.lvNoImageHtml = function (seed) {
     });
   };
 })();
+
+/* ===== Become a vendor: tap-to-open sections (like YouTube Studio's upload steps). Same fields and ids; only the layout changes ===== */
+(function () {
+  var prevApply = window.renderVendorApply;
+  if (typeof prevApply !== "function" || prevApply.__vaAcc) return;
+  var LAST = 5;
+  window.renderVendorApply = async function () {
+    var html = await prevApply.apply(this, arguments);
+    if (typeof html !== "string" || html.indexOf('class="va-page"') < 0) return html;
+    html = html.replace('class="va-page"', 'class="va-page va-acc"');
+    html = html.replace(/<section class="va-sec va-s(\d)">([\s\S]*?)<span class="va-step">(\d)<\/span><\/div>([\s\S]*?)<\/section>/g, function (m, n, head, n2, body) {
+      var last = Number(n) >= LAST;
+      var btn = '<button type="button" class="va-next" data-va-next="' + n + '">' + (last ? "Done" : "Continue") + (last ? "" : ' <i class="fa-solid fa-arrow-down"></i>') + "</button>";
+      return '<section class="va-sec va-s' + n + (n === "1" ? " va-open" : "") + '" data-va="' + n + '">' + head +
+        '<span class="va-step">' + n2 + '</span><span class="va-chev"><i class="fa-solid fa-chevron-down"></i></span></div><div class="va-body">' + body + btn + "</div></section>";
+    });
+    return html;
+  };
+  window.renderVendorApply.__vaAcc = true;
+
+  function v(id) { var e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; }
+  function t(id) { var e = document.getElementById(id); return e ? String(e.textContent || "").trim() : ""; }
+  function clip(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+  function info(n) {
+    var sector = v("vaSector") === "__other__" ? v("vaOtherSector") : (v("vaSector") ? t("vaSectorPickerLabel") : "");
+    var acct = v("vaAccountNumber");
+    var hours = document.getElementById("vaHoursPreset");
+    var hoursTxt = hours && hours.selectedOptions[0] ? hours.selectedOptions[0].textContent : "";
+    var doc = document.getElementById("vaDoc");
+    switch (n) {
+      case "1": return { done: !!(sector && v("vaBusinessName")), sum: [clip(v("vaBusinessName"), 26), clip(sector, 24)].filter(Boolean).join(" · ") };
+      case "2": return { done: !!(v("vaPhone") && v("vaWhatsapp")), sum: [v("vaPhone"), v("vaWhatsapp") && "WhatsApp " + v("vaWhatsapp")].filter(Boolean).join(" · ") };
+      case "3": return { done: acct.length === 10 && !!v("vaBankCode"), sum: acct.length === 10 ? t("vaBankPickerLabel") + " · ••••" + acct.slice(-4) : "" };
+      case "4": return { done: !!(v("vaCac") || (doc && doc.files && doc.files.length)), sum: [v("vaCac"), doc && doc.files && doc.files.length ? "document added" : ""].filter(Boolean).join(" · ") };
+      default: return { done: !!v("vaBio"), sum: v("vaBio") ? clip(v("vaBio"), 34) : hoursTxt };
+    }
+  }
+  function refresh() {
+    document.querySelectorAll(".va-acc .va-sec").forEach(function (s) {
+      var n = s.getAttribute("data-va"), r = info(n), h = s.querySelector(".va-sec-h div");
+      if (!h) return;
+      var sm = h.querySelector("small");
+      if (!sm) { sm = document.createElement("small"); h.appendChild(sm); }
+      if (sm.getAttribute("data-orig") === null) sm.setAttribute("data-orig", sm.textContent);
+      s.setAttribute("data-done", r.done ? "1" : "0");
+      sm.textContent = (!s.classList.contains("va-open") && r.sum) ? r.sum : sm.getAttribute("data-orig");
+    });
+  }
+  function open(s, on, scroll) {
+    document.querySelectorAll(".va-acc .va-sec.va-open").forEach(function (o) { if (o !== s) o.classList.remove("va-open"); });
+    s.classList.toggle("va-open", on);
+    refresh();
+    if (on && scroll !== false) setTimeout(function () { try { s.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_) {} }, 60);
+  }
+  document.addEventListener("click", function (e) {
+    var nx = e.target.closest && e.target.closest(".va-acc .va-next");
+    if (nx) {
+      var cur = nx.closest(".va-sec"), next = document.querySelector('.va-acc .va-sec[data-va="' + (Number(cur.getAttribute("data-va")) + 1) + '"]');
+      if (next) open(next, true); else { open(cur, false, false); var b = document.getElementById("vendorApplySubmitBtn"); if (b) try { b.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {} }
+      return;
+    }
+    var h = e.target.closest && e.target.closest(".va-acc .va-sec-h");
+    if (h) { var s = h.closest(".va-sec"); open(s, !s.classList.contains("va-open")); }
+  });
+  document.addEventListener("input", function (e) { if (e.target.closest && e.target.closest(".va-acc")) refresh(); });
+  document.addEventListener("change", function (e) { if (e.target.closest && e.target.closest(".va-acc")) refresh(); });
+  try { new MutationObserver(function () { if (document.querySelector(".va-acc")) refresh(); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true, characterData: true }); } catch (_) {}
+
+  // if something required is empty, open the section it lives in before the form's own message points at it
+  var prevSubmit = window.submitVendorApply;
+  if (typeof prevSubmit === "function") window.submitVendorApply = function () {
+    var need = (!v("vaSector") || (v("vaSector") === "__other__" && !v("vaOtherSector")) || !v("vaBusinessName")) ? "1" : (!v("vaPhone") || !v("vaWhatsapp")) ? "2" : "";
+    if (need) { var s = document.querySelector('.va-acc .va-sec[data-va="' + need + '"]'); if (s) open(s, true, false); }
+    return prevSubmit.apply(this, arguments);
+  };
+})();
