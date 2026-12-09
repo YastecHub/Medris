@@ -73,8 +73,16 @@ footer{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;paddin
 #shield{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);text-align:center;padding:30px;font-weight:700;line-height:1.5}
 #shield small{display:block;font-weight:500;color:var(--mute);margin-top:6px}
 body.away #shield{display:flex}
+body.full header,body.full .bar,body.full footer{display:none}
+#fsx{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;display:none;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;background:rgba(15,25,40,.82);color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+body.full #fsx{display:flex}
+body.full #fsx.on{opacity:1;pointer-events:auto}
+#pill{opacity:0;transition:opacity .25s}
+#pill.on{opacity:1}
 #pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;background:rgba(15,25,40,.82);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;display:none;pointer-events:none}
 body.scroll #pill{display:block}
+body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (max-width:480px){#tgt,.fst{display:none}.bar{gap:5px}}
 @media (max-width:420px){.nav{min-width:78px;padding:12px 10px;font-size:14px}footer{gap:6px}.mid input{width:44px}.pill{padding:7px 9px}.seg button{padding:7px 9px}}
 @media print{html,body{display:none!important}}
 </style>
@@ -88,12 +96,14 @@ body.scroll #pill{display:block}
     <button id="vScroll" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>Scroll</button>
   </div>
   <button class="pill" id="tg" type="button" aria-label="Switch between light and dark pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="ico" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="tgt">Dark</span></button>
+  <button class="pill" id="fs" type="button" aria-label="Read in full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="fst">Full</span></button>
 </div>
 <main id="main">
   <div class="sheet" id="sheet"><canvas id="cv"></canvas><div class="msg" id="msg">Opening the page\u2026</div></div>
   <div id="scroller"></div>
 </main>
 <div id="pill"></div>
+<button id="fsx" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Exit full screen</button>
 <footer>
   <button class="nav" id="prev" type="button">&larr; Previous</button>
   <div class="mid"><input id="num" type="number" inputmode="numeric" min="1" aria-label="Page number"><span id="of"></span></div>
@@ -265,6 +275,28 @@ body.scroll #pill{display:block}
   mainEl.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
   mainEl.addEventListener("touchend",function(e){if(view!=="pages")return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?page+1:page-1)},{passive:true});
   window.addEventListener("hashchange",function(){var q=parseInt((location.hash.match(/p=(\d+)/)||[])[1],10);if(q&&q!==page)go(q)});
+
+  /* ---- full screen + page label that only shows while scrolling ---- */
+  var fsx=document.getElementById("fsx"), fsT=0, pillT=0, full=false;
+  function showPill(){pillEl.classList.add("on");clearTimeout(pillT);pillT=setTimeout(function(){pillEl.classList.remove("on")},1100)}
+  function showExit(){fsx.classList.add("on");clearTimeout(fsT);fsT=setTimeout(function(){fsx.classList.remove("on")},2500)}
+  function relayout(){setTimeout(function(){window.dispatchEvent(new Event("resize"))},60)}
+  function setFull(on){
+    full=!!on; body.classList.toggle("full",full);
+    try{var de=document.documentElement;if(full&&de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen().catch(function(){});else if(!full&&document.fullscreenElement)document.exitFullscreen().catch(function(){})}catch(e){}
+    if(full)showExit(); else fsx.classList.remove("on");
+    relayout();
+  }
+  document.getElementById("fs").addEventListener("click",function(){setFull(true)});
+  fsx.addEventListener("click",function(){setFull(false)});
+  document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&full){full=false;body.classList.remove("full");fsx.classList.remove("on");relayout()}});
+  scroller.addEventListener("scroll",function(){showPill();if(full)showExit()},{passive:true});
+  sheet.addEventListener("click",function(e){
+    if(!full||view!=="pages")return;
+    var x=e.clientX/window.innerWidth;
+    if(x<0.3)go(page-1); else if(x>0.7)go(page+1); else showExit();
+  });
+  scroller.addEventListener("click",function(){if(full)showExit()});
   window.addEventListener("resize",function(){fit();if(view==="pages"&&lastBmp)draw(cv,sheet,lastBmp);else [].forEach.call(scroller.querySelectorAll(".sp[data-r]"),function(d){renderSp(d,+d.getAttribute("data-n"))})});
 
   /* ---- keeping the book to this window ---- */
@@ -283,7 +315,7 @@ body.scroll #pill{display:block}
     if(mod&&(k==="s"||k==="p"||k==="u"||k==="c"||k==="a"||k==="x")){return stop(e)}
     if(mod&&e.shiftKey&&(k==="i"||k==="j"||k==="c"||k==="s"||k==="3"||k==="4"||k==="5")){wipeClip();if(k==="3"||k==="4"||k==="5"){away(true,true);setTimeout(function(){away(false)},2500)}return stop(e)}
     if(k==="f12"){return stop(e)}
-    if(k==="escape"){closeDrawer();return}
+    if(k==="escape"){if(full&&!document.fullscreenElement)setFull(false);closeDrawer();return}
     if(k==="arrowright"||k==="pagedown"&&view==="pages"||k===" "&&view==="pages"){e.preventDefault();go(page+1)}
     else if(k==="arrowleft"||k==="pageup"&&view==="pages"){e.preventDefault();go(page-1)}
     else if(k==="home"&&view==="pages")go(1); else if(k==="end"&&view==="pages")go(N);
