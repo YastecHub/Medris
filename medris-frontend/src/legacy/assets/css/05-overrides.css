@@ -11700,3 +11700,6 @@ html:root:root:root:root body #app .va-page.va-acc .vendor-application-actions{m
 .rw-tasks li.done{color:var(--text)}.rw-tasks li i{color:color-mix(in srgb,var(--text) 25%,transparent)}.rw-tasks li.done i{color:#12a35f}
 .rw-how{margin:0;padding-left:1.2rem;color:var(--text-muted);font-size:.9rem;line-height:1.6}
 .rw-fine{margin:1rem 0 0;font-size:.78rem;color:var(--text-muted);line-height:1.5}
+
+/* ===== Shop banner: the bell and "..." buttons sit a little lower so the phone's top bar never clips them (seen on Android) ===== */
+html:root:root:root body #app .lv-cover-actions{top:1.9rem!important}
