@@ -10342,7 +10342,7 @@ window.lvNoImageHtml = function (seed) {
       var rows = [], el = h.nextElementSibling;
       while (el && !el.classList.contains("lv-scat-h") && el.matches(".search-result-row[data-product-id]")) { rows.push(el); el = el.nextElementSibling; }
       var rest = rows.length % 3;
-      if (!rows.length || rest === 0 || rows.length > 2) return;   // a Featured tile only fills a category that has one or two products
+      if (!rows.length || rest === 0) return;   // every category ends on a full row: a Featured product or shop fills the empty slots
       var ad = adFor(sec, rows, 3 - rest);
       if (ad) sec.insertBefore(ad, el || null);
     });
