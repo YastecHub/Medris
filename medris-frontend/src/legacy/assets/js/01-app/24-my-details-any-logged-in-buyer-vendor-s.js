@@ -40,6 +40,7 @@ async function renderBuyerProfile() {
     ${lvLinkRow("fa-receipt", "My orders", Number(buyerPendingOrderCount || 0) > 0 ? `${buyerPendingOrderCount} pending` : `${totalOrders || 0}`, "navigate('buyerOrders')")}
     ${lvLinkRow("fa-heart", "Wishlist", `${wishlistCount} saved`, "navigate('wishlist')")}
     ${lvLinkRow("fa-store", "Vendors you follow", `${followingCount || 0}`, "navigate('customerFollowing')")}
+    ${window.lvRewardsOn && window.lvRewardsOn() ? lvLinkRow("fa-gift", "Rewards", "Preview", "navigate('rewards')") : ""}
   </div>
   <div class="lv-group">
     <h3 class="lv-group-title">Account</h3>

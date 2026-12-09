@@ -475,6 +475,7 @@ function updateAuthUI() {
         { icon: "fa-receipt", tone: "amber", label: "My orders", badge: Number(buyerPendingOrderCount || 0), action: "navigate('buyerOrders')" },
         { icon: "fa-heart", tone: "pink", label: "Wishlist", action: "navigate('wishlist')" },
         { icon: "fa-user-group", tone: "violet", label: "Vendors you follow", action: "navigate('customerFollowing')" },
+        ...(window.lvRewardsOn && window.lvRewardsOn() ? [{ icon: "fa-gift", tone: "green", label: "Rewards (preview)", action: "navigate('rewards')" }] : []),
         { icon: "fa-trophy", tone: "amber", label: "Vendor leaderboard", action: "navigate('leaderboard')" },
         { icon: "fa-comment-dots", tone: "blue", label: "Messages", action: "navigate('messages')" },
         { icon: "fa-bell", tone: "amber", label: "Notifications", action: "navigate('notifications')" },

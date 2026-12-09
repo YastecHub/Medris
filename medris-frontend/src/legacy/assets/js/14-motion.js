@@ -10701,3 +10701,53 @@ window.lvNoImageHtml = function (seed) {
     return prevSubmit.apply(this, arguments);
   };
 })();
+
+/* ===== Rewards (design v2, 8 Dec 2026): SCREENS ONLY. Sample data, nothing is saved, no money moves.
+   Visible to admins only until Levromart switches it on (LV_REWARDS_LIVE stays false until the backend exists). ===== */
+(function () {
+  window.LV_REWARDS_LIVE = false;
+  window.lvRewardsOn = function () {
+    try { if (window.LV_REWARDS_LIVE) return true; return typeof profile !== "undefined" && !!profile && profile.role === "admin"; } catch (_) { return false; }
+  };
+  var SAMPLE = {
+    following: true,
+    ready: [{ name: "Welcome gift", value: 3000, expires: "22 Dec", product: "Levromart headphones", normal: 4600, withCoupon: 1600 }],
+    almost: [{ name: "Review gift", value: 1000, done: 2, tasks: [["Follow Levromart", 1], ["Place your first order", 1], ["Leave a review on a completed order", 0]] }],
+    later: [{ name: "Friends gift", value: 6000, done: 0, tasks: [["Follow Levromart", 1], ["Invite 3 friends who complete a first order", 0], ["Fund your wallet for the first time", 0], ["Set your wallet PIN", 0]] }]
+  };
+  function money(n) { return "₦" + Number(n).toLocaleString("en-NG"); }
+  function taskList(tasks) {
+    return '<ul class="rw-tasks">' + tasks.map(function (t) {
+      return '<li class="' + (t[1] ? "done" : "") + '"><i class="fa-solid ' + (t[1] ? "fa-circle-check" : "fa-circle") + '"></i><span>' + esc(t[0]) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+  window.lvRewardsToggleFollow = function () {
+    SAMPLE.following = !SAMPLE.following;
+    var m = document.getElementById("rwPage"); if (m) m.outerHTML = body();
+  };
+  window.lvRewardsPreviewTap = function () { try { showToast("Preview only: coupons are not live yet.", "info"); } catch (_) {} };
+  function body() {
+    var f = SAMPLE.following, lock = f ? "" : " rw-locked";
+    var h = '<div id="rwPage" class="rw-page">' +
+      '<div class="lvw-page-head"><button type="button" class="lvw-back" onclick="history.back()" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><h2>Rewards</h2><span class="rw-pill">Preview</span></div>' +
+      '<p class="rw-note"><i class="fa-solid fa-flask"></i> Sample screens only. Nothing here is real yet: no coupons, no money.</p>' +
+      '<div class="rw-follow' + (f ? " on" : "") + '"><span class="rw-follow-ic"><i class="fa-solid ' + (f ? "fa-circle-check" : "fa-user-plus") + '"></i></span><div><strong>Follow Levromart' + (f ? " ✓" : "") + '</strong><small>' + (f ? "Following. Your coupons can activate." : "Follow us to start earning coupons.") + '</small></div><button type="button" class="rw-btn ' + (f ? "ghost" : "") + '" onclick="lvRewardsToggleFollow()">' + (f ? "Following" : "Follow") + "</button></div>" +
+      '<h3 class="rw-h">Ready to use</h3>';
+    h += SAMPLE.ready.map(function (c) {
+      return '<div class="rw-card ready' + lock + '"><div class="rw-val">' + money(c.value) + '</div><div class="rw-meta"><strong>' + esc(c.name) + '</strong><small>Expires ' + esc(c.expires) + ' · 14 days from when you earned it</small><small>Works on ' + esc(c.product) + ': ' + money(c.normal) + ' \u2192 you pay ' + money(c.withCoupon) + '</small></div><button type="button" class="rw-btn" onclick="lvRewardsPreviewTap()">Use with wallet</button></div>';
+    }).join("");
+    h += '<h3 class="rw-h">Almost there</h3>' + SAMPLE.almost.map(function (c) {
+      return '<div class="rw-card' + lock + '"><div class="rw-val soft">' + money(c.value) + '</div><div class="rw-meta"><strong>' + esc(c.name) + '</strong><small>' + c.done + " of " + c.tasks.length + ' tasks done</small><div class="rw-bar"><i style="width:' + Math.round(c.done / c.tasks.length * 100) + '%"></i></div></div></div>' + taskList(c.tasks);
+    }).join("");
+    h += '<h3 class="rw-h">Still to earn</h3>' + SAMPLE.later.map(function (c) {
+      return '<div class="rw-card' + lock + '"><div class="rw-val soft">' + money(c.value) + '</div><div class="rw-meta"><strong>' + esc(c.name) + '</strong><small>' + c.done + " of " + c.tasks.length + ' tasks done</small><div class="rw-bar"><i style="width:' + Math.round(c.done / c.tasks.length * 100) + '%"></i></div></div></div>' + taskList(c.tasks);
+    }).join("");
+    h += '<h3 class="rw-h">How it works</h3><ol class="rw-how"><li>Follow Levromart (needed for every coupon).</li><li>Do the tasks a coupon asks for. Levromart chooses them.</li><li>The coupon activates and lasts 14 days.</li><li>Pick a Levromart product and pay from your wallet with the coupon.</li></ol>' +
+      '<p class="rw-fine">A coupon is a discount at payment. It has no cash value, cannot be withdrawn, sold or passed to someone else, and belongs to your account only. Only Levromart creates coupons, and they work on Levromart’s own products.</p></div>';
+    return h;
+  }
+  window.renderRewardsPage = function () {
+    if (!window.lvRewardsOn()) return '<div class="empty-state">Rewards are coming soon.</div>';
+    return body();
+  };
+})();
