@@ -7636,8 +7636,10 @@ window.lvGoToNewOrder = function (orderId) {
       var args = [].slice.call(arguments), key = "order:" + name + ":" + JSON.stringify(args) + ":" + (function () { try { return JSON.stringify(currentViewParams || {}); } catch (_) { return ""; } })();
       if (running[key] && STARTED[key] && Date.now() - STARTED[key] > 60000) delete running[key];   // a stuck earlier attempt never counts
       var recent = RECENT[key] && Date.now() - RECENT[key] < TTL;
-      var deferred = !!(recent && !running[key] && DEFER[name]);   // the buy / checkout sheet comes first; the repeat question comes after it
-      if ((running[key] || recent) && !deferred) {
+      // the same button pressed again while the first press is still working: ignore the extra press quietly. "Repeat order detected" is only for an order that really went through a moment ago.
+      if (running[key]) return;
+      var deferred = !!(recent && DEFER[name]);   // the buy / checkout sheet comes first; the repeat question comes after it
+      if (recent && !deferred) {
         if (asking) return;   // already asking: more taps do nothing
         asking = true;
         var ok = false;
