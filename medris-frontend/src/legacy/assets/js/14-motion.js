@@ -8267,7 +8267,7 @@ window.openProductGallerySlide = function (event) { try { event && event.stopPro
     if (shown || document.hidden) return;
     var id = null; try { id = session && session.user && session.user.id; } catch (_) {}
     if (!id || typeof profile === "undefined" || !profile || profile.address || profile.role === "admin" || !profile.name) return;
-    if (document.getElementById("lvAddrSheet") || document.querySelector("#lvCampus, #lvSetup, #lvOnb, .lvw-sheet-wrap, .modal-overlay:not(.hidden)")) return;
+    if (document.getElementById("lvAddrSheet") || document.querySelector("#lvCampus, #lvSetup, #lvOnb, #lvPhoneSheet, .lvw-sheet-wrap, .modal-overlay:not(.hidden)")) return;
     shown = true; window.lvAskAddress();
   }
   setInterval(function () { if (!shown) ask(); }, 7000);
@@ -10788,4 +10788,57 @@ window.lvNoImageHtml = function (seed) {
     sb.rpc = rpc1;
   }
   wrap(); setTimeout(wrap, 1600); setTimeout(wrap, 5200);
+})();
+
+
+/* ===== Phone numbers: every customer is asked for one (they can say "later" when the app opens, but not before placing an order),
+   and every shop must add one. Once saved, the question never comes back. ===== */
+(function () {
+  var shown = false;
+  function who() { try { return session && session.user && session.user.id; } catch (_) { return null; } }
+  function needsVendor() { try { return typeof vendor !== "undefined" && vendor && vendor.id && !String(vendor.phone || "").trim(); } catch (_) { return false; } }
+  function needsCustomer() { try { return typeof profile !== "undefined" && profile && profile.role !== "admin" && !!profile.name && !String(profile.phone || "").trim(); } catch (_) { return false; } }
+  // resolves true when a number was saved. mandatory: no "later" button and the sheet cannot be dismissed.
+  window.lvAskPhone = function (mandatory, forShop) {
+    return new Promise(function (resolve) {
+      var id = who(); if (!id || document.getElementById("lvPhoneSheet")) return resolve(false);
+      var m = document.createElement("div"); m.id = "lvPhoneSheet"; m.className = "lvw-sheet-wrap lw-wrap";
+      m.innerHTML = '<div class="lvw-sheet lw-sheet" role="dialog" aria-modal="true" aria-label="Phone number"><div class="lvw-sheet-grab" aria-hidden="true"></div>' +
+        '<div class="lvw-sheet-head"><h3>' + (forShop ? "Add your shop's phone number" : "Add your phone number") + '</h3></div>' +
+        '<p class="muted" style="margin:.2rem 0 .7rem">' + (forShop ? "Customers and Levromart need a number to reach your shop about orders. This is required." : "So a shop can reach you about your order. We only use it for that.") + '</p>' +
+        '<input id="lvPhoneIn" type="tel" inputmode="tel" class="ve-input" placeholder="e.g. 0803 123 4567" autocomplete="tel"><p class="lw-err" id="lvPhoneErr" hidden></p>' +
+        '<div style="display:flex;gap:.6rem;margin-top:.9rem">' + (mandatory ? "" : '<button type="button" class="btn btn-secondary" id="lvPhoneLater" style="flex:1">I\u2019ll do it later</button>') + '<button type="button" class="btn btn-primary" id="lvPhoneSave" style="flex:1">Save</button></div></div>';
+      document.body.appendChild(m);
+      var later = m.querySelector("#lvPhoneLater"); if (later) later.onclick = function () { m.remove(); resolve(false); };
+      m.querySelector("#lvPhoneSave").onclick = async function () {
+        var b = this, raw = m.querySelector("#lvPhoneIn").value.trim(), v = raw.replace(/[\s().-]/g, ""), er = m.querySelector("#lvPhoneErr");
+        if (!/^\+?[0-9]{7,15}$/.test(v)) { er.textContent = "Enter a valid phone number (7\u201315 digits)."; er.hidden = false; return; }
+        b.disabled = true;
+        var r;
+        if (forShop && typeof vendor !== "undefined" && vendor && vendor.id) { r = await sb.from("vendors").update({ phone: raw }).eq("id", vendor.id); if (r && !r.error) { try { vendor.phone = raw; } catch (_) {} if (!String(profile.phone || "").trim()) { var r2 = await sb.from("users").update({ phone: raw }).eq("id", id); if (r2 && !r2.error) profile.phone = raw; } } }
+        else { r = await sb.from("users").update({ phone: raw }).eq("id", id); if (r && !r.error) profile.phone = raw; }
+        if (r && r.error) { b.disabled = false; er.textContent = r.error.message || "Could not save."; er.hidden = false; return; }
+        m.remove(); showToast("Phone number saved.", "success"); resolve(true);
+      };
+    });
+  };
+  function ask() {
+    if (shown || document.hidden || !who()) return;
+    if (document.getElementById("lvPhoneSheet") || document.getElementById("lvAddrSheet") || document.querySelector("#lvCampus, #lvSetup, #lvOnb, .modal-overlay:not(.hidden)")) return;
+    if (needsVendor()) { shown = true; window.lvAskPhone(true, true).then(function (ok) { if (!ok) shown = false; }); return; }
+    if (needsCustomer()) { shown = true; window.lvAskPhone(false, false); }
+  }
+  setInterval(ask, 6000); setTimeout(ask, 3500);
+  // placing an order needs a phone number: ask first (no "later"), then carry on
+  function gate() {
+    ["checkoutCartAll", "checkoutCartVendor", "buyNow", "confirmRental", "buyPackageFromDetail", "buyPackage"].forEach(function (n) {
+      var f = window[n]; if (typeof f !== "function" || f.__lvPhone) return;
+      var w = async function () {
+        try { if (who() && needsCustomer() && !(await window.lvAskPhone(true, false))) return; } catch (_) {}
+        return f.apply(this, arguments);
+      };
+      w.__lvPhone = 1; window[n] = w;
+    });
+  }
+  setTimeout(gate, 2600); setTimeout(gate, 6000);
 })();
