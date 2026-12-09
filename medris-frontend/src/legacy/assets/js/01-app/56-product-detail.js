@@ -521,7 +521,8 @@ async function requestOrderEta() {
 function readDeliveryFields(prefix, errorEl) {
   const method = document.querySelector(`input[name="${prefix}DeliveryMethod"]:checked`)?.value || "pickup";
   const address = byId(`${prefix}Address`)?.value.trim() || "";
-  const phone = null; // contacts are no longer exchanged; buyers and vendors use in-app chat and calls
+  // the phone number saved in the buyer's account details travels with the order, so the shop can call them about it
+  const phone = (typeof profile !== "undefined" && profile && String(profile.phone || "").trim()) || null;
   if (method === "delivery" && !address) {
     errorEl.textContent = "Enter a delivery address, or switch to pickup.";
     errorEl.classList.remove("hidden");

@@ -10590,7 +10590,7 @@ window.lvNoImageHtml = function (seed) {
   window.lvCallCustomer = async function (orderId) {
     var old = document.getElementById("lvCallSheet"); if (old) old.remove();
     var name = "the customer", phone = "";
-    try { var r = await sb.from("orders").select("delivery_phone").eq("id", orderId).maybeSingle(); if (r && r.data) phone = telOf(r.data.delivery_phone); } catch (_) {}
+    try { var r = await sb.from("orders").select("delivery_phone,buyer_id").eq("id", orderId).maybeSingle(); if (r && r.data) { phone = telOf(r.data.delivery_phone); if (!phone && r.data.buyer_id) { var u = await sb.from("users").select("phone").eq("id", r.data.buyer_id).maybeSingle(); if (u && u.data) phone = telOf(u.data.phone); } } } catch (_) {}
     var w = document.createElement("div"); w.id = "lvCallSheet"; w.className = "lvcs";
     w.innerHTML = '<div class="lvcs-back"></div><div class="lvcs-card" role="dialog" aria-modal="true"><span class="lvcs-handle"></span><strong class="lvcs-title">Call ' + esc2(name) + '</strong>'
       + (phone ? '<a class="lvcs-opt" href="tel:' + esc2(phone) + '" data-phone="1"><i class="fa-solid fa-phone"></i><span><b>Call on your phone</b><small>' + esc2(phone) + ' · opens your phone app</small></span></a>' : '<p class="lvcs-none">The customer did not leave a phone number on this order.</p>')
