@@ -11703,3 +11703,16 @@ html:root:root:root:root body #app .va-page.va-acc .vendor-application-actions{m
 
 /* ===== Shop banner: the bell and "..." buttons sit a little lower so the phone's top bar never clips them (seen on Android) ===== */
 html:root:root:root body #app .lv-cover-actions{top:1.9rem!important}
+
+/* ===== Storefront / home / search clean-up (Dec 2026) ===== */
+/* shop cards between the home rows: no coloured glow, border or tint, just the picture with a plain dark fade */
+html:root:root:root:root:root body #app#app .pg-ad-card,html:root:root:root:root:root body #app#app .pg-ad-card:nth-child(n){--a:#fff;--b:#000;border:0;box-shadow:none!important}
+html:root:root:root:root:root body #app#app .pg-ad-card::before,html:root:root:root:root:root body #app#app .pg-ad-card:nth-child(n)::before{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%)!important}
+/* search page: recent searches first, then suggested vendors, then the products; tighter gaps */
+html:root:root:root body #app #searchPageResults{display:flex;flex-direction:column;padding-top:0}
+html:root:root:root body #app #searchPageResults>*{min-width:0}
+html:root:root:root body #app #searchPageHistoryBlock{order:-2;margin:0 0 .35rem}
+html:root:root:root body #app #searchPageHistoryBlock[hidden],html:root:root:root body #app #searchPageHistoryBlock:has(.search-page-history-chips:empty){display:none!important}
+html:root:root:root:root:root body #app .search-page #lvSearchVendors{order:-1;margin:0 0 .3rem!important;padding-bottom:.2rem;border-bottom:0!important}
+html:root:root:root:root:root body #searchPageResults .search-page-section>.lv-scat-h{margin-top:1.1rem!important}
+html:root:root:root:root:root body #searchPageResults .search-page-section>h3+.lv-scat-h{margin-top:.45rem!important}

@@ -10140,7 +10140,7 @@ window.lvNoImageHtml = function (seed) {
   function money2(p) { var v = p.discount_price != null ? p.discount_price : p.sale_price; return v == null ? "" : (typeof naira === "function" ? naira(v) : "₦" + v); }
   function img(p) { var u = p.photos && p.photos[0]; return u ? '<img src="' + E(typeof lvThumb === "function" ? lvThumb(u, 240) : u) + '" alt="" loading="lazy" decoding="async" draggable="false">' : '<span class="pg-noimg"><i class="fa-solid fa-box"></i></span>'; }
   function tile(p) { return '<button type="button" class="pg-tile" onclick="navigate(\'productDetail\',{productId:\'' + E(p.id) + '\'})"><span class="pg-ic">' + img(p) + '</span><b>' + E(p.name) + '</b><span class="pg-pr">' + money2(p) + '</span></button>'; }
-  function row(p) { return '<button type="button" class="pg-row" onclick="navigate(\'productDetail\',{productId:\'' + E(p.id) + '\'})"><span class="pg-ic">' + img(p) + '</span><span class="pg-tx"><b>' + E(p.name) + '</b><span class="pg-pr">' + money2(p) + '</span></span></button>'; }
+  function row(p) { return '<div role="button" tabindex="0" class="pg-row" onclick="navigate(\'productDetail\',{productId:\'' + E(p.id) + '\'})" onkeydown="if(event.key===\'Enter\'){this.click()}"><span class="pg-ic">' + img(p) + '</span><span class="pg-tx"><b>' + E(p.name) + '</b><span class="pg-pr">' + money2(p) + '</span></span></div>'; }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function catName(id) { var c = (window.__categories || []).filter(function (x) { return String(x.id) === String(id); })[0]; return c ? c.name : "More to explore"; }
 
@@ -10267,6 +10267,7 @@ window.lvNoImageHtml = function (seed) {
     rows.forEach(function (r) {
       // later batches carry on under the last heading
       var c = MORE;
+      if (!firstBatch) { var id2 = r.getAttribute("data-product-id"); c = catOf(id2) || sectorOf(id2) || MORE; }   // later batches get their own category headings too
       if (firstBatch) {
         var id = r.getAttribute("data-product-id"), cn = catOf(id), sn = sectorOf(id);
         // the product's own category when 3 or more share it, else its wider sector when 3 or more share that, else "More for you"
@@ -10348,7 +10349,7 @@ window.lvNoImageHtml = function (seed) {
       var rows = [], el = h.nextElementSibling;
       while (el && !el.classList.contains("lv-scat-h") && el.matches(".search-result-row[data-product-id]")) { rows.push(el); el = el.nextElementSibling; }
       var rest = rows.length % 3;
-      if (!rows.length || rest === 0) return;
+      if (!rows.length || rest === 0 || rows.length > 2) return;   // a Featured tile only fills a category that has one or two products
       var ad = adFor(sec, rows, 3 - rest);
       if (ad) sec.insertBefore(ad, el || null);
     });

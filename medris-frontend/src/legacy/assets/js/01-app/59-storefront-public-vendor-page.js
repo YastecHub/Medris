@@ -413,7 +413,7 @@ async function renderStorefrontInner(vendorId) {
         <div class="storefront-avatar-row">
           ${logo}
         </div>
-        ${!isOwnStorefront ? `<div class="storefront-profile-actions storefront-public-actions"><div class="storefront-follow-wrap" id="storefrontFollowWrap" data-follow-vendor-id="${v.id}">${storefrontFollowWrapLoadingInnerHtml()}</div><button type="button" class="btn btn-sm btn-outline lv-sf-call" onclick="lvCallVendor('${v.id}')"><i class="fa-solid fa-phone"></i> Call</button></div>` : ""}
+        ${!isOwnStorefront ? `<div class="storefront-profile-actions storefront-public-actions"><div class="storefront-follow-wrap" id="storefrontFollowWrap" data-follow-vendor-id="${v.id}">${storefrontFollowWrapLoadingInnerHtml()}</div></div>` : ""}
       </div>
       <div class="storefront-name-row sf-name">
         <h1 class="storefront-profile-name">${vendorNameWithFormerly(v)}${(setTimeout(function () { lvFormerlyCount(v); }, 1500), "")} <i data-vt="${esc(v.id)}" class="fa-solid fa-circle-check vendor-inline-verified" aria-label="Verified vendor" title="Verified vendor"></i></h1>
