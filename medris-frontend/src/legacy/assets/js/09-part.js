@@ -1006,8 +1006,8 @@
       <label>Phone *</label>
       <input id="vaPhone" type="tel" autocomplete="tel" />
 
-      <label>WhatsApp number <span class="muted">(optional)</span></label>
-      <input id="vaWhatsapp" type="tel" autocomplete="tel" />
+      <label>WhatsApp number *</label>
+      <input id="vaWhatsapp" type="tel" autocomplete="tel" required />
       </section>
 
       <section class="va-sec va-s3">
