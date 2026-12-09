@@ -10751,3 +10751,45 @@ window.lvNoImageHtml = function (seed) {
     return body();
   };
 })();
+
+/* ===== Orders: one tap = one action. Double taps and quick repeats are ignored, a "duplicate key" clash after a repeat
+   is treated as "already done" (and the page is refreshed), and raw database wording never reaches the screen. ===== */
+(function () {
+  "use strict";
+  var SAFE_REPEAT = { transition_order_status: 1, buyer_confirm_received: 1, vendor_confirm_reported_payment: 1, vendor_dispute_reported_payment: 1, record_offline_payment: 1, buyer_report_manual_payment: 1 };
+  var busy = {};
+  var DUP = /duplicate key|unique constraint|23505|already (exists|been)/i;
+  function refreshAll() {
+    try { if (typeof __ordersTabCache !== "undefined") __ordersTabCache.clear(); } catch (_) {}
+    try { if (typeof refreshVisibleOrderView === "function") setTimeout(function () { refreshVisibleOrderView(true); }, 150); } catch (_) {}
+  }
+  function wrap() {
+    if (typeof sb === "undefined" || !sb || typeof sb.rpc !== "function" || sb.rpc.__lvOnce) return;
+    var rpc0 = sb.rpc;
+    var rpc1 = function (name, args) {
+      if (!SAFE_REPEAT[name]) return rpc0.apply(this, arguments);
+      var self = this, all = arguments, key = name + ":" + JSON.stringify(args || {});
+      if (busy[key]) return busy[key];   // the same action is already being sent: a second tap does nothing extra
+      var p = Promise.resolve(rpc0.apply(self, all)).then(async function (r) {
+        if (r && r.error && DUP.test(String(r.error.message || "") + " " + String(r.error.code || ""))) {
+          // the action had already gone through (a repeat or a race): confirm from the order itself, then show the current page
+          var done = true;
+          if (name === "transition_order_status" && args && args.p_order_id) {
+            try { var o = await sb.from("orders").select("status").eq("id", args.p_order_id).maybeSingle(); done = !!(o && o.data && o.data.status === args.p_new_status); } catch (_) { done = false; }
+          }
+          refreshAll();
+          return done ? { data: { done: true }, error: null, count: null, status: 200, statusText: "OK" }
+            : { data: null, error: { message: "This order just changed. The page is refreshing so you see where it is now.", code: "lv_changed" }, count: null, status: 409, statusText: "Conflict" };
+        }
+        if (r && !r.error) refreshAll();
+        return r;
+      }).finally(function () { setTimeout(function () { delete busy[key]; }, 800); });
+      busy[key] = p;
+      return p;
+    };
+    rpc1.__lvOnce = true;
+    for (var k in rpc0) { try { if (!(k in rpc1)) rpc1[k] = rpc0[k]; } catch (_) {} }
+    sb.rpc = rpc1;
+  }
+  wrap(); setTimeout(wrap, 1600); setTimeout(wrap, 5200);
+})();
