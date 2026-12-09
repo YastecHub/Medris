@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Class Representative's Handbook · Kennis Dede</title>
+<meta name="description" content="A beginner's guide to leading with honesty, service and dedication. Read it page by page, in light or dark mode.">
+<meta name="theme-color" content="#2b7bc0">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="The Class Representative's Handbook">
+<meta property="og:description" content="A beginner's guide from personal experience, by Kennis Dede. Read it page by page, in light or dark mode.">
+<meta property="og:image" content="https://levromart.com/handbook/p/01.webp">
+<style>
+:root{--bg:#e6ecf3;--bar:#ffffff;--ink:#16324f;--mute:#5a6b7d;--line:#d3dce6;--btn:#2b7bc0;--btnink:#fff;--shadow:0 2px 14px rgba(20,50,80,.18)}
+:root[data-mode="dark"]{--bg:#050608;--bar:#0e1116;--ink:#e6edf5;--mute:#8d9aa9;--line:#232a33;--btn:#3c8fd6;--btnink:#06101a;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--bar);border-bottom:1px solid var(--line)}
+header .t{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer}
+.tg{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600}
+.tg svg{width:16px;height:16px}
+main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.sheet{position:relative;flex:none;box-shadow:var(--shadow);background:#fff;line-height:0}
+.sheet img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.sheet a{position:absolute;display:block}
+footer{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
+.nav{flex:none;min-width:104px;border:0;border-radius:12px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:15px;padding:12px 14px}
+.nav[disabled]{opacity:.35;cursor:default}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute)}
+.mid input{width:54px;text-align:center;font:inherit;font-weight:700;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 4px}
+.mid button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600}
+@media (max-width:420px){.nav{min-width:86px}.mid .toc{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">The Class Representative's Handbook<small>Kennis Dede · Volume 1</small></div>
+  <button class="tg" id="tg" type="button" aria-label="Switch between light and dark pages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="ico" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <span id="tgt">Dark</span>
+  </button>
+</header>
+<main id="main">
+  <div class="sheet" id="sheet"><img id="pg" alt=""></div>
+</main>
+<footer>
+  <button class="nav" id="prev" type="button">&larr; Previous</button>
+  <div class="mid"><button class="toc" id="toc" type="button">Contents</button><input id="num" type="number" inputmode="numeric" min="1" aria-label="Page number"><span id="of"></span></div>
+  <button class="nav" id="next" type="button">Next &rarr;</button>
+</footer>
+<script>
+(function(){
+  var N=41, page=1, mode="light", links=null;
+  var root=document.documentElement, img=document.getElementById("pg"), sheet=document.getElementById("sheet");
+  var num=document.getElementById("num"), prev=document.getElementById("prev"), next=document.getElementById("next");
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var saved=get("hb-mode");
+  mode=saved||((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");
+  var p=parseInt((location.hash.match(/p=(\d+)/)||[])[1],10)||parseInt(get("hb-page"),10)||1;
+  function pad(n){return (n<10?"0":"")+n}
+  function src(n){return "/handbook/p/"+pad(n)+((mode==="dark"&&n>1)?"d":"")+".webp"}
+  function paint(){
+    root.setAttribute("data-mode",mode);
+    document.getElementById("tgt").textContent=mode==="dark"?"Light":"Dark";
+    document.getElementById("ico").setAttribute("d",mode==="dark"?"M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z");
+    var m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=mode==="dark"?"#0e1116":"#2b7bc0";
+    sheet.style.background=mode==="dark"?"#0b0c0f":"#fff";
+  }
+  function hot(){
+    Array.prototype.slice.call(sheet.querySelectorAll("a")).forEach(function(a){a.remove()});
+    var L=links&&links[page]; if(!L)return;
+    L.forEach(function(l){
+      var a=document.createElement("a"), t=l[4];
+      a.style.cssText="left:"+l[0]+"%;top:"+l[1]+"%;width:"+l[2]+"%;height:"+l[3]+"%";
+      if(typeof t==="number"){a.href="#p="+t;a.setAttribute("aria-label","Go to page "+t);a.addEventListener("click",function(e){e.preventDefault();go(t)})}
+      else{a.href=t;a.target="_blank";a.rel="noopener"}
+      sheet.appendChild(a);
+    });
+  }
+  function go(n){
+    n=Math.max(1,Math.min(N,n|0)); page=n;
+    img.src=src(n); img.alt="Page "+n+" of "+N;
+    num.value=n; document.getElementById("of").textContent="of "+N;
+    prev.disabled=n<=1; next.disabled=n>=N;
+    put("hb-page",n); try{history.replaceState(null,"","#p="+n)}catch(e){}
+    hot();
+    [n+1,n-1].forEach(function(k){if(k>=1&&k<=N){var i=new Image();i.src=src(k)}});
+  }
+  function setMode(m){mode=m;put("hb-mode",m);paint();go(page)}
+  document.getElementById("tg").onclick=function(){setMode(mode==="dark"?"light":"dark")};
+  prev.onclick=function(){go(page-1)};
+  next.onclick=function(){go(page+1)};
+  document.getElementById("toc").onclick=function(){go(5)};
+  num.addEventListener("change",function(){go(parseInt(num.value,10)||page)});
+  document.addEventListener("keydown",function(e){
+    if(e.target===num)return;
+    if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();go(page+1)}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(page-1)}
+    else if(e.key==="Home")go(1); else if(e.key==="End")go(N);
+    else if(e.key==="d"||e.key==="D")setMode(mode==="dark"?"light":"dark");
+  });
+  var sx=0,sy=0;
+  document.getElementById("main").addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  document.getElementById("main").addEventListener("touchend",function(e){
+    var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){go(dx<0?page+1:page-1)}
+  },{passive:true});
+  window.addEventListener("hashchange",function(){var q=parseInt((location.hash.match(/p=(\d+)/)||[])[1],10);if(q&&q!==page)go(q)});
+  function fit(){
+    var m=document.getElementById("main"), w=m.clientWidth-16, h=m.clientHeight-16, r=595/842;
+    var ww=Math.min(w,h*r); sheet.style.width=ww+"px"; sheet.style.height=(ww/r)+"px";
+  }
+  window.addEventListener("resize",fit); fit();
+  paint(); go(p);
+  fetch("/handbook/links.json").then(function(r){return r.json()}).then(function(j){links=j;hot()}).catch(function(){});
+})();
+</script>
+</body>
+</html>
