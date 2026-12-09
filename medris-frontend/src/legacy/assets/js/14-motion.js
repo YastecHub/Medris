@@ -10191,7 +10191,8 @@ window.lvNoImageHtml = function (seed) {
         if (!cards.length) { var p0 = items[0], v0 = p0.vendor || {}; cards = [{ p: p0, v: v0 }]; }
         html += '<section class="pg-ad"><div class="pg-ad-row">' + cards.map(function (c) {
           var v = c.v || {}, p = c.p, go = "navigate('storefront',{vendorId:'" + E(v.id || p.vendor_id) + "'})";
-          return '<div class="pg-ad-card" onclick="' + go + '"><i class="pg-ad-bg" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')"></i><b>' + E(v.business_name || p.name) + '</b><button type="button" class="pg-ad-btn" onclick="event.stopPropagation();' + go + '"><span>View shop</span><em><i class="fa-solid fa-arrow-right"></i></em></button></div>';
+          var pr = typeof effectivePrice === "function" ? effectivePrice(p) : (p.sale_price != null ? p.sale_price : p.price), sub = (pr != null && Number(pr) > 0 && typeof naira === "function" ? '<em class="pg-ad-pr">' + naira(pr) + "</em> · " : "") + E(p.name || "");
+          return '<div class="pg-ad-card" role="link" tabindex="0" onclick="' + go + '"><i class="pg-ad-bg" style="background-image:url(\'' + E(p.photos && p.photos[0] || "") + '\')"></i><b>' + E(v.business_name || p.name) + '</b><span class="pg-ad-sub">' + sub + '</span></div>';
         }).join("") + '</div></section>';
       }
     });

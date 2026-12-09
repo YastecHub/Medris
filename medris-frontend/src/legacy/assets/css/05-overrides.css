@@ -11632,3 +11632,17 @@ html:root:root:root:root .tm2-tag.amber{padding:0!important}
 html:root:root:root:root body #searchPageResults .search-page-section>.lv-scat-h{margin-top:2.2rem!important}
 html:root:root:root:root body #searchPageResults .search-page-section>.lv-ad-promo{background:linear-gradient(135deg,#05b97f 0%,#0a9bd0 55%,#2556e8 100%)!important;min-height:9rem}
 html:root:root:root:root body #searchPageResults .search-page-section>.lv-ad-promo .lv-ad-go{color:#0a6fa0}
+
+/* Home carousel: "Add to cart" (and the other main hero buttons) are a plain outline, no green fill */
+html:root:root:root:root body.lv-home-hero .lvh-b1,
+html:root:root:root:root body.lv-home-hero .lvh-add,
+html:root:root:root:root[data-theme="dark"] body.lv-home-hero .lvh-b1,
+html:root:root:root:root[data-theme="dark"] body.lv-home-hero .lvh-add,
+html:root:root:root:root[data-theme="black"] body.lv-home-hero .lvh-b1,
+html:root:root:root:root[data-theme="black"] body.lv-home-hero .lvh-add{background:transparent!important;color:var(--text,#fff)!important;-webkit-text-fill-color:currentColor!important;border:1.5px solid color-mix(in srgb,var(--text,#fff) 75%,transparent)!important;box-shadow:none!important}
+html:root:root:root:root body.lv-home-hero .lvh-b1:active,html:root:root:root:root body.lv-home-hero .lvh-add:active{background:color-mix(in srgb,var(--text,#fff) 12%,transparent)!important}
+/* Popular-shop cards: no "View shop" button; the shop name and a line with a product and its price, the whole card opens the shop */
+html:root:root:root body #app#app .pg-ad-btn{display:none!important}
+html:root:root:root body #app#app .pg-ad-sub{display:block;color:#fff;font-weight:600;font-size:.95rem;line-height:1.3;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.45);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.1rem}
+html:root:root:root body #app#app .pg-ad-card{cursor:pointer;height:13.5rem}
+html:root:root:root body #app#app .pg-ad-sub .pg-ad-pr{font-style:normal;font-weight:800;color:#fff}
