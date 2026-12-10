@@ -9594,6 +9594,8 @@ window.lvNoImageHtml = function (seed) {
           var d = x.getImageData(0, 8, 24, 10).data, sum = 0, n = 0;
           for (var i = 0; i < d.length; i += 4) { sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; n++; }
           set(0.4 * (sum / Math.max(1, n)) + 0.6 * pageLum);   // the photo fades into the page colour under the text
+          // in light mode, a photo that is not bright gets white text on a darker fade, so the words always read
+          if (dark) s.removeAttribute("data-tone"); else s.setAttribute("data-tone", (sum / Math.max(1, n)) < 0.58 ? "dark" : "light");
         } catch (_) {}
       };
       im.src = m[1];
