@@ -8821,17 +8821,24 @@ window.lvNoImageHtml = function (seed) {
     } catch (_) { var b2 = document.getElementById("lvStLike"); if (b2) setLiked(b2, !!on); showToast("Could not save that. Try again.", "error"); }
   }
   // the shop's own "who viewed" sheet: the count and a list of people (picture, name, when)
+  var viewersCache = {};
   async function openViewers(s) {
+    var c = viewersCache[s.id] || { rows: null, liked: {}, ordered: {} }; viewersCache[s.id] = c;
     var box = layer("sheet", '<span class="lvst-handle"></span><h3>Viewers</h3><p class="lvst-sub">Who saw this update</p><div class="lvst-sl"><p class="lvst-muted">Loading…</p></div>'); if (!box) return;
-    var v = await sb.from("vendor_status_views").select("viewer_id,viewer_name,viewer_avatar,seen_at").eq("status_id", s.id).order("seen_at", { ascending: false }).limit(300);
-    var l = await sb.from("vendor_status_likes").select("user_id").eq("status_id", s.id);
-    var ordered = {};
-    try { var o = await sb.from("orders").select("buyer_id,status,created_at,order_items!inner(product_id)").eq("vendor_id", s.vendor_id).eq("order_items.product_id", s.product_id).gte("created_at", s.created_at).limit(300); ((o && o.data) || []).forEach(function (x) { if (x.status !== "cancelled") ordered[x.buyer_id] = 1; }); } catch (_) {}
-    if (!V || !box.isConnected) return;
-    var liked = {}; ((l && l.data) || []).forEach(function (x) { liked[x.user_id] = 1; });
-    var rows = (v && v.data) || [];
-    box.innerHTML = '<span class="lvst-handle"></span><h3>Viewed by ' + rows.length + "</h3>" +
-      '<div class="lvst-sl">' + (rows.length ? rows.map(function (r) { return '<div class="lvst-vr">' + avatar(r.viewer_avatar, r.viewer_name || "Someone", "lvst-av sm") + '<div class="lvst-lt"><b>' + E(r.viewer_name || "Someone") + "</b><small>" + ago(r.seen_at) + "</small></div>" + (ordered[r.viewer_id] ? '<span class="lvst-ordtag"><i class="fa-solid fa-bag-shopping"></i> Ordered</span>' : "") + (liked[r.viewer_id] ? '<i class="fa-solid fa-heart lvst-vh" aria-label="Liked"></i>' : "") + "</div>"; }).join("") : '<p class="lvst-muted">No views yet. People who open your update will show here.</p>') + "</div>";
+    function paint() {
+      if (!V || !box.isConnected || !c.rows) return;
+      var rows = c.rows;
+      box.innerHTML = '<span class="lvst-handle"></span><h3>Viewed by ' + rows.length + "</h3>" +
+        '<div class="lvst-sl">' + (rows.length ? rows.map(function (r) { return '<div class="lvst-vr">' + avatar(r.viewer_avatar, r.viewer_name || "Someone", "lvst-av sm") + '<div class="lvst-lt"><b>' + E(r.viewer_name || "Someone") + "</b><small>" + ago(r.seen_at) + "</small></div>" + (c.ordered[r.viewer_id] ? '<span class="lvst-ordtag"><i class="fa-solid fa-bag-shopping"></i> Ordered</span>' : "") + (c.liked[r.viewer_id] ? '<i class="fa-solid fa-heart lvst-vh" aria-label="Liked"></i>' : "") + "</div>"; }).join("") : '<p class="lvst-muted">No views yet. People who open your update will show here.</p>') + "</div>";
+    }
+    // what we saw last time shows straight away; the three lookups run together and fill in as each one arrives
+    paint();
+    var pv = sb.from("vendor_status_views").select("viewer_id,viewer_name,viewer_avatar,seen_at").eq("status_id", s.id).order("seen_at", { ascending: false }).limit(300);
+    var pl = sb.from("vendor_status_likes").select("user_id").eq("status_id", s.id);
+    var po = s.product_id ? sb.from("orders").select("buyer_id,status,created_at,order_items!inner(product_id)").eq("vendor_id", s.vendor_id).eq("order_items.product_id", s.product_id).gte("created_at", s.created_at).limit(300) : null;
+    Promise.resolve(pv).then(function (v) { if (v && v.data) { c.rows = v.data; paint(); } else if (!c.rows) { c.rows = []; paint(); } }).catch(function () { if (!c.rows) { c.rows = []; paint(); } });
+    Promise.resolve(pl).then(function (l) { if (l && l.data) { var m = {}; l.data.forEach(function (x) { m[x.user_id] = 1; }); c.liked = m; paint(); } }).catch(function () {});
+    if (po) Promise.resolve(po).then(function (o) { if (o && o.data) { var m = {}; o.data.forEach(function (x) { if (x.status !== "cancelled") m[x.buyer_id] = 1; }); c.ordered = m; paint(); } }).catch(function () {});
   }
 
   /* ---- Add a status (the shop's owner): one flat page. Preview and edits on top, your products in a grid underneath ---- */
