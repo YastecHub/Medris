@@ -10932,3 +10932,38 @@ window.lvNoImageHtml = function (seed) {
   }
   new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { run(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ===== Search page: the search bar slides away when you scroll down and comes straight back when you scroll up ===== */
+(function () {
+  "use strict";
+  var lastY = 0, raf = 0, timer = 0;
+  function head() { return document.querySelector("#app .search-page .search-page-head"); }
+  function spacer(h, on) {
+    var sp = document.getElementById("lvShSpacer");
+    if (!on) { if (sp) sp.remove(); return; }
+    if (!sp) { sp = document.createElement("div"); sp.id = "lvShSpacer"; h.parentNode.insertBefore(sp, h); }
+    sp.style.height = (h.dataset.lvH || h.offsetHeight) + "px";
+  }
+  function show(h) {
+    clearTimeout(timer);
+    if (!h.classList.contains("lv-sh-fix")) { h.dataset.lvH = h.offsetHeight; spacer(h, true); h.classList.remove("lv-sh-gone"); h.classList.add("lv-sh-fix"); }
+    else h.classList.remove("lv-sh-gone");
+  }
+  function hide(h) {
+    if (!h.classList.contains("lv-sh-fix") || h.classList.contains("lv-sh-gone")) return;
+    h.classList.add("lv-sh-gone");
+    clearTimeout(timer);
+    timer = setTimeout(function () { h.classList.remove("lv-sh-fix", "lv-sh-gone"); spacer(h, false); }, 260);
+  }
+  function reset(h) { clearTimeout(timer); h.classList.remove("lv-sh-fix", "lv-sh-gone"); spacer(h, false); }
+  function tick() {
+    raf = 0;
+    var h = head(); if (!h) { var sp = document.getElementById("lvShSpacer"); if (sp) sp.remove(); return; }
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0, dy = y - lastY;
+    if (y < 140) { if (h.classList.contains("lv-sh-fix")) reset(h); }
+    else if (dy < -8) show(h);
+    else if (dy > 8) hide(h);
+    if (Math.abs(dy) > 8 || y < 140) lastY = y;
+  }
+  window.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+})();
