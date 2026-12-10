@@ -10508,7 +10508,7 @@ window.lvNoImageHtml = function (seed) {
       try { return await orig.apply(this, arguments); }
       finally { busy[name] = 0; if (el) { el.classList.remove("lv-busy"); el.removeAttribute("aria-busy"); } }
     };
-    g.__lvGuard = 1; window[name] = g;
+    g.__lvGuard = 1; if (orig.__lvOnce) g.__lvOnce = true; window[name] = g;   // keep the repeat-order mark, or the repeat guard wraps it a second time and the second layer swallows every tap
   }
   ["buyNow", "confirmRental", "checkoutCartAll", "checkoutCartVendor", "confirmReceivedOrder"].forEach(function (n) { guard(n); });
 

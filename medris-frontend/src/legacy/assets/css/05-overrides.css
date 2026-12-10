@@ -11776,3 +11776,6 @@ html:root body .lv-allp h3{margin:0;font-size:1.25rem;font-weight:800;letter-spa
 html:root:root:root:root:root:root:root body #app .search-page-head.lv-sh-fix{position:fixed!important;top:0!important;left:0;right:0;z-index:60!important;background:var(--bg,#f5f7fa)!important;box-shadow:0 6px 18px rgba(0,0,0,.18)!important;padding-bottom:.5rem!important;animation:lvShIn .22s ease-out;transition:transform .25s ease}
 html:root:root:root:root:root:root:root body #app .search-page-head.lv-sh-fix.lv-sh-gone{transform:translateY(-110%)}
 @keyframes lvShIn{from{transform:translateY(-110%)}to{transform:none}}
+
+/* Product page: the heart, comments and share circles sit a little lower so the phone's top bar never covers them (Android reports no safe area) */
+html:root:root:root:root:root:root:root:root:root:root body #app .product-detail-card .product-detail-top-actions{top:calc(max(env(safe-area-inset-top,0px),1.7rem) + 1.1rem)!important}
