@@ -8392,7 +8392,7 @@ window.lvNoImageHtml = function (seed) {
   var TUNE_TAG = /\u2063\u2063m:([a-z0-9][a-z0-9-]{0,39})$/;
   function unpackTune(row) { if (!row || row.music_id || typeof row.caption !== "string") return row; var m = TUNE_TAG.exec(row.caption); if (m) { row.music_id = m[1]; row.caption = row.caption.slice(0, m.index) || null; } return row; }
   function packTune(caption, music) { if (!music) return caption; var tag = "\u2063\u2063m:" + music; return String(caption || "").slice(0, 140 - tag.length) + tag; }
-  function unseenCount() { var seen = seenMap(), mine = myVendorId(); return cache.rows.filter(function (s) { return s.vendor && s.vendor_id !== mine && followed(s.vendor_id) && !seen[s.id] && new Date(s.expires_at) > new Date(); }).length; }
+  function unseenCount() { var seen = seenMap(), mine = myVendorId(); return cache.rows.filter(function (s) { return s.vendor && s.vendor_id !== mine && followed(s.vendor_id) && !isMutedV(s.vendor_id) && !seen[s.id] && new Date(s.expires_at) > new Date(); }).length; }
   function paintNavBadge() {
     var n = unseenCount();
     document.querySelectorAll(".bottom-nav-item").forEach(function (b) {
@@ -8416,7 +8416,7 @@ window.lvNoImageHtml = function (seed) {
   }
   function groups(rows) {
     var by = {}, seen = seenMap(), mine = myVendorId();
-    rows.forEach(function (s) { if (!s.vendor) return; if (s.vendor_id !== mine && !followed(s.vendor_id)) return; var g = by[s.vendor_id] || (by[s.vendor_id] = { id: s.vendor_id, vendor: s.vendor, items: [], unseen: 0, latest: 0, own: s.vendor_id === mine }); g.items.push(s); if (!seen[s.id]) g.unseen++; g.latest = Math.max(g.latest, +new Date(s.created_at)); });
+    rows.forEach(function (s) { if (!s.vendor) return; if (s.vendor_id !== mine && !followed(s.vendor_id)) return; var g = by[s.vendor_id] || (by[s.vendor_id] = { id: s.vendor_id, vendor: s.vendor, items: [], unseen: 0, latest: 0, own: s.vendor_id === mine, muted: s.vendor_id !== mine && isMutedV(s.vendor_id) }); g.items.push(s); if (!seen[s.id]) g.unseen++; g.latest = Math.max(g.latest, +new Date(s.created_at)); });
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return (b.own - a.own) || ((b.unseen > 0) - (a.unseen > 0)) || (b.latest - a.latest); });
   }
   function vtick(v) { return v && v.verification_status === "verified" ? ' <i class="fa-solid fa-circle-check lvst-tick" title="Verified" aria-label="Verified"></i>' : ""; }
@@ -8452,7 +8452,7 @@ window.lvNoImageHtml = function (seed) {
         (isOwn && !empty ? '<button type="button" class="lvu-plus" data-add aria-label="Add a status"><i class="fa-solid fa-plus"></i></button>' : "") + "</div>";
     }
     if (mine) h += card(own || null, true);
-    gs.filter(function (g) { return !g.own; }).forEach(function (g) { h += card(g, false); });
+    gs.filter(function (g) { return !g.own && !g.muted; }).forEach(function (g) { h += card(g, false); });
     if (gs.length) h += '<div class="lvu-card lvu-all"><button type="button" class="lvu-hit" data-page aria-label="See all updates"><i class="fa-solid fa-arrow-right"></i><b class="lvu-name">See all</b></button></div>';
     host.hidden = false; try { paintNavBadge(); } catch (_) {}
     if (!h && !drawStrip.__retry && typeof session !== "undefined" && session) { drawStrip.__retry = 1; setTimeout(function () { paintStrip(); paintNavBadge(); }, 2500); }
@@ -8489,9 +8489,9 @@ window.lvNoImageHtml = function (seed) {
     var body = el.querySelector("[data-lv-body]"), mine = myVendorId();
     var row = function (g) { var last = g.items[g.items.length - 1]; var p = last.product, ph = p && p.photos && p.photos[0]; return '<button type="button" class="lvst-li" data-open="' + E(g.id) + '"><div class="lvst-ring' + (g.unseen ? " live" : " seen") + '">' + avatar(g.vendor.logo_url, g.vendor.business_name) + '</div><div class="lvst-lt"><b>' + E(g.vendor.business_name) + vtick(g.vendor) + "</b><small>" + ago(last.created_at) + " · " + g.items.length + " update" + (g.items.length === 1 ? "" : "s") + "</small></div>" + (ph ? '<img class="lvst-th" src="' + E(ph) + '" alt="" loading="lazy">' : "") + "</button>"; };
     var paintPage = function (gs) {
-    var own = gs.filter(function (g) { return g.own; })[0], rest = gs.filter(function (g) { return !g.own; }), fresh = rest.filter(function (g) { return g.unseen; }), old = rest.filter(function (g) { return !g.unseen; });
+    var own = gs.filter(function (g) { return g.own; })[0], all = gs.filter(function (g) { return !g.own; }), rest = all.filter(function (g) { return !g.muted; }), quiet = all.filter(function (g) { return g.muted; }), fresh = rest.filter(function (g) { return g.unseen; }), old = rest.filter(function (g) { return !g.unseen; });
     body.innerHTML = (mine ? '<div class="lvst-me"><div class="lvst-ring own' + (own ? " live" : "") + '" ' + (own ? 'data-open="' + E(mine) + '"' : "") + ">" + avatar(vendor.logo_url, vendor.business_name) + '<button type="button" class="lvst-plusb" data-add aria-label="Add a status"><i class="fa-solid fa-plus"></i></button></div><div class="lvst-lt"><b>My status</b><small>' + (own ? own.items.length + " live · tap to view" : "Add a product for 24 hours") + '</small></div><button type="button" class="lvst-addbtn" data-add><i class="fa-solid fa-plus"></i> Add</button></div>' : "") +
-      (fresh.length ? '<p class="tm-label">Recent updates</p>' + fresh.map(row).join("") : "") + (old.length ? '<p class="tm-label">Viewed</p>' + old.map(row).join("") : "") +
+      (fresh.length ? '<p class="tm-label">Recent updates</p>' + fresh.map(row).join("") : "") + (old.length ? '<p class="tm-label">Viewed</p>' + old.map(row).join("") : "") + (quiet.length ? '<p class="tm-label">Muted updates</p>' + quiet.map(row).join("") : "") +
       (!rest.length ? '<div class="lvst-empty">' + NOSTATUS + '<b>No updates yet</b><span>When vendors you follow post a product, it shows here for 24 hours.</span></div>' : "");
     };
     if (cache.rows.length) paintPage(groups(cache.rows));
@@ -8512,7 +8512,11 @@ window.lvNoImageHtml = function (seed) {
   function musicById(id) { for (var i = 0; i < MUSIC.length; i++) if (MUSIC[i].id === id) return MUSIC[i]; return null; }
   function musicCatName(c) { for (var i = 0; i < MUSIC_CATS.length; i++) if (MUSIC_CATS[i][0] === c) return MUSIC_CATS[i][1]; return ""; }
   var tune = null;
-  function tuneMuted() { try { return localStorage.getItem("lvStMute") === "1"; } catch (_) { return false; } }
+  // the sound of an update cannot be switched off (like WhatsApp); a vendor's updates can be muted instead (see mutedV)
+  function tuneMuted() { return false; }
+  function mutedV() { try { return JSON.parse(localStorage.getItem("lvStMutedV") || "[]") || []; } catch (_) { return []; } }
+  function isMutedV(id) { return mutedV().indexOf(String(id)) >= 0; }
+  function setMutedV(id, on) { var a = mutedV().filter(function (x) { return x !== String(id); }); if (on) a.push(String(id)); try { localStorage.setItem("lvStMutedV", JSON.stringify(a)); } catch (_) {} }
   function tunePlay(id, muted) {
     var m = musicById(id); if (!m) return;
     if (!tune) { tune = new Audio(); tune.preload = "auto"; tune.loop = true; }
@@ -8677,7 +8681,7 @@ window.lvNoImageHtml = function (seed) {
   }
   function openMenu(s, own) {
     var it = function (a, ic, t, cls) { return '<button type="button" role="menuitem" data-m="' + a + '" class="' + (cls || "") + '"><b class="lvst-mi"><i class="' + ic + '"></i></b><span>' + t + "</span></button>"; };
-    var h = (own ? it("views", "fa-regular fa-eye", "Viewers") : it("shop", "fa-solid fa-store", "Visit shop")) + it("share", "fa-solid fa-share-nodes", "Share") + it("copy", "fa-regular fa-copy", "Copy link") + (own ? it("del", "fa-regular fa-trash-can", "Delete status", "danger") : "");
+    var h = (own ? it("views", "fa-regular fa-eye", "Viewers") : it("shop", "fa-solid fa-store", "Visit shop")) + it("share", "fa-solid fa-share-nodes", "Share") + it("copy", "fa-regular fa-copy", "Copy link") + (own ? "" : it("mute", "fa-solid fa-bell-slash", isMutedV(s.vendor_id) ? "Unmute updates" : "Mute updates")) + (own ? it("del", "fa-regular fa-trash-can", "Delete status", "danger") : "");
     layer("sheet", '<span class="lvst-handle"></span><div class="lvst-ml" role="menu">' + h + "</div>");
   }
   function confirmDelete(s) {
@@ -8746,6 +8750,7 @@ window.lvNoImageHtml = function (seed) {
       var m = t.closest("[data-m]");
       if (m) {
         var a = m.getAttribute("data-m"); if (a === "cancel") { closeLayers(); return; }
+        if (a === "mute") { var mv = !isMutedV(s.vendor_id); setMutedV(s.vendor_id, mv); closeLayers(); try { paintStrip(); paintNavBadge(); } catch (_) {} showToast(mv ? "Updates from this shop are muted. You can find them under Muted updates." : "Updates from this shop are back.", "success"); return; }
         if (a === "views") { openViewers(s); return; }
         if (a === "del") { confirmDelete(s); return; }
         if (a === "really") { var b = m; b.disabled = true; await deleteStatus(s); return; }
@@ -8788,7 +8793,7 @@ window.lvNoImageHtml = function (seed) {
     var markup = '<div class="lvst-stage">' + '<div class="lvst-media"><div class="lvst-bg lvst-a-' + anim + '" style="background-image:url(' + E(ph || "") + ')"></div></div><div class="lvst-shade"></div>' +
       '<div class="lvst-bars">' + g.items.map(function (_, k) { return '<i class="' + (k < V.i ? "d" : k === V.i ? "run" : "") + '">' + (k === V.i ? "<b></b>" : "") + "</i>"; }).join("") + "</div>" +
       '<div class="lvst-top"><button type="button" class="lvst-shop" data-shop aria-label="Open ' + E(g.vendor.business_name) + '\'s shop">' + avatar(g.vendor.logo_url, g.vendor.business_name, "lvst-av sm") + '<span class="lvst-who"><b>' + E(g.vendor.business_name) + vtick(g.vendor) + "</b><small>" + ago(s.created_at) + '</small>' + (mu ? '<small class="lvst-song"><i class="fa-solid fa-music"></i> ' + E(mu.name) + '</small>' : "") + '</span></button><button type="button" class="lvst-ib" data-dots aria-label="More options" aria-haspopup="menu"><i class="fa-solid fa-ellipsis-vertical"></i></button></div>' +
-      (mu ? musicPill(mu) : "") + '<button type="button" class="lvst-tap l" data-p aria-label="Previous"></button><button type="button" class="lvst-tap r" data-n aria-label="Next"></button>' +
+      "" + '<button type="button" class="lvst-tap l" data-p aria-label="Previous"></button><button type="button" class="lvst-tap r" data-n aria-label="Next"></button>' +
       '<div class="lvst-bottom"><div class="lvst-card' + (anim === "advert" ? " lvst-adv" : "") + '">' + (s.caption ? '<p class="lvst-cap">' + E(s.caption) + "</p>" : "") + '<div class="lvst-line"><h4>' + E(gone ? "This product is no longer available" : p.name) + "</h4>" + (price && !gone ? '<div class="lvst-pr">' + price + "</div>" : "") + "</div>" + acts + "</div>" + like + "</div></div>";
     if (oldStage) cubeSwap(markup, oldStage, cubeDir, cubeKind); else { V.el.innerHTML = markup; V.stage = V.el.firstChild; }
     V.ready = false;
