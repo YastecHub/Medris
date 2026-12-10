@@ -81,13 +81,12 @@ body.scroll.hide #top{transform:translateY(-105%)}
 body.scroll.hide footer{transform:translateY(105%)}
 body.full #top,body.full footer{display:none}
 body.full.scroll #scroller{padding-top:8px;padding-bottom:24px}
-#fsx{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;display:none;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;background:rgba(15,25,40,.82);color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
+#fsx{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:20;display:none;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;border-radius:99px;background:rgba(15,25,40,.7);color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
 body.full #fsx{display:flex}
 body.full #fsx.on{opacity:1;pointer-events:auto}
 #pill{opacity:0;transition:opacity .25s}
 #pill.on{opacity:1}
 #pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:5;background:rgba(15,25,40,.82);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;display:none;pointer-events:none}
-body.scroll #pill{display:block}
 body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
 @media (max-width:480px){#tgt,.fst{display:none}.bar{gap:5px}}
 @media (max-width:420px){.nav{min-width:78px;padding:12px 10px;font-size:14px}footer{gap:6px}.mid input{width:44px}.pill{padding:7px 9px}.seg button{padding:7px 9px}}
@@ -109,7 +108,7 @@ body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
   <div id="scroller"></div>
 </main>
 <div id="pill"></div>
-<button id="fsx" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Exit full screen</button>
+<button id="fsx" type="button" aria-label="Exit full screen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <footer>
   <button class="nav" id="prev" type="button">&larr; Previous</button>
   <div class="mid"><input id="num" type="number" inputmode="numeric" min="1" aria-label="Page number"><span id="of"></span></div>
@@ -284,7 +283,7 @@ body.full #pill{bottom:calc(24px + env(safe-area-inset-bottom))}
   /* ---- full screen + page label that only shows while scrolling ---- */
   var fsx=document.getElementById("fsx"), fsT=0, pillT=0, full=false;
   function showPill(){pillEl.classList.add("on");clearTimeout(pillT);pillT=setTimeout(function(){pillEl.classList.remove("on")},1100)}
-  function showExit(){fsx.classList.add("on");clearTimeout(fsT);fsT=setTimeout(function(){fsx.classList.remove("on")},2500)}
+  function showExit(){fsx.classList.add("on");clearTimeout(fsT);fsT=setTimeout(function(){fsx.classList.remove("on")},1200)}
   function relayout(){setTimeout(function(){window.dispatchEvent(new Event("resize"))},60)}
   function setFull(on){
     full=!!on; body.classList.toggle("full",full);
