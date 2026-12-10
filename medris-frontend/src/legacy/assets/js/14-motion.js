@@ -10915,3 +10915,19 @@ window.lvNoImageHtml = function (seed) {
   var modal = $("resetPasswordModal");
   if (modal) new MutationObserver(function () { if (!modal.classList.contains("hidden")) setTimeout(update, 30); }).observe(modal, { attributes: true, attributeFilter: ["class"] });
 })();
+
+/* ===== Home: a heading above the full product list that follows the category rows ("Browse every product") ===== */
+(function () {
+  "use strict";
+  var raf = 0;
+  function run() {
+    var g = document.querySelector("#app #productGrid"); if (!g) return;
+    var prev = g.previousElementSibling;
+    if (prev && prev.classList.contains("lv-allp")) return;
+    if (!prev || !prev.classList.contains("pg-wrap")) return;
+    var h = document.createElement("div"); h.className = "lv-allp";
+    h.innerHTML = '<span class="lv-allp-ic"><i class="fa-solid fa-table-cells-large"></i></span><span class="lv-allp-tx"><b>Browse every product</b><small>Everything on Levromart, in one list</small></span>';
+    g.parentNode.insertBefore(h, g);
+  }
+  new MutationObserver(function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; try { run(); } catch (_) {} }); }).observe(document.body, { childList: true, subtree: true });
+})();

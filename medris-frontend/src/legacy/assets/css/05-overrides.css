@@ -11767,3 +11767,10 @@ html:root[data-theme="dark"] #resetPasswordModal.rp-page{--rp-bg:#0a0e0c;--rp-ca
 #resetPasswordModal .rp-note i{color:var(--rp-g);margin-right:.3rem}
 #resetPasswordModal .rp-back{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:12px!important}
 body:has(#resetPasswordModal:not(.hidden)) .lvs-hi{display:none!important}
+
+/* Home: "Browse every product" heading above the full list */
+html:root body .lv-allp{display:flex;align-items:center;gap:.8rem;margin:2.4rem 0 1.1rem;padding:1rem 0 0;border-top:1px solid var(--border,rgba(128,128,128,.25))}
+html:root body .lv-allp-ic{flex:0 0 auto;display:inline-flex;width:44px;height:44px;border-radius:14px;align-items:center;justify-content:center;font-size:1.05rem;color:#fff;background:linear-gradient(145deg,#0b7a52,#0f9d6a);box-shadow:0 6px 16px rgba(15,157,106,.28)}
+html:root body .lv-allp-tx{display:flex;flex-direction:column;min-width:0}
+html:root body .lv-allp-tx b{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+html:root body .lv-allp-tx small{margin-top:.1rem;font-size:.85rem;color:var(--muted,#7b8a83)}
