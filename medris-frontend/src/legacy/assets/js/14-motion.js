@@ -10889,3 +10889,29 @@ window.lvNoImageHtml = function (seed) {
     window.renderAdminOrders.__lvOrd = true;
   }
 })();
+
+/* ===== Set / change password page: strength bar and a live checklist ===== */
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function score(p) {
+    if (!p) return 0;
+    var s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++; if (/[0-9]/.test(p) && /[a-zA-Z]/.test(p)) s++; if (/[^a-zA-Z0-9]/.test(p) && s < 4) s++;
+    return Math.max(1, Math.min(4, s));
+  }
+  var WORDS = ["", "Weak", "Fair", "Good", "Strong"];
+  function update() {
+    var a = $("newPasswordInput"), b = $("confirmNewPasswordInput"); if (!a) return;
+    var p = a.value, c = b ? b.value : "", s = score(p);
+    var m = $("rpMeter"); if (m) m.setAttribute("data-s", String(s));
+    var t = $("rpMeterText"); if (t) t.textContent = p ? "Password strength: " + WORDS[s] : "Type a password to see how strong it is";
+    var ok = { len: p.length >= 8, mix: /[a-zA-Z]/.test(p) && /[0-9]/.test(p), match: !!p && p === c };
+    document.querySelectorAll("#rpRules li").forEach(function (li) {
+      var on = !!ok[li.getAttribute("data-r")]; li.classList.toggle("ok", on);
+      var i = li.querySelector("i"); if (i) i.className = on ? "fa-solid fa-circle-check" : "fa-solid fa-circle";
+    });
+  }
+  document.addEventListener("input", function (e) { if (e.target && (e.target.id === "newPasswordInput" || e.target.id === "confirmNewPasswordInput")) update(); });
+  var modal = $("resetPasswordModal");
+  if (modal) new MutationObserver(function () { if (!modal.classList.contains("hidden")) setTimeout(update, 30); }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+})();

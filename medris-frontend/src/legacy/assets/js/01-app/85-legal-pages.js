@@ -343,6 +343,7 @@ async function submitNewPassword() {
   const errorEl = byId("resetPasswordError");
   errorEl.classList.add("hidden");
   if (!password || password.length < 8) { errorEl.textContent = "Password must be at least 8 characters."; errorEl.classList.remove("hidden"); return; }
+  if (password !== (byId("confirmNewPasswordInput")?.value || "")) { errorEl.textContent = "Passwords do not match."; errorEl.classList.remove("hidden"); return; }
   if (manualResetMode) {
     const confirmation = byId("confirmNewPasswordInput").value;
     if (password !== confirmation) { errorEl.textContent = "Passwords do not match."; errorEl.classList.remove("hidden"); return; }

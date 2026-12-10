@@ -11726,3 +11726,44 @@ html:root:root:root:root body #app#app .rqf-main #postEquipmentRequestBtn{positi
 
 /* admin: red number on Orders */
 html:root body .lv-ord-badge.hidden{display:none!important}
+
+/* ===== Set / change password: a full page ===== */
+#resetPasswordModal.rp-page{--rp-bg:#f4f7f5;--rp-card:#fff;--rp-ink:#0f1a15;--rp-mute:#5f6d66;--rp-line:#dbe4df;--rp-g:#0f9d6a;--rp-g2:#0b7a52;--rp-red:#d92d20;--rp-field:#f7faf8;position:fixed!important;inset:0!important;z-index:100001!important;display:block!important;overflow-y:auto!important;padding:0!important;background:var(--rp-bg)!important;-webkit-overflow-scrolling:touch}
+#resetPasswordModal.rp-page.hidden{display:none!important}
+html:root[data-theme="dark"] #resetPasswordModal.rp-page{--rp-bg:#0a0e0c;--rp-card:#121815;--rp-ink:#f1f5f3;--rp-mute:#97a49d;--rp-line:#26302b;--rp-field:#0d1210}
+#resetPasswordModal .rp-card{position:relative!important;max-width:460px!important;width:100%!important;margin:0 auto!important;min-height:100%;padding:calc(env(safe-area-inset-top,0px) + 1.2rem) 1.3rem calc(2rem + env(safe-area-inset-bottom,0px))!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:var(--rp-ink)!important;display:block}
+#resetPasswordModal .rp-back{display:inline-flex;align-items:center;gap:.45rem;border:0;background:transparent;color:var(--rp-mute);font:700 .95rem system-ui,sans-serif;padding:.5rem .2rem;margin-bottom:.3rem;cursor:pointer}
+#resetPasswordModal .rp-back.hidden{display:none!important}
+#resetPasswordModal .rp-hero{text-align:center;padding:1.6rem 0 1.4rem}
+#resetPasswordModal .rp-lock{display:inline-flex;width:72px;height:72px;border-radius:24px;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;background:linear-gradient(145deg,var(--rp-g2),var(--rp-g));box-shadow:0 12px 28px rgba(15,157,106,.32);margin-bottom:1.1rem}
+#resetPasswordModal #resetPasswordTitle{margin:0;font:800 1.65rem/1.2 system-ui,sans-serif;color:var(--rp-ink);letter-spacing:-.02em}
+#resetPasswordModal #resetPasswordTitle i{display:none}
+#resetPasswordModal .rp-sub{margin:.55rem auto 0;max-width:300px;color:var(--rp-mute);font-size:.95rem;line-height:1.45}
+#resetPasswordModal .rp-error{margin:0 0 1rem;padding:.75rem .9rem;border-radius:14px;background:rgba(217,45,32,.1);color:var(--rp-red);border:1px solid rgba(217,45,32,.3);font-size:.9rem;font-weight:600}
+#resetPasswordModal .rp-error.hidden{display:none!important}
+#resetPasswordModal .rp-field{margin:0 0 1.05rem}
+#resetPasswordModal #confirmNewPasswordWrap.hidden{display:block!important}
+#resetPasswordModal #currentPasswordWrap.hidden{display:none!important}
+#resetPasswordModal .rp-field label{display:block;margin:0 0 .4rem;font:700 .88rem system-ui,sans-serif;color:var(--rp-ink)}
+#resetPasswordModal .rp-field input{width:100%!important;height:54px;padding:0 3rem 0 1rem!important;border-radius:16px!important;border:1.5px solid var(--rp-line)!important;background:var(--rp-field)!important;color:var(--rp-ink)!important;font-size:1rem!important;outline:0;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+#resetPasswordModal .rp-field input:focus{border-color:var(--rp-g)!important;box-shadow:0 0 0 4px rgba(15,157,106,.16)!important}
+#resetPasswordModal .rp-field input::placeholder{color:var(--rp-mute);opacity:.75}
+#resetPasswordModal .password-visibility-toggle{color:var(--rp-mute)!important}
+#resetPasswordModal .rp-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:.7rem}
+#resetPasswordModal .rp-meter i{height:5px;border-radius:99px;background:var(--rp-line);transition:background .2s}
+#resetPasswordModal .rp-meter[data-s="1"] i:nth-child(-n+1){background:#e5484d}
+#resetPasswordModal .rp-meter[data-s="2"] i:nth-child(-n+2){background:#f59e0b}
+#resetPasswordModal .rp-meter[data-s="3"] i:nth-child(-n+3){background:#84cc16}
+#resetPasswordModal .rp-meter[data-s="4"] i{background:var(--rp-g)}
+#resetPasswordModal .rp-meter-t{display:block;margin-top:.4rem;color:var(--rp-mute);font-size:.8rem}
+#resetPasswordModal .rp-rules{list-style:none;margin:.2rem 0 1.4rem;padding:.95rem 1rem;border-radius:16px;background:var(--rp-card);border:1px solid var(--rp-line)}
+#resetPasswordModal .rp-rules li{display:flex;align-items:center;gap:.65rem;padding:.28rem 0;color:var(--rp-mute);font-size:.88rem;font-weight:600}
+#resetPasswordModal .rp-rules li i{font-size:.5rem;width:16px;text-align:center;color:var(--rp-line)}
+#resetPasswordModal .rp-rules li.ok{color:var(--rp-ink)}
+#resetPasswordModal .rp-rules li.ok i{font-size:.95rem;color:var(--rp-g)}
+#resetPasswordModal .rp-submit{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border:0;border-radius:18px;background:linear-gradient(145deg,var(--rp-g2),var(--rp-g))!important;color:#fff!important;font:800 1.05rem system-ui,sans-serif;box-shadow:0 10px 24px rgba(15,157,106,.3)}
+#resetPasswordModal .rp-submit:disabled{opacity:.6}
+#resetPasswordModal .rp-note{margin:1.2rem 0 0;text-align:center;color:var(--rp-mute);font-size:.82rem;line-height:1.45}
+#resetPasswordModal .rp-note i{color:var(--rp-g);margin-right:.3rem}
+#resetPasswordModal .rp-back{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:12px!important}
+body:has(#resetPasswordModal:not(.hidden)) .lvs-hi{display:none!important}
