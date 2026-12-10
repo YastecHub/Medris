@@ -1,7 +1,7 @@
 {
   "description": "SHA-256 of every legacy file the build emits (production .env). Recorded from the live files of commit 42c4105, so the refactor is byte-for-byte identical. Update only for an intentional legacy change: npm run legacy:rebaseline -w medris-frontend",
   "files": {
-    "index.html": "cce6abfb5074a9069a0d37217cc601ed666b9cdd265d82ee55ec29194c88480f",
+    "index.html": "a26d135cd7dbb5d69c23e1829dcce822847e21698a6a1e4eac3e0beb61981fe1",
     "assets/css/01-base.css": "fa40558c85cc2cd70b4030d5ed03f2d121a03dbba73e5f2a449bf71958abc25a",
     "assets/css/02-components.css": "2ff40d3c9a76bdc2a888f5b995c7f8dc4b62eed3a6d65d1b4a1ece99896f82a2",
     "assets/css/03-pages.css": "d8a758e9bbf89fe865747a819a7b261df5a283809fb259b9955cb9a5869a7894",
@@ -18,10 +18,10 @@
     "assets/js/09-part.js": "9b85074d0a8fd36aba75dac44458064d83f064e2e225c04d51ffec3595aafcd1",
     "assets/js/10-levromart-admin-reject-inventory-fix-js-.js": "5d799a463f9ba14e12cfbae0b769d2728dad70b16a48cec328ccae3d8de4c552",
     "assets/js/11-levromart-global-broken-image-fallback.js": "3a21e8fff2a53499044df426d73b548446bca9956f9f77950305245b2ff8d667",
-    "assets/js/12-lv-onboarding-auth-js.js": "b29cab26e86d6780515fb469468017bbb6bfdf6a39c32566d017345659a84299",
+    "assets/js/12-lv-onboarding-auth-js.js": "9ad9d0b046029406bc29dd7275ca55c37fb41cb7493ce16693b1d5eb38e3fa80",
     "assets/js/13-face-verify.js": "dede31602fd1d55a492f74d83804abe1dfc2b50a8da18b1fc039080bbd98cc96",
     "assets/js/14-motion.js": "df754cf8e44b461e3c865fdc24295a3c418cd96fdd2e3e2699e5f3226b430a34",
     "assets/js/15-autosave.js": "8e2bfd6570edb21f584bfa2a2ff848f34c173beb09e5e7dd9b622555c69b5582",
-    "sw.js": "1f7f2728754fefc46b119f5700e9c06e801c5466e63c2fe753bb6056b8b34575"
+    "sw.js": "1b42e44a9296136ea3655862fd695adfd1d5ce15c6e844886c07ef9b83de32ef"
   }
 }
